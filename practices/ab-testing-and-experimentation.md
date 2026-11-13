@@ -169,6 +169,11 @@ assert srm_p_value(50_000, 49_900) > 0.05
 assert two_proportion_p_value(1_550, 31_000, 1_720, 31_000) < 0.05
 
 # 5. Peeking: A/A tests (no real difference) checked after every batch of users.
+# Python 3.10+ compatible: Random.binomialvariate was added in Python 3.12.
+# This exact Bernoulli sum is intentionally simple, not a fast sampler.
+def binomial_sample(rng: random.Random, trials: int, probability: float) -> int:
+    return sum(rng.random() < probability for _ in range(trials))
+
 rng = random.Random(7)
 experiments, looks, batch, p = 400, 10, 1_000, 0.05
 fixed_hits = peek_hits = 0
@@ -176,8 +181,8 @@ for _ in range(experiments):
     ca = cb = na = nb = 0
     stopped_early = False
     for _ in range(looks):
-        ca += rng.binomialvariate(batch, p); na += batch
-        cb += rng.binomialvariate(batch, p); nb += batch
+        ca += binomial_sample(rng, batch, p); na += batch
+        cb += binomial_sample(rng, batch, p); nb += batch
         if two_proportion_p_value(ca, na, cb, nb) < 0.05:
             stopped_early = True
     peek_hits += stopped_early
