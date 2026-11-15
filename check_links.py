@@ -38,11 +38,32 @@ def status(url):
     return code
 
 
+def source_urls(source):
+    """Extract source URLs while retaining balanced URL parentheses.
+
+    >>> source_urls('See https://en.wikipedia.org/wiki/Hash_(computer_science).')
+    ['https://en.wikipedia.org/wiki/Hash_(computer_science)']
+    >>> source_urls('See (https://example.org/a(b)).')
+    ['https://example.org/a(b)']
+    >>> source_urls('https://example.org/a(b)c) and https://example.org/x,')
+    ['https://example.org/a(b)c', 'https://example.org/x']
+    >>> source_urls('https://example.org/a?q=(x)')
+    ['https://example.org/a?q=(x)']
+    """
+    urls = []
+    for match in re.findall(r"https?://\S+", source):
+        url = match.rstrip(".,;\"'")
+        while url.endswith(")") and url.count(")") > url.count("("):
+            url = url[:-1]
+        urls.append(url)
+    return urls
+
+
 if __name__ == "__main__":
     by_file = {}
     for path in topics(sys.argv[1:]):
         meta = frontmatter(path.read_text(encoding="utf-8")) or {}
-        urls = [u.rstrip(".,;)\"'") for s in meta.get("sources", []) for u in re.findall(r"https?://\S+", s)]
+        urls = [u for source in meta.get("sources", []) for u in source_urls(source)]
         by_file[path.relative_to(ROOT).as_posix()] = urls
     unique = sorted({u for urls in by_file.values() for u in urls})
     with ThreadPoolExecutor(16) as pool:
