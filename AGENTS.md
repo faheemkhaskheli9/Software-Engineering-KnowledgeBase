@@ -46,6 +46,10 @@ To load the base into a retrieval system: `python kb.py export > kb.jsonl`
 `fresh_until` and `stale`; `--trusted` keeps only reviewed, non-stale topics).
 `applies_to: null` means that compatibility is unknown, not that any version works.
 
+A person browsing or editing by hand uses the local web app: `python3 webapp/server.py --open`
+(guide: `webapp/README.md`). Its shared files are kept identical across the sibling bases; change them
+with the `update-knowledge-bases` skill (`.claude/skills/update-knowledge-bases/SKILL.md`).
+
 For cross-domain ChatGPT tasks use the [shared KB router](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/CHATGPT-KB-ROUTER.md); retrieve current topic files rather than relying on an old session.
 
 ## Which knowledge base answers what
@@ -128,7 +132,7 @@ Before every commit, run the same offline checks CI runs, then commit any
 `INDEX.md`/`llms.txt` change it makes:
 
 ```sh
-python test_build_index.py && python test_check_code.py && python build_index.py && python test_kb.py && python check_code.py
+python test_build_index.py && python test_check_code.py && python build_index.py && python test_kb.py && python webapp/test_server.py && python check_code.py
 ```
 
 ## Bugs

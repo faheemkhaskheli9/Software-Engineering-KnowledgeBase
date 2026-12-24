@@ -30,6 +30,8 @@ if __name__ == "__main__":
             got, detail = topic(tmp, text)
             assert got == want, (want, got, detail)
         assert detail == "line 8: AssertionError: boom", detail  # a line of the Markdown file
+        future = "```python\nx = 1\n```\n```python\nfrom __future__ import annotations\nassert x == 2\n```\n"
+        assert topic(tmp, future) == ("fail", "line 6: AssertionError")  # allowed in a later block, lines unchanged
         got, detail = topic(tmp, "text\n```python fragment\ndef f(:\n```\n")
         assert got == "fail" and "line 3" in detail, detail
     print("check_code self-test: five result kinds and Markdown line numbers")

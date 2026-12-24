@@ -142,6 +142,7 @@ Other essentials: keep manifests in Git and apply via a pipeline or GitOps contr
 - [[health-checks-and-graceful-shutdown]] - designing liveness, readiness and startup probes and draining on SIGTERM.
 - [[platform-engineering-and-developer-platforms]] - hiding cluster complexity from application teams behind golden paths.
 - [[choosing-a-compute-platform]] - VMs, containers, Kubernetes, functions or PaaS.
+- See also (AI KB): [Kubernetes for LLM serving](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/kubernetes-for-llm-serving.md) - GPU pods, slow model start-up and queue-based autoscaling.
 
 ## References
 - Kubernetes concepts: https://kubernetes.io/docs/concepts/overview/

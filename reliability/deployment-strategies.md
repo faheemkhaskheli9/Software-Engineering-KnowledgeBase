@@ -136,6 +136,7 @@ Release checklist: automated tests and image scan pass (see [[ci-cd-pipelines]])
 - [[health-checks-and-graceful-shutdown]] - readiness gates and connection draining that make rollouts zero-downtime.
 - [[ab-testing-and-experimentation]] - measuring a change's impact against a concurrent control, not only its safety.
 - [[configuration-management]] - stage and roll back config changes like code changes.
+- See also (AI KB): [A/B testing, shadow traffic and canary rollouts for models and prompts](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/ab-testing-and-canary-for-models.md) - the same rollout machinery when the change is a model or prompt.
 
 ## References
 - Kubernetes Deployments (rolling update, rollback): https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
