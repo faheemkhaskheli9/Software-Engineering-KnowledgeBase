@@ -10,8 +10,8 @@ use_cases:
 status: draft
 last_verified: 2026-12-24
 sources:
-  - https://hal.archives-ouvertes.fr/inria-00609399v1
-  - https://link.springer.com/doi/10.1007/978-3-642-24550-3_29
+  - https://arxiv.org/abs/1805.06358
+  - "Shapiro, Preguica, Baquero, Zawirski, Conflict-free Replicated Data Types, SSS 2011"
   - https://www.inkandswitch.com/essay/local-first/
   - https://automerge.org/docs/hello/
   - https://docs.yjs.dev/
@@ -124,6 +124,7 @@ With last-writer-wins on the whole list, one of the two edits would have vanishe
 
 ## References
 - Shapiro, Preguica, Baquero, Zawirski, "Conflict-free Replicated Data Types" (INRIA RR-7687 and SSS 2011).
+- Preguica, Baquero, Shapiro, "Conflict-free Replicated Data Types (CRDTs)" (2018 overview): https://arxiv.org/abs/1805.06358
 - Kleppmann et al., "Local-first software" (Ink & Switch, 2019).
 - Kleppmann, *Designing Data-Intensive Applications* (1st ed., 2017), ch. 5.
 - Automerge and Yjs documentation.

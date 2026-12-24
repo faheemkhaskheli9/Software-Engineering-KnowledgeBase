@@ -14,7 +14,7 @@ sources:
   - "DeCandia et al., Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007) https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
   - "Elhemali et al., Amazon DynamoDB (USENIX ATC 2022) https://www.usenix.org/system/files/atc22-elhemali.pdf"
   - "PostgreSQL docs, High Availability, Load Balancing, and Replication https://www.postgresql.org/docs/current/high-availability.html"
-  - "Shapiro et al., Conflict-free Replicated Data Types (2011) https://inria.hal.science/inria-00609399"
+  - "Preguica, Baquero, Shapiro, Conflict-free Replicated Data Types (2018) https://arxiv.org/abs/1805.06358"
 ---
 
 # Replication

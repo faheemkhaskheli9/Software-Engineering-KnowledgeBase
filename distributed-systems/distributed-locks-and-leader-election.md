@@ -15,7 +15,7 @@ sources:
   - http://antirez.com/news/101
   - https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/
   - https://redis.io/docs/latest/commands/delex/
-  - https://zookeeper.apache.org/doc/current/recipes
+  - https://github.com/apache/zookeeper/blob/release-3.9.4/zookeeper-docs/src/main/resources/markdown/recipes.md
   - https://etcd.io/docs/v3.5/dev-guide/api_concurrency_reference_v3/
   - https://www.postgresql.org/docs/current/explicit-locking.html
   - https://www.postgresql.org/docs/current/functions-admin.html
@@ -183,7 +183,7 @@ else: watch only the next-lower node; on its deletion, re-check (avoids the herd
 - Salvatore Sanfilippo (antirez), "Is Redlock safe?": http://antirez.com/news/101
 - Redis, Distributed Locks with Redis: https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/
 - Redis, DELEX command: https://redis.io/docs/latest/commands/delex/
-- Apache ZooKeeper, Recipes (Locks, Leader Election): https://zookeeper.apache.org/doc/current/recipes
+- Apache ZooKeeper, Recipes (Locks, Leader Election): https://github.com/apache/zookeeper/blob/release-3.9.4/zookeeper-docs/src/main/resources/markdown/recipes.md
 - etcd v3 concurrency API reference: https://etcd.io/docs/v3.5/dev-guide/api_concurrency_reference_v3/
 - PostgreSQL, Advisory Locks: https://www.postgresql.org/docs/current/explicit-locking.html
 - PostgreSQL, Advisory Lock Functions: https://www.postgresql.org/docs/current/functions-admin.html

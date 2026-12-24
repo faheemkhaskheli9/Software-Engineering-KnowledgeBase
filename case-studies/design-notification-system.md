@@ -13,7 +13,7 @@ last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 10 'Design a Notification System'"
   - https://firebase.google.com/docs/cloud-messaging
-  - https://firebase.google.com/docs/cloud-messaging/migrate-v1
+  - https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages
   - https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types
   - https://aws.amazon.com/blogs/messaging-and-targeting/an-overview-of-bulk-sender-changes-at-yahoo-gmail/
   - https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns
@@ -198,7 +198,7 @@ Templates: render per locale, version them, validate params, and never put secre
 ## References
 - Alex Xu, *System Design Interview Vol. 1*, ch. 10
 - Firebase Cloud Messaging docs: https://firebase.google.com/docs/cloud-messaging
-- FCM migration from the legacy APIs to HTTP v1: https://firebase.google.com/docs/cloud-messaging/migrate-v1
+- FCM HTTP v1 API reference, `projects.messages`: https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages
 - FCM collapsible messages: https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types
 - AWS, bulk sender changes at Yahoo and Gmail: https://aws.amazon.com/blogs/messaging-and-targeting/an-overview-of-bulk-sender-changes-at-yahoo-gmail/
 - Apple, sending notification requests to APNs: https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns
