@@ -2,16 +2,17 @@
 
 Run:  python test_kb.py [-v]   (stdlib only, also in CI)
 search_eval.json holds questions in a user's words with the topics that answer
-them; an empty list means out of scope, so search must return nothing. The
-questions were written by the base's maintainers, not by independent reviewers:
-use the score to catch regressions, not as a claim about quality.
+them; an empty list means out of scope, so search must return no strong match.
+Ranking has been tuned on these questions: use the score to catch regressions,
+not as a claim about quality. To measure quality, have someone who has not seen
+this file write new questions.
 """
 import json
 import sys
 from datetime import date, timedelta
 
 from build_index import ROOT
-from kb import records, search
+from kb import STRONG_COVERAGE, records, search
 
 MIN_RECALL_AT_5, MIN_MRR = 0.9, 0.7
 
@@ -22,17 +23,18 @@ if __name__ == "__main__":
     reciprocal, abstained, out_of_scope = [], 0, 0
     for case in cases:
         assert set(case["expect"]) <= topics, f"unknown topic in {case}"
-        got = [r["topic"] for _, _, r in search(case["q"], recs)]
+        hits = search(case["q"], recs)
+        got = [r["topic"] for _, _, r in hits]
         if not case["expect"]:
             out_of_scope += 1
-            abstained += not got
+            abstained += all(coverage < STRONG_COVERAGE for _, coverage, _ in hits)
         else:
             reciprocal.append(next((1 / i for i, t in enumerate(got, 1) if t in case["expect"]), 0))
         if "-v" in sys.argv:
             print(f"{case['q']}\n    want {case['expect']}\n    got  {got}")
     recall, mrr = sum(r > 0 for r in reciprocal) / len(reciprocal), sum(reciprocal) / len(reciprocal)
     print(f"kb self-test: {len(cases)} questions, recall@5 {recall:.2f}, MRR {mrr:.2f}, "
-          f"abstained on {abstained}/{out_of_scope} out of scope")
+          f"no strong match for {abstained}/{out_of_scope} out of scope")
     assert recall >= MIN_RECALL_AT_5 and mrr >= MIN_MRR and abstained == out_of_scope
 
     assert records() == recs, "export is not deterministic"

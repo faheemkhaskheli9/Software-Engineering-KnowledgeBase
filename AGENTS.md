@@ -14,8 +14,13 @@ python kb.py search "customers get charged twice when the app retries"   # ranke
 python kb.py read idempotency-and-exactly-once                           # whole topic; add a section name to read one
 ```
 
-`search` exits 1 and prints nothing when the base does not cover the question:
-say so instead of guessing. Its results show each topic's status and verified
+Search matches words, not meaning. Translate the user's symptom into the
+engineering terms you would expect in a textbook, and try two or three wordings:
+"one screen fires 200 nearly identical selects" becomes `search "N+1 query problem ORM"`.
+If the results look off, scan `llms.txt`, one line per topic, before concluding
+that the base has nothing. Results marked `WEAK` match only part of the question: read them before relying
+on them, the base may not cover it. When nothing comes close, `search` exits 1:
+say so instead of guessing. Results also show each topic's status and verified
 date. Without a shell, or for a broad question:
 
 1. Read `INDEX.md` (one section per category). Match your task against the

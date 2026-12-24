@@ -6,8 +6,10 @@
 
 Offline, stdlib only, no index to build. `search` ranks topics with BM25 over
 their text, title, tags, use cases, scenario-chooser rows and glossary terms, and
-points at the best section of each. It exits 1 when nothing covers enough of the query: treat
-that as "not in this base", do not guess.
+points at the best section of each. It matches words, not meaning: use the technical
+term for a symptom ("N+1 query problem", not "many similar selects"). Results marked WEAK contain only part of the
+question: read them before relying on them, the base may not cover it. It exits 1
+when nothing comes close: treat that as "not in this base", do not guess.
 `export` writes one JSON record per section, in a stable order, with content
 hashes, sources and freshness; --trusted keeps only topics that are reviewed
 (status stable) and inside their re-verification window.
@@ -27,7 +29,9 @@ from build_index import (DEFAULT_STALE_DAYS, GLOSSARY, ROOT, STALE_DAYS, frontma
 
 LICENSE = "CC-BY-4.0 (text), MIT (code)"
 K1, B = 1.2, 0.75
-MIN_COVERAGE = 0.5  # share of the query's information a hit must contain
+STRONG_COVERAGE = 0.5  # share of the question's information a topic contains; below this a hit is "weak"
+MIN_COVERAGE = 0.3     # below this it is not a hit
+SECTION_WEIGHT = 0.5   # best section's score, added to the topic's
 HEAD_WEIGHT = 3     # title, tags and use cases count this many times
 STOP = set("""a an and are as at be but by can do does each every few for from get has have how i if in into is it its
 me my need no not of on or our should so some that the their them then there they this to too under up us use used using want was we
@@ -37,6 +41,7 @@ what when where which who why will with without would you your""".split())
 def words(text):
     """Lowercase stemmed-ish tokens: hyphens split, plural 's' and 'ing'/'ed' dropped."""
     out = []
+    text = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)  # isPaid -> is Paid
     for w in re.findall(r"[a-z0-9]+(?:\.[0-9]+)*[+#]*", text.lower()):
         if w in STOP:
             continue
@@ -115,7 +120,7 @@ def search(query, recs, limit=5):
     for r, (score, _) in zip(recs, bm25([Counter(words(r["section"] + " " + r["text"])) for r in recs], terms)):
         if score > best.get(r["path"], (-1,))[0]:
             best[r["path"]] = (score, r)
-    hits = [(topic_score + best[path][0], coverage, best[path][1])
+    hits = [(topic_score + SECTION_WEIGHT * best[path][0], coverage, best[path][1])
             for path, (topic_score, coverage) in zip(topics, bm25(docs, terms)) if coverage >= MIN_COVERAGE]
     return sorted(hits, key=lambda h: (-h[0], h[2]["path"]))[:limit]
 
@@ -139,10 +144,11 @@ def main(argv=None):
     if args.command == "search":
         hits = search(" ".join(args.query), recs, args.n)
         for score, coverage, r in hits:
+            match = "strong" if coverage >= STRONG_COVERAGE else "weak"
             if args.json:
-                print(json.dumps({"score": round(score, 2), "coverage": round(coverage, 2), **r}, ensure_ascii=False))
+                print(json.dumps({"match": match, "score": round(score, 2), "coverage": round(coverage, 2), **r}, ensure_ascii=False))
             else:
-                print(f"{r['path']}#{r['anchor']}  (line {r['line']})\n  {r['title']} > {r['section']}"
+                print(f"{'WEAK ' if match == 'weak' else ''}{r['path']}#{r['anchor']}  (line {r['line']})\n  {r['title']} > {r['section']}"
                       f"  [{r['status']}, verified {r['last_verified']}{', STALE' if r['stale'] else ''}]"
                       f"\n  Use when: {r['use_cases'][0]}")
         if not hits:
