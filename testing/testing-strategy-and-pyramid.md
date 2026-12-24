@@ -64,7 +64,7 @@ A budget view of a typical web service:
 ```
           /\            E2E: 5-20 journeys, run on every deploy (minutes)
          /  \           Integration/contract: per component, real DB (seconds)
-        /----\          Unit: thousands, pure logic (sub-second total)
+        /----\          Unit: thousands, pure logic (seconds in total)
        /______\
 ```
 

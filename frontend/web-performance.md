@@ -44,7 +44,7 @@ heavier. The effect is measured with the Core Web Vitals
 - **Freshness (`Cache-Control: max-age`):** how long a stored response may be reused without asking the server (RFC 9111).
 - **`immutable` (RFC 8246):** the server promises not to change the resource during its freshness lifetime, so clients skip revalidation even on a normal reload.
 - **Validation (`ETag` / `If-None-Match`, `304 Not Modified`):** once stale, the client sends the stored ETag; if it still matches, the server answers 304 with no body. RFC 9110 requires the weak comparison function for `If-None-Match`, and a recipient must ignore `If-Modified-Since` when `If-None-Match` is present.
-- **`no-cache` vs `no-store`:** `no-cache` allows storing but requires revalidation before every reuse (right for HTML); `no-store` forbids storing at all and also forfeits features like the back/forward cache.
+- **`no-cache` vs `no-store`:** `no-cache` allows storing but requires revalidation before every reuse (right for HTML); `no-store` forbids storing at all and can also cost you the back/forward cache (Chrome now allows it for some `no-store` pages, other browsers may not).
 - **Cache busting:** put a content hash in subresource URLs (`app.3f9a1c.js`) and cache them for a long time with `immutable`; the HTML that references them is revalidated each time, so a deploy changes the URLs it points to.
 - **Lazy loading:** `loading="lazy"` on `<img>` and `<iframe>` defers off-screen resources until the user scrolls near them.
 - **Responsive images:** `srcset` with `w` descriptors plus `sizes` lets the browser pick a file for the slot width and pixel density (resolution switching); `<picture>` with `media` serves different crops (art direction) or different formats with fallbacks.
@@ -81,7 +81,8 @@ Images and hints:
 
 <!-- LCP hero: eager, sized, modern format with fallback -->
 <picture>
-  <source srcset="hero-800.avif 800w, hero-1600.avif 1600w" type="image/avif">
+  <source srcset="hero-800.avif 800w, hero-1600.avif 1600w" type="image/avif"
+          sizes="(width <= 800px) 100vw, 800px">
   <img src="hero-800.jpg" srcset="hero-800.jpg 800w, hero-1600.jpg 1600w"
        sizes="(width <= 800px) 100vw, 800px" width="800" height="450" alt="...">
 </picture>

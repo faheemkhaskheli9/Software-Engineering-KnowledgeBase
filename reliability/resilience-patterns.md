@@ -79,7 +79,8 @@ class CircuitBreaker:
 
     def call(self, fn):
         with self.lock:
-            if self.opened_at is not None:
+            probe = self.opened_at is not None
+            if probe:
                 if time.monotonic() - self.opened_at < self.reset_after:
                     raise CircuitOpen()          # fail fast
                 # half-open: let this one call through as a probe and re-arm the
@@ -94,7 +95,8 @@ class CircuitBreaker:
                     self.opened_at = time.monotonic()
             raise
         with self.lock:
-            self.failures, self.opened_at = 0, None   # success closes the circuit
+            if probe or self.opened_at is None:       # a late success must not close an open circuit
+                self.failures, self.opened_at = 0, None
         return result
 ```
 

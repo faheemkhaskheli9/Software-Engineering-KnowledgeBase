@@ -41,7 +41,7 @@ A process is an isolated address space with its own resources; a thread is a sch
   5. *Asynchronous (completion):* submit the operation, get notified when it *completed* (POSIX AIO, Linux io_uring, Windows IOCP).
 - **Readiness vs completion:** epoll says "you may now read without blocking"; io_uring/IOCP say "the read you asked for is done, here is the data".
 - **Level- vs edge-triggered:** level-triggered keeps reporting a ready descriptor until drained; edge-triggered reports only the transition, so you must read until `EAGAIN` or you lose wake-ups.
-- **Regular files are always "ready":** epoll does not help with disk files; runtimes use a thread pool for file I/O (libuv, asyncio's `to_thread`) or io_uring.
+- **Regular files have no useful readiness:** `select`/`poll` always report them ready and epoll refuses them (`EPERM`); runtimes use a thread pool for file I/O (libuv, asyncio's `to_thread`) or io_uring.
 
 ## When to use / scenarios
 
@@ -49,7 +49,7 @@ A process is an isolated address space with its own resources; a thread is a sch
 |---|---|
 | A handful of concurrent blocking calls, simple code | blocking I/O + thread pool |
 | Many mostly idle connections (websockets, long polling, proxies) | non-blocking sockets + epoll/kqueue event loop (asyncio, Node, nginx) |
-| CPU-heavy work, or untrusted / crash-prone code | separate processes (isolation and parallelism) |
+| CPU-heavy work, or crash-prone code | separate processes (isolation and parallelism); untrusted code also needs an OS sandbox |
 | Very high-rate disk or network I/O on modern Linux | io_uring (check kernel version and your runtime's support) |
 | Pre-fork web servers (gunicorn, PHP-FPM) | process pool: one crash or leak kills one worker |
 
@@ -128,7 +128,7 @@ print("child exit code:", r.returncode, "- parent still running")
 - `select` has a descriptor limit (`FD_SETSIZE`) and scans all descriptors each call; `poll` removes the limit but still scans, `epoll` and `kqueue` avoid both.
 - Forgetting `setblocking(False)` on a socket registered with a selector: one slow peer blocks the loop.
 - DNS resolution with `getaddrinfo` is blocking; async runtimes run it in a thread pool, and a small pool becomes a hidden bottleneck.
-- Disk reads look non-blocking to epoll but still block; use a thread pool or io_uring.
+- Disk reads look ready to `select`/`poll` but still block, and epoll rejects regular files with `EPERM`; use a thread pool or io_uring.
 - `fork` in a multithreaded process copies only the calling thread; locks held by other threads stay locked in the child. Prefer `spawn` or `forkserver` (the Linux default in Python's `multiprocessing` since 3.14), or fork before starting threads.
 - Running out of file descriptors shows up as `EMFILE` on `accept`; raise the limit and close idle connections.
 - Edge-triggered handlers that read once instead of until `EAGAIN` lose events silently.

@@ -82,7 +82,7 @@ Retry-After: 12
 RateLimit: default;a=0;w=12
 ```
 `RateLimit` follows the IETF draft (revision 12, not yet an RFC): policy name, `a` available quota, `w` effective window
-in seconds. Revisions 10 and 11 used `r` and `t`, older ones separate `RateLimit-Limit/Remaining/Reset` headers, so
+in seconds. Revisions 8 to 11 used `r` and `t`, early ones separate `RateLimit-Limit/Remaining/Reset` headers, so
 document the exact format you send; `Retry-After` is the part clients can rely on ([[rate-limiting]]).
 
 ### 4. Data model

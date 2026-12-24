@@ -30,7 +30,7 @@ structured commit messages so releases are cheap and consistent.
 ## Key concepts
 - **SemVer 2.0.0**: given a declared public API, increment MAJOR for incompatible changes, MINOR for backwards-compatible features, PATCH for backwards-compatible fixes. Versions `0.y.z` are initial development: anything may change.
 - **Pre-release and build metadata**: `1.4.0-rc.1` sorts before `1.4.0`; pre-release identifiers compare dot-separated, numeric parts numerically and below alphanumeric parts. `+build.5` metadata is ignored for precedence.
-- **CalVer**: version from the date, e.g. `YY.MINOR` (pip `24.2`, the third release of 2024) or `YY.0M` (Ubuntu `24.04`, April 2024). Says how old a release is, not whether it breaks you.
+- **CalVer**: version from the date, e.g. `YY.MINOR` (pip `24.2`, the third feature release of 2024; the count starts at 0) or `YY.0M` (Ubuntu `24.04`, April 2024). Says how old a release is, not whether it breaks you.
 - **Conventional Commits 1.0.0**: `type(scope)!: description`. `fix` maps to PATCH, `feat` to MINOR, and `!` or a `BREAKING CHANGE:` footer to MAJOR; other types (`docs`, `chore`, `refactor`) do not trigger a release by themselves.
 - **Keep a Changelog**: newest first, an `Unreleased` section, and entries grouped as Added, Changed, Deprecated, Removed, Fixed, Security, each release dated in ISO 8601.
 - **Ecosystem rules**: some package managers have their own version grammar (Python's PEP 440, used by pip, writes `1.4.0rc1`); follow it for the packages you publish.
@@ -121,7 +121,7 @@ Changelog entry in Keep a Changelog form:
 - Sorting versions as strings puts `1.10.0` before `1.9.0`; parse them.
 - Marking a breaking change as MINOR erodes trust in the scheme; consumers then pin exactly and stop taking fixes.
 - Re-using or moving a published version tag breaks caches and reproducible builds; publish a new version instead.
-- Squash merges keep only the PR title, so enforce the commit convention on PR titles.
+- Squash merges replace the branch commits with one message, so enforce the commit convention on PR titles and set the repository to use them. GitHub's default takes the commit's own title when the PR has a single commit.
 
 ## Related
 - [[library-api-design]] - what counts as the public API that SemVer protects.

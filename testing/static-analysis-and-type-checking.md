@@ -17,6 +17,7 @@ sources:
   - https://peps.python.org/pep-0484/
   - https://mypy.readthedocs.io/en/stable/
   - https://pyrefly.org/blog/v1.0/
+  - https://pypi.org/project/ty/1.0.0/
   - https://docs.astral.sh/ruff/
   - https://docs.python.org/3/library/ast.html
   - https://semgrep.dev/docs/
@@ -45,7 +46,7 @@ including code no test executes.
   them. Python uses *gradual typing* (PEP 484): annotations are optional and
   unannotated code is treated as `Any`, so strictness can be raised module by
   module. mypy and pyright are the common checkers; the Rust-based
-  Pyrefly (1.0 in May 2026) and ty (still pre-1.0) are faster newcomers.
+  Pyrefly (1.0 in May 2026) and ty (1.0 in December 2026) are faster newcomers.
 - **SAST and dataflow analysis**: rules that follow data from a source
   (request parameter) to a sink (SQL string, shell command, template) through
   assignments and calls. Semgrep (pattern rules, optional taint mode) and CodeQL
@@ -229,6 +230,7 @@ CI on every PR   : linter, type checker (whole project), SAST, dependency audit
 - PEP 484, Type Hints: https://peps.python.org/pep-0484/
 - mypy documentation: https://mypy.readthedocs.io/en/stable/
 - Pyrefly 1.0 announcement: https://pyrefly.org/blog/v1.0/
+- ty 1.0.0 release: https://pypi.org/project/ty/1.0.0/
 - Ruff documentation: https://docs.astral.sh/ruff/
 - Python `ast` module: https://docs.python.org/3/library/ast.html
 - Semgrep documentation: https://semgrep.dev/docs/

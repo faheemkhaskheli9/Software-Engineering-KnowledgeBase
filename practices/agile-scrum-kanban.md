@@ -161,7 +161,7 @@ Given/When/Then form (see [[tdd-and-bdd]]).
 ## References
 - Agile Manifesto: https://agilemanifesto.org/
 - The Scrum Guide: https://www.scrum.org/resources/scrum-guide
-- The Kanban Guide: https://kanban.university/kanban-guide/
+- Kanban University, *The Official Guide to The Kanban Method*: https://kanban.university/kanban-guide/
 - DORA, software delivery performance metrics: https://dora.dev/guides/dora-metrics/
 - David J. Anderson, *Kanban* (2010)
 - Forsgren, Humble, Kim, *Accelerate* (2018)

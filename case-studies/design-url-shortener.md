@@ -119,7 +119,8 @@ fed through a reversible shuffle/permutation (or a KGS of random codes) so codes
 are unique without a DB round-trip yet not sequential. Each app server leases a
 block of, say, 10,000 IDs from a coordinator (ZooKeeper/etcd, see
 [[consensus-raft-paxos]], or a DB sequence); a crashed server wastes the unused
-rest of its block, which is fine given 3.5e12 space.
+rest of its block, which is fine given 3.5e12 space. 7 characters only fit IDs below
+62^7 (about 2^41), so use counter ranges for them: a 64-bit Snowflake ID needs up to 11.
 
 Base62 encoding:
 ```python
@@ -159,8 +160,8 @@ def resolve(code, cache, db, events):
     if url is None:
         row = db.get(code)                       # replica read
         if row is None or row.expired or row.disabled:
-            cache.set(code, "", ttl=60)          # negative cache
-            return 404
+            cache.set(code, "", ttl=60)          # negative cache; create() must overwrite this entry
+            return 404                           # or 410 if expired: cache a separate marker for it
         url = row.long_url
         cache.set(code, url, ttl=3600)           # cap at the time left before expires_at
     events.publish({"code": code, "ts": now()})  # async, non-blocking
@@ -199,12 +200,13 @@ Serve `/stats` from pre-aggregated tables, not by scanning raw events.
 
 ## Gotchas
 - Using a sequential counter exposes your link volume and lets competitors scrape every link.
-- Case-insensitive collation or URL decoders treating `l`/`I`/`0`/`O` as lookalikes:
+- Case-insensitive collation on `code` makes `aZ` and `Az` the same key: use a
+  case-sensitive (binary) one. Separately, people confuse `l`/`I` and `0`/`O`:
   consider dropping ambiguous characters if codes are typed by humans.
 - Redirecting to `javascript:` or internal addresses (open redirect/SSRF-adjacent):
   validate scheme (http/https only) and block private IP ranges when you fetch previews.
 - Redirect loops (shortening your own short URLs).
-- Cached 301s are effectively permanent in browsers; you cannot change them later.
+- Without an explicit short `Cache-Control` max-age, cached 301s are effectively permanent in browsers; you cannot change them later.
 - Forgetting a canonical form (trailing slash, case) causes duplicate rows.
 - Delete must purge the cache and any CDN copies.
 

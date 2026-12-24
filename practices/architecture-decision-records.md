@@ -1,7 +1,7 @@
 ---
 title: Architecture decision records (ADRs)
 category: practices
-tags: [adr, decisions, documentation, architecture, governance, mads]
+tags: [adr, decisions, documentation, architecture, governance, madr]
 use_cases:
   - "record why we picked Postgres over DynamoDB so new hires stop re-litigating it"
   - "introduce a lightweight design-decision process in a team without heavy architecture review"

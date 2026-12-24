@@ -70,7 +70,7 @@ Upload flow:
  1. client -> API: POST /files {filename, size, type}
  2. API: authn/authz, size + type allow-list, INSERT files(status='pending', key=server key)
          -> presigned POST (short expiry, content-type and content-length-range conditions)
-            or presigned PUT for multipart (cannot cap the size: check it in step 4)
+            or presigned PUT for multipart (no size range, at most an exact signed Content-Length: check it in step 4)
  3. client -> bucket: upload bytes (multipart if large)
  4. bucket event -> queue -> worker: check size and magic bytes, AV scan, strip metadata,
          make derivatives -> status='ready' (or 'rejected' and delete)

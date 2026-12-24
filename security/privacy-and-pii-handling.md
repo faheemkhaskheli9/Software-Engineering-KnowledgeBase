@@ -137,6 +137,9 @@ assert pseudonym("ana@example.com", k1) != pseudonym("ana@example.com", k2)    #
 print(out.strip())
 ```
 
+The filter does not touch tracebacks: `log.exception(...)` still prints the
+exception text, so apply `redact` to the formatter's output as well.
+
 Regex redaction is a safety net, not the main control. The main control is
 not passing personal data to the logger in the first place: log ids and
 event names, and use structured fields with an allow list.

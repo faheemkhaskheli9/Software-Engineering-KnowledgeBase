@@ -101,7 +101,8 @@ from array import array
 
 lst = list(range(1_000_000))           # list of int objects: pointers + objects
 arr = array("i", range(1_000_000))     # packed 4-byte ints
-print(sys.getsizeof(lst), sys.getsizeof(arr))   # compare on your machine
+print(sys.getsizeof(lst), sys.getsizeof(arr))   # list figure is the pointers only
+print(sys.getsizeof(lst) + sum(map(sys.getsizeof, lst)))   # list plus its int objects
 # __slots__ on classes with millions of instances removes per-instance dicts
 ```
 

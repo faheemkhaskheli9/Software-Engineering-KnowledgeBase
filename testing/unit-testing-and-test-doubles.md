@@ -133,9 +133,10 @@ When `unittest.mock` is the right tool: stubbing a function you cannot inject.
 
 ```python
 from unittest.mock import patch, Mock
+import requests
 
 def test_fetch_rate_handles_timeout():
-    with patch("myapp.rates.requests.get", side_effect=TimeoutError):
+    with patch("myapp.rates.requests.get", side_effect=requests.exceptions.Timeout):
         assert get_rate("EUR") is None        # graceful fallback
 
 def test_notifier_called_once():

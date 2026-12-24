@@ -200,8 +200,8 @@ assert cache.get(key, fetch_order)[0]["status"] == "shipped" and cache.calls == 
 # 3. Optimistic update with rollback.
 def like(cache, key, send):
     entry = cache.entries[key]
-    snapshot = copy.deepcopy(entry["data"])
-    entry["data"]["likes"] += 1                      # UI shows the new count immediately
+    snapshot = entry["data"]
+    entry["data"] = {**snapshot, "likes": snapshot["likes"] + 1}   # new object: UI shows it immediately
     try:
         send()
     except ConnectionError:

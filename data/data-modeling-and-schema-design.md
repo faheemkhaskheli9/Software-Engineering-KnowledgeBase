@@ -41,7 +41,7 @@ Schema design decides what your data can express and what bad states the databas
 - Do NOT skip constraints "because the app validates": multiple writers, scripts and bugs will violate invariants.
 
 ## How it works / example
-Orders domain with constraints, soft delete, audit and a junction table:
+Orders domain with constraints, soft delete and a junction table:
 
 ```sql
 CREATE TABLE customers (
@@ -88,6 +88,8 @@ COMMIT;
 Tenant isolation with row-level security:
 ```sql
 ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invoices FORCE ROW LEVEL SECURITY;  -- otherwise the table owner bypasses the policy
+-- superusers and BYPASSRLS roles always bypass it: connect the app as neither
 CREATE POLICY tenant_isolation ON invoices
   USING (tenant_id = current_setting('app.tenant_id')::bigint);
 ```

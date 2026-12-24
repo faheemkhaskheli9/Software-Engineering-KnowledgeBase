@@ -111,6 +111,8 @@ class Result:
 def parse_age(s):
     if not s.isdecimal():                       # isdigit() accepts "\u00b2", which int() rejects
         return Result(error="not a number")
+    if len(s) > 3:                              # int() also raises ValueError on very long digit strings
+        return Result(error="too large")
     return Result(value=int(s))
 ```
 

@@ -94,7 +94,8 @@ def test_b64(b):
     assert b64_roundtrip(b) == b
 ```
 
-A real bug-finding style: a buggy `clamp` shrinks to a tiny counterexample.
+Finding a missing precondition: without the `assume` line, this test fails and Hypothesis shrinks it to
+a tiny counterexample such as `x=0, lo=0, hi=-1`. With it, the test passes.
 
 ```python
 def clamp(x, lo, hi):

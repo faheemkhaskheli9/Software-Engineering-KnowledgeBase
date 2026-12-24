@@ -34,7 +34,7 @@ waiting room in front of the system to turn a stampede into a queue.
 - **Seat state machine**: `available -> held(hold_id, expires_at) -> sold`, and `held -> available` on expiry or cancel.
 - **Hold with TTL**: the hold is a lease; an expired hold is treated as available without needing a cleanup job to run first.
 - **Atomic claim**: "set these seats to held only if all of them are available" must be one atomic operation, a conditional `UPDATE ... WHERE status='available'` checked by row count, or row locks (`SELECT ... FOR UPDATE`).
-- **Write skew** is the classic double-booking bug: two transactions each check "seat free", both insert a booking ([[transactions-and-isolation-levels]]). Fix by locking the rows checked or putting a unique constraint on `(event_id, seat_id)` for sold tickets.
+- **Write skew** is the classic double-booking bug: two transactions each check "seat free", both insert a booking ([[transactions-and-isolation-levels]]). Fix by locking the seat row before checking or putting a unique constraint on `(event_id, seat_id)` for sold tickets.
 - **Idempotent payment and confirmation**: payment retries must not charge twice or sell twice ([[design-payment-system]]).
 - **Virtual waiting room**: admit users to checkout at a controlled rate when demand far exceeds capacity.
 
@@ -140,8 +140,8 @@ assert sell(h2, now=701)
 ```
 
 Order of operations at checkout: authorise payment, then run `sell` (the
-conditional update), then capture. If `sell` affects no rows (hold expired and
-seat resold), void the authorisation. Payment idempotency keys make retries of
+conditional update), then capture. If `sell` affects no rows (the hold expired,
+whether or not the seat was resold), void the authorisation. Payment idempotency keys make retries of
 each step safe ([[idempotency-and-exactly-once]]).
 
 ### 7. Deep dive B: the on-sale spike and the waiting room
@@ -155,7 +155,7 @@ each step safe ([[idempotency-and-exactly-once]]).
 - Expiry is enforced at read time (the `hold_expires < now` condition); a sweeper only tidies state and refreshes caches.
 - Use the DB's clock for `now` so app server clock skew cannot shorten or extend holds ([[time-clocks-and-ordering]]).
 - Holds in Redis (`SET key value NX PX ttl`) are fast but make Redis a source of truth; if you do this, still confirm the sale with a conditional update or a unique constraint in the durable DB.
-- Isolation: with a single conditional `UPDATE` the default Read Committed level in Postgres is enough because the row locks taken by the update serialise competitors; check-then-insert patterns need `SELECT ... FOR UPDATE` or Serializable.
+- Isolation: with a single conditional `UPDATE` the default Read Committed level in Postgres is enough because the row locks taken by the update serialise competitors; check-then-insert patterns need a unique constraint, Serializable (with retries), or `SELECT ... FOR UPDATE` on a row that already exists, such as the seat row. `FOR UPDATE` on a query that finds no booking locks nothing.
 
 ### 9. Scaling and failure handling
 - **Hot event shard**: one event's seats on one primary is the bottleneck by design (it is what gives correctness). The waiting room keeps its write rate within budget; a very large venue can split by section across shards since a hold rarely spans sections.

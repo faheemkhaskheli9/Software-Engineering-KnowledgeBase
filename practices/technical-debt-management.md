@@ -33,7 +33,7 @@ selectively where it blocks delivery or risks reliability.
   recurring slowdown or risk while it remains. Debt in code nobody touches costs
   almost nothing; debt in the hottest path costs every sprint.
 - **Fowler's quadrant:** deliberate vs inadvertent, reckless vs prudent.
-  "We must ship now and will deal with consequences" (prudent, deliberate) is
+  "We must ship now and deal with consequences" (prudent, deliberate) is
   legitimate; "we don't have time for design" (reckless, deliberate) and "what's
   layering?" (inadvertent) are not.
 - **Ward Cunningham's original metaphor:** debt arises when code no longer

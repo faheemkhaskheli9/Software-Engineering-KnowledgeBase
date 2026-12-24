@@ -112,21 +112,32 @@ class Pool:
         if not self._slots.acquire(timeout=self._timeout):
             raise PoolTimeout("no free connection within pool_timeout")
         try:
-            conn, born = self._idle.get_nowait()
+            try:
+                conn, born = self._idle.get_nowait()
+            except queue.Empty:
+                return self._open()
             if time.monotonic() - born > self._max_life:   # recycle old connections
                 conn.close()
-                conn, born = self._open()
-            else:
+                return self._open()
+            try:
                 conn.execute("SELECT 1")                    # pre-ping
-        except queue.Empty:
-            conn, born = self._open()
-        return conn, born
+            except sqlite3.Error:                           # dead: replace it
+                conn.close()
+                return self._open()
+            return conn, born
+        except Exception:
+            self._slots.release()                           # failed checkout must not leak a slot
+            raise
 
     def checkin(self, item):
         conn, born = item
-        conn.rollback()                    # never hand on an open transaction
-        self._idle.put((conn, born))
-        self._slots.release()
+        try:
+            conn.rollback()                # never hand on an open transaction
+            self._idle.put((conn, born))
+        except sqlite3.Error:
+            conn.close()                   # broken: drop it, the next checkout opens a new one
+        finally:
+            self._slots.release()
 
     def connection(self):
         pool = self

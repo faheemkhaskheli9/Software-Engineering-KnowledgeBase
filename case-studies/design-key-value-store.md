@@ -59,7 +59,7 @@ failure detection and recovery; durability; multi-datacentre replication.
 See [[back-of-envelope-estimation]].
 - 10 TB of data with N = 3: 30 TB raw; with 2 TB usable per node (leave space for compaction headroom) about 15+ nodes before
   growth margin.
-- 100k ops/s with 70% reads: per-node load spread over 20 nodes is about 5k ops/s, feasible for an LSM engine on SSD (verify by load test).
+- 100k client ops/s with 70% reads: at N = 3 and R = 2 this is 30k x 3 + 70k x 2 = 230k replica ops/s, about 11.5k per node over 20 nodes, feasible for an LSM engine on SSD (verify by load test).
 - Write amplification from compaction can be 10x or more in leveled compaction (varies with settings); budget disk bandwidth accordingly.
 
 ### 3. API
@@ -166,7 +166,7 @@ read path:   get -> memtable -> [bloom filter -> index -> SSTable block] per lev
 - Failure-injection testing is mandatory: partition, kill, slow disks, clock jumps ([[failure-modes-and-fallacies]]).
 
 ## Trade-offs
-- Availability vs consistency per request: QUORUM for important data, ONE for speed; per-operation tunable consistency is the Dynamo contribution.
+- Availability vs consistency per request: QUORUM for important data, ONE for speed; Dynamo made N, R and W tunable per application instance, and Cassandra lets each request choose.
 - LWW simplicity vs vector-clock correctness: LWW is easy and lossy; vector clocks push merge logic to every client.
 - Leaderless (Dynamo/Cassandra) vs leader-based per partition (Raft/Paxos): leaderless is always-writable with weaker guarantees; leader-based gives linearizability but loses availability on minority partitions.
 - Size-tiered vs leveled compaction: write throughput vs read latency and space amplification.

@@ -23,8 +23,8 @@ sources:
 A cache stores the result of expensive work (DB query, computation, remote
 call) in faster memory to cut latency and backend load. Correct caching is
 mostly about choosing a read/write pattern, an eviction policy, and a plan for
-staleness and invalidation. "There are only two hard things: cache invalidation
-and naming things."
+staleness and invalidation. "There are only two hard
+things in Computer Science: cache invalidation and naming things" (Phil Karlton).
 
 ## Key concepts
 - **Cache-aside (lazy loading)**: app checks cache, on miss reads DB then populates cache. Most common; cache failure degrades to DB, not outage.
@@ -92,8 +92,8 @@ if __name__ == "__main__":
     assert len(calls) == 1
 ```
 
-### Invalidation options (strongest to weakest)
-1. **Delete on write** after DB commit (cache-aside). Race: a concurrent reader can repopulate stale data between read and delete; mitigate with short TTL as a backstop.
+### Invalidation options
+1. **Delete on write** after DB commit (cache-aside). Race: a reader that missed and loaded the old row before the commit can write it into the cache after the delete; mitigate with short TTL as a backstop.
 2. **Versioned keys** (`user:42:v17`): bump version on write; old keys age out. No race, costs a version lookup.
 3. **Event-driven** invalidation from DB change stream (CDC) or message bus ([[message-queues-and-streams]]); decouples writers from cache knowledge.
 4. **TTL only**: simplest; accept staleness up to TTL.

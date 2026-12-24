@@ -129,7 +129,7 @@ Prometheus-style alert on a symptom, not a cause:
 - **Histogram buckets**: more buckets give better percentile accuracy but more series; choose buckets around your SLO threshold. Prometheus native histograms (stable since 3.8, opt in with `scrape_native_histograms`) avoid fixed buckets.
 
 ## Gotchas
-- Putting user IDs, request IDs, emails or full URLs in metric labels creates unbounded series and takes Prometheus down. Put high-cardinality values in spans and logs only.
+- Putting user IDs, request IDs, emails or full URLs in metric labels creates unbounded series and takes Prometheus down. Put high-cardinality values in spans and logs only, and keep emails and other personal data out of those too, or redact them.
 - Averages hide tail latency; use histograms and look at p95/p99. Percentiles cannot be averaged across instances; aggregate histogram buckets instead.
 - Logging PII, tokens or full request bodies is a security and compliance incident waiting to happen; redact in the app or Collector.
 - Unstructured multi-line stack traces split into separate log events; keep the stack inside one JSON field.

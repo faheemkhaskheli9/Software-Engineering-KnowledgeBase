@@ -117,10 +117,10 @@ def on_post_created(post):
 Read path (merge pushed and pulled):
 ```python
 def home_feed(user, cursor, limit=20):
-    ids = redis.zrevrangebyscore(f"timeline:{user}", cursor_ts(cursor), "-inf", limit=limit)
+    ids = timeline_before(user, cursor, limit)           # sorted-set range, strictly older than (ts, post_id)
     celebs = graph.followed_celebrities(user)            # small list, cached
     for c in celebs:
-        ids += recent_posts(c, before=cursor_ts(cursor), limit=limit)   # older than the cursor
+        ids += recent_posts(c, before=cursor, limit=limit)   # older than the cursor
     ids = top_n_by_time_or_rank(ids, limit)
     return hydrate(ids)                                  # batch multi-get from post cache
 ```
@@ -182,5 +182,5 @@ Edits: update the post store; timeline stores only IDs, so edits propagate autom
 ## References
 - Alex Xu, *System Design Interview Vol. 1*, ch. 11
 - Kleppmann, *Designing Data-Intensive Applications*, ch. 1 (Twitter home timeline example)
-- Raffi Krikorian, "Timelines at Scale" (QCon 2013): https://www.infoq.com/presentations/Twitter-Timeline-Scalability/
+- Raffi Krikorian, "Timelines at Scale" (QCon San Francisco 2012): https://www.infoq.com/presentations/Twitter-Timeline-Scalability/
 - System Design Primer: https://github.com/donnemartin/system-design-primer

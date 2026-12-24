@@ -37,7 +37,7 @@ backups, logs and data-lake files.
 - **Durability** achieved by replication across zones or erasure coding (split into data + parity shards so loss of several shards is recoverable at lower overhead than 3x copies). Vendors publish durability targets; read them in the provider docs.
 - **Consistency**: major providers now offer strong read-after-write consistency for object PUT and LIST (S3 since Dec 2020); verify for your provider/store (some S3-compatible systems differ).
 - **Multipart upload**: split big files into parts uploaded in parallel and resumed; required for objects above the single-PUT limit (5 GB on S3, where one object can be up to 50 TB since December 2025).
-- **Conditional writes**: S3 supports `If-None-Match: *` (create only if absent) and `If-Match: <etag>` (compare-and-swap); the loser gets `412`. Enough for lock files and optimistic concurrency without a separate database.
+- **Conditional writes**: S3 supports `If-None-Match: *` (create only if absent) and `If-Match: <etag>` (compare-and-swap); a failed condition gets `412`, and a conflicting concurrent request can get `409` (retry it). Enough for lock files and optimistic concurrency without a separate database.
 - **Presigned URL / SAS token / signed URL**: time-limited URL granting a specific operation on a specific key without sharing credentials.
 - **Storage classes / lifecycle rules**: hot, infrequent access, archive tiers; rules transition or expire objects by age or prefix.
 - **Versioning, object lock (WORM), cross-region replication**: protection against deletion, ransomware, regional loss.
@@ -116,7 +116,7 @@ keys so the CDN can cache them. Video: transcode into HLS/DASH segments
 
 ## Gotchas
 - DB row and object can disagree: upload succeeds but row not marked, or row deleted but object remains. Use status states, reconciliation jobs and lifecycle cleanup.
-- Trusting client-declared content type or size; a presigned PUT cannot cap the size, so use a presigned POST with a `content-length-range` condition (or check the size after upload), and validate server-side (magic bytes, AV scan).
+- Trusting client-declared content type or size; a plain presigned PUT does not limit the size, so use a presigned POST with a `content-length-range` condition, sign the exact `Content-Length` into the PUT (Signature Version 4), or check the size after upload, and validate server-side (magic bytes, AV scan).
 - Public buckets by accident are a leading source of data leaks; block public access at account level and grant explicitly.
 - Presigned URLs are bearer tokens: anyone with the link has access until expiry; keep TTLs short and never log them.
 - CORS must be configured for browser direct uploads.

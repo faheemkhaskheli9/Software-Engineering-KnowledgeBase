@@ -84,12 +84,12 @@ Retirement process: announce, add Deprecation/Sunset headers, log which clients 
 - **URL versions vs header versions**: URLs are discoverable and simple; headers keep resource identity stable. Most teams choose URL path for public REST APIs.
 - **Few big majors vs many small dated versions**: majors are easier to explain; dated versions give smoother migration but need infrastructure.
 - **Supporting old versions vs forcing upgrades**: long support protects customers but multiplies cost; define a written support window.
-- **Strict validation vs leniency**: strict input validation catches bugs early but makes later tightening a breaking change; start lenient where safe and document it.
+- **Strict validation vs leniency**: strict input validation catches bugs early and can be relaxed later without breaking anyone; lenient validation is friendlier, but tightening it later is a breaking change. Start strict on request values.
 - **Unknown enum values**: adding enum members is breaking for clients with exhaustive switches unless the contract says clients must handle unknown values.
 
 ## Gotchas
 - Changing error formats, status codes, rate-limit headers or field ordering is breaking for someone, even if undocumented. Hyrum's law: any observable behaviour will be depended on.
-- Making an optional input field required, or adding a required field to a webhook payload schema, breaks existing integrations (see [[webhooks]]).
+- Making an optional input field required, or removing a field from a webhook payload, breaks existing integrations (see [[webhooks]]).
 - Numeric type widening (int to string IDs) breaks typed clients; start with opaque string IDs.
 - Shipping a new version without a data migration path leaves customers stranded between versions; versions share one database, so schema changes still follow expand/contract.
 - Mobile clients cannot be force-updated quickly; keep old versions alive until measured traffic is near zero.

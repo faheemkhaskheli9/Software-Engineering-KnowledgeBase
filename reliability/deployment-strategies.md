@@ -140,7 +140,8 @@ Release checklist: automated tests and image scan pass (see [[ci-cd-pipelines]])
 ## References
 - Kubernetes Deployments (rolling update, rollback): https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
 - Kubernetes container lifecycle hooks (`preStop`, `sleep`): https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/
-- Martin Fowler, BlueGreenDeployment and CanaryRelease: https://martinfowler.com/bliki/BlueGreenDeployment.html and https://martinfowler.com/bliki/CanaryRelease.html
+- Martin Fowler, BlueGreenDeployment: https://martinfowler.com/bliki/BlueGreenDeployment.html
+- Danilo Sato, CanaryRelease (martinfowler.com): https://martinfowler.com/bliki/CanaryRelease.html
 - Pete Hodgson, Feature Toggles: https://martinfowler.com/articles/feature-toggles.html
 - Google SRE Workbook, "Canarying Releases": https://sre.google/workbook/canarying-releases/
 - Humble and Farley, Continuous Delivery (Addison-Wesley).

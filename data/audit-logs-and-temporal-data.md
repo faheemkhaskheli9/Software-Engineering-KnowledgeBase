@@ -109,7 +109,8 @@ CREATE TABLE account_history (
   valid_from TEXT NOT NULL, valid_to TEXT NOT NULL,   -- half-open [from, to)
   changed_by TEXT NOT NULL
 );
--- Every update copies the superseded version; writers cannot skip it.
+-- Every UPDATE copies the superseded version. SQLite's INSERT OR REPLACE never
+-- fires it, and skips the delete guard too unless PRAGMA recursive_triggers is on.
 CREATE TRIGGER account_versioning AFTER UPDATE ON account BEGIN
   INSERT INTO account_history
   VALUES (OLD.id, OLD.email, OLD.plan, OLD.deleted_at,

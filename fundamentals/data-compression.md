@@ -65,7 +65,7 @@ decompress untrusted input safely, and when compression leaks secrets.
   capping output size, not input size.
 - **Compression side channels**: when attacker-controlled input and a secret
   are compressed together, the output length reveals how much of the guess
-  matched the secret. RFC 7457 summarises CRIME (TLS and SPDY-level
+  matched the secret. RFC 7457 summarises CRIME (TLS-level
   compression) and BREACH (HTTP response body compression).
 - **Compress then encrypt**: encrypted output looks random and does not
   compress, so compression must happen before encryption, which is exactly

@@ -30,9 +30,9 @@ Serverless means you run code and use managed services without provisioning or p
 - **Function**: stateless handler invoked per event (HTTP via gateway, queue message, object upload, schedule, stream record). Each invocation may run on a fresh or reused instance.
 - **Cold start**: the extra latency when a new execution environment initializes (runtime start, code load, your init). Warm instances reuse state between invocations.
 - **Stateless compute, external state.** Anything durable lives in a database, object store, or queue; in-memory state is only a cache.
-- **Concurrency model**: classic FaaS runs one request per instance at a time; Cloud Run and Lambda Managed Instances can send several to one instance, so shared state must then be concurrency-safe. Platforms scale by adding instances, and have concurrency limits and per-account quotas (check provider docs; they change).
-- **Execution limits**: maximum duration, memory, payload size, and package size are bounded and provider-specific. Long jobs need other tools (containers, workflow services, or durable functions that checkpoint and suspend between steps). Limits change: in 2026 AWS raised the 15-minute Lambda timeout for some event-driven invocations, so read the current docs instead of assuming it.
-- **Event sources and retries**: async triggers retry on failure, so handlers must be idempotent ([[idempotency-and-exactly-once]]); failed events go to a dead-letter queue.
+- **Concurrency model**: standard Lambda functions run one request per instance at a time; Azure Functions, Cloud Run and Lambda Managed Instances can send several to one instance, so shared state must then be concurrency-safe. Platforms scale by adding instances, and have concurrency limits and per-account quotas (check provider docs; they change).
+- **Execution limits**: maximum duration, memory, payload size, and package size are bounded and provider-specific. Long jobs need other tools (containers, workflow services, or durable functions that checkpoint and suspend between steps). Limits change: in November 2026 AWS raised the timeout of on-demand Lambda event functions from 15 to 30 minutes, so read the current docs instead of assuming it.
+- **Event sources and retries**: async triggers retry on failure, so handlers must be idempotent ([[idempotency-and-exactly-once]]); configure a dead-letter queue or failure destination, or events that keep failing are discarded.
 - **Pay per use**: billed on invocations, duration times memory, plus the managed services around it. Cheap at low or bursty load; can exceed container cost at steady high load.
 - **Serverless containers** (Cloud Run, Fargate, Container Apps) bridge the gap: any container image, scale-to-zero or minimal, per-request or per-second billing.
 
@@ -58,7 +58,7 @@ When NOT:
  S3 upload event ----------------------> [fn: make_thumbnail] --> object store
 ```
 
-A Lambda-style handler with the main practices: init outside the handler, idempotency key, structured logging, partial batch failure reporting.
+A Lambda-style handler with init outside the handler, error logging and partial batch failure reporting. Enable `ReportBatchItemFailures` on the SQS event source mapping, otherwise the returned ids are not used and the failed messages are deleted with the batch.
 
 ```python
 import json, logging, os
@@ -67,7 +67,6 @@ log = logging.getLogger(); log.setLevel(logging.INFO)
 
 # Runs once per cold start; reused across warm invocations.
 TABLE = os.environ.get("TABLE", "orders")
-_seen: set[str] = set()            # per-instance cache only, NOT a dedup guarantee
 
 def process(body: dict) -> None:
     ...                             # business logic; must itself be idempotent (DB conditional write)

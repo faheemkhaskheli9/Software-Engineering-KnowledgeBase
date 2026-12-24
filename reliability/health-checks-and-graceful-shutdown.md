@@ -165,11 +165,11 @@ app.stop_requested.wait()
 assert status("/readyz") == 503              # 1. fail readiness
 assert status("/livez") == 200               #    but do not look dead
 time.sleep(0.1)                              # 2. drain delay (seconds in prod)
-deadline = time.monotonic() + 5              # 3. wait for in-flight work
+server.shutdown()                            # 3. stop accepting, close the listener
+server.server_close()                        #    (request threads keep running)
+deadline = time.monotonic() + 5              # 4. wait for in-flight work
 while app.inflight and time.monotonic() < deadline:
     time.sleep(0.01)
-server.shutdown()                            # 4. stop accepting, close
-server.server_close()
 worker.join()
 assert results == [200], results             # in-flight request completed
 print("drained cleanly, inflight =", app.inflight)

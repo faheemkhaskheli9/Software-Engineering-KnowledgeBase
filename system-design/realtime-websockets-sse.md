@@ -114,7 +114,7 @@ clients track the last seen `seq` and on reconnect request everything after it
 socket is a delivery optimisation, the database is the truth.
 
 ## Trade-offs
-- **SSE vs WebSocket**: SSE is plain HTTP (works with existing auth, proxies, HTTP/2 multiplexing, auto-resume) but one-directional and text only; WebSocket is more flexible and needs its own framing, auth and resume logic. Prefer SSE when you only push.
+- **SSE vs WebSocket**: SSE is plain HTTP (works with existing cookie auth, though `EventSource` cannot set an `Authorization` header, and with proxies, HTTP/2 multiplexing, auto-resume) but one-directional and text only; WebSocket is more flexible and needs its own framing, auth and resume logic. Prefer SSE when you only push.
 - **HTTP/1.1 connection limits**: browsers cap about 6 connections per host; many SSE streams on HTTP/1.1 exhaust it. HTTP/2 multiplexing removes this.
 - **Stateful connections vs stateless scaling**: sockets pin clients to nodes; deployments must drain gracefully and clients must reconnect with jitter to avoid a reconnect storm.
 - **Fan-out cost**: broadcasting to large rooms is O(members); for huge channels shard rooms, batch frames, or switch to pull (clients poll a cached feed).

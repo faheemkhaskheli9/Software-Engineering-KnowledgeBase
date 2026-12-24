@@ -97,7 +97,7 @@ assert len(truncate_utf8("😀😀", 5).encode()) <= 5
 
 ## Trade-offs
 - **UTF-8 vs UTF-16:** UTF-8 is compact for ASCII-heavy text and has no byte-order ambiguity; UTF-16 matches platform APIs (JS, Java, Windows) and can be smaller for some East Asian text. Convert at the boundary.
-- **NFC vs NFKC:** NFC preserves meaning and is the usual storage form; NFKC folds look-alikes (useful for identifiers and search) but loses distinctions like superscripts.
+- **NFC vs NFKC:** NFC preserves meaning and is the usual storage form; NFKC folds compatibility variants such as full-width letters and ligatures (useful for identifiers and search; it does not merge look-alikes from different scripts) but loses distinctions like superscripts.
 - **Strict vs lenient decoding:** `errors="strict"` surfaces bad data early; `errors="replace"` keeps pipelines running but hides corruption. Pick strict for data you own.
 - **Storing normalized vs original:** normalizing on write simplifies comparison; keeping the original preserves what the user typed. Many systems store both: original for display, normalized key for lookup.
 

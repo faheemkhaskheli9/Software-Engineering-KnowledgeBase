@@ -35,7 +35,7 @@ recovery from partial failures.
 - **Pay-in vs pay-out:** collect from customers (pay-in) and disburse to sellers/drivers (pay-out).
 - **Authorise then capture:** authorisation reserves funds; capture settles them (often at shipment). Refunds and chargebacks reverse flows.
 - **Idempotency keys** make retried requests safe ([[idempotency-and-exactly-once]]).
-- **Double-entry ledger:** every movement is two entries (debit and credit) that sum to zero; append-only, never update or delete.
+- **Double-entry ledger:** every movement is a transaction of two or more entries whose debits equal its credits; append-only, never update or delete.
 - **Payment state machine:** created -> requires_action -> processing -> authorised -> succeeded (captured) | failed | cancelled; immediate capture skips `authorised`; refunds separate.
 - **Reconciliation:** compare internal ledger to the PSP's settlement reports to catch mismatches.
 - **PCI DSS scope:** never touch raw card numbers if you can avoid it; use hosted fields/tokenisation so card data goes straight to the PSP.
@@ -85,7 +85,7 @@ payment_event(payment_id, seq, type, payload, ts)            -- append-only hist
 ledger_account(id, owner, type[asset|liability|revenue|fees], currency)
 ledger_entry(id, txn_id, account_id, direction[debit|credit], amount, currency, created_at)  -- append-only
 ledger_txn(id, payment_id, kind, created_at)                 -- entries in one txn must balance
-idempotency_record(key, request_hash, response, status, expires_at)
+idempotency_record(merchant_id, key, request_hash, response, status, expires_at)   -- PK (merchant_id, key)
 reconciliation_item(psp_ref, psp_amount, our_amount, status)
 ```
 Use a relational DB with serialisable or carefully chosen isolation for ledger writes ([[transactions-and-isolation-levels]],
@@ -109,7 +109,7 @@ See [[api-gateway-and-service-mesh]], [[message-queues-and-streams]], [[distribu
 Networks fail after the PSP charged but before we recorded the result; clients retry. Defence in layers:
 1. **Client idempotency key** (UUID per user intent). Server stores `(merchant, key) -> request hash, response`. On replay with the
    same key and same body return the stored response, or 409 while the first attempt is still running; with a different body return 422.
-2. **PSP idempotency key** derived from our payment ID so a retried PSP call cannot create a second charge (Stripe documents this pattern).
+2. **PSP idempotency key** generated once and stored with the payment, so a retried PSP call cannot create a second charge (Stripe documents this pattern).
 3. **Write intent first**: persist the payment as `processing` with its PSP idempotency key *before* calling the PSP. If we crash mid-call,
    a recovery job asks the PSP for the status by key/reference and completes the record, rather than blindly retrying.
 4. **Unique constraint** on the idempotency key makes concurrent duplicates race to a single winner.
@@ -151,8 +151,8 @@ Refund: reverse entries as a new transaction, never edit old ones.
 Atomicity: payment status update, ledger entries and the outbox event commit in **one local DB transaction** (transactional outbox),
 and a relay publishes the event afterwards; this avoids the dual-write problem without distributed transactions. Cross-service
 steps (reserve inventory, charge, ship) use sagas with compensations: refund/void on failure
-([[distributed-transactions-and-sagas]]). Balances are derived (sum of entries) or kept as a checked cache; shard by account when
-write hot spots on platform accounts appear (batch posting for high-volume accounts).
+([[distributed-transactions-and-sagas]]). Balances are derived (sum of entries) or kept as a checked cache; when
+one platform account becomes a write hot spot, split it into sub-accounts whose balances are summed, or batch its postings.
 
 ### 8. Deep dive C: webhooks, reconciliation and failure recovery
 - **Webhooks** deliver asynchronous results (3DS completion, delayed bank transfers, disputes). Verify the signature, record the raw event with the PSP event ID
@@ -165,7 +165,7 @@ write hot spots on platform accounts appear (batch posting for high-volume accou
 - **Multi-PSP routing:** route by cost/success rate and fail over on PSP outage; keep payment methods tokenised per PSP (portability needs token migration).
 
 ### 9. Scaling and failure handling
-- Shard payments and ledger by merchant or account ID ([[partitioning-and-sharding]]); keep a txn's entries on one shard so it commits locally.
+- Shard payments and ledger by merchant ID ([[partitioning-and-sharding]]), with a sub-account of each platform account on every shard, so a txn's entries stay on one shard and commit locally.
 - Replicate the DB synchronously across zones for zero-loss failover ([[replication]], [[cap-and-pacelc]]: prefer consistency; during partitions fail payments rather than risk wrong balances).
 - Circuit breakers, timeouts and bulkheads around PSP calls ([[resilience-patterns]]); queue non-urgent follow-ups.
 - Security: tokenisation, TLS everywhere ([[cryptography-and-tls]]), secrets in vault ([[secrets-management]]), least privilege, audit logs, no card data in logs.
@@ -185,7 +185,7 @@ write hot spots on platform accounts appear (batch posting for high-volume accou
 - Updating or deleting ledger rows to "fix" things instead of appending a reversal.
 - Dual writes (DB then message broker) without an outbox: lost or phantom events.
 - Trusting webhook arrival order or accepting unsigned webhooks.
-- Logging full PAN, CVV or tokens; CVV must never be stored at all under PCI DSS.
+- Logging full PAN, CVV or tokens; under PCI DSS the CVV must not be kept after authorisation, even encrypted.
 - Skipping reconciliation; silent drift accumulates.
 - Refund exceeding captured amount through concurrent requests; guard with a conditional update on remaining refundable amount.
 - Time zones in settlement cut-offs.

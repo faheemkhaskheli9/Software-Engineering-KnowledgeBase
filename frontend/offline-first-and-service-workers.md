@@ -119,7 +119,7 @@ class Server:
         else:
             for f, v in op["changes"].items():
                 rec[f] = {"value": v, "rev": rec[f]["rev"] + 1}
-            resp = {"status": "ok"}
+            resp = {"status": "ok", "revs": {f: rec[f]["rev"] for f in op["changes"]}}
         self.applied[op["op_id"]] = resp
         return resp
 
@@ -158,6 +158,11 @@ class Client:
             if resp["status"] == "conflict":
                 self.conflicts.append((op["changes"], resp["server"]))
             self.outbox.pop(0)
+            for later in self.outbox:            # own later edits build on this one
+                if later["rid"] == op["rid"]:
+                    for f, rev in resp.get("revs", {}).items():
+                        if f in later["base_revs"]:
+                            later["base_revs"][f] = rev
         for rid in list(self.local):
             self.pull(rid)
 

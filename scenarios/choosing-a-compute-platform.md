@@ -60,7 +60,7 @@ def choose(w):
         return "managed kubernetes"
     if w.get("event_driven") and w.get("max_seconds", 1) <= 300 and not w.get("websockets"):
         return "functions"
-    if w.get("max_seconds", 1) > 3600:
+    if w.get("max_seconds", 1) > 300:
         return "batch / container jobs"
     return "managed containers or PaaS"
 

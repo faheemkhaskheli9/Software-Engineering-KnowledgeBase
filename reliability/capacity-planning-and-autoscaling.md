@@ -30,7 +30,7 @@ Capacity planning is predicting how much compute, memory, storage and network a 
 - **Demand drivers**: requests per second, concurrent users, data growth, batch sizes. Translate business forecasts into these.
 - **Per-unit capacity**: how much load one instance sustains while still meeting latency SLOs, found by load testing (see [[performance-and-load-testing]]). Capacity is where latency degrades, not where the CPU hits 100%.
 - **Headroom / N+1 / N+2**: spare capacity so a failed instance, zone or deploy does not push survivors over the edge. Plan for losing a zone while serving peak.
-- **Saturation**: the resource (CPU, memory, connections, disk IOPS, queue depth, thread pool) that hits its limit first. Find the bottleneck; scaling a non-bottleneck tier does nothing.
+- **Saturation**: how full a resource (CPU, memory, connections, disk IOPS, thread pool) is, often seen as queued or waiting work. The resource that saturates first is the bottleneck; scaling a non-bottleneck tier does nothing.
 - **Little's Law**: concurrency = arrival rate x latency. Estimates required workers or connections.
 - **Horizontal vs vertical scaling**: add instances (scale out) vs bigger instances (scale up). Out scales further and adds redundancy; up is simpler for stateful or single-writer systems.
 - **Scaling signals**: CPU, memory, request rate per instance, queue depth/lag, custom latency or concurrency metrics. Pick a signal that leads load and correlates with capacity.

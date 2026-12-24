@@ -211,7 +211,7 @@ decisions.
   if you do not peek; sequential methods allow early stopping and continuous
   monitoring at the cost of some power and more complex analysis.
 - **User vs cluster randomization**: per-user splits are most powerful but
-  biased under interference; cluster or switchback designs remove the bias and
+  biased under interference; cluster or switchback designs reduce the bias and
   need far more time or clusters.
 - **Build vs buy**: assignment is a few lines; trustworthy metric pipelines,
   SRM alerts, variance reduction and a results UI are the expensive part.

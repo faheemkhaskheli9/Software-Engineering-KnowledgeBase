@@ -107,7 +107,7 @@ With last-writer-wins on the whole list, one of the two edits would have vanishe
 
 ## Gotchas
 - Convergence is not correctness: all replicas agree on a merged value that may still break a business rule.
-- LWW with device clocks: a phone whose clock is an hour fast wins every conflict. Use hybrid logical clocks or server-assigned versions.
+- LWW with device clocks: a phone whose clock is an hour fast wins every conflict. Use server-assigned versions. Hybrid logical clocks keep causal order (a write made after seeing another one wins), but between concurrent writes the fast clock still wins, so also reject timestamps too far ahead.
 - Merging a counter as a plain number with `max` loses increments; summing whole values double counts on every sync.
 - Reusing a replica id, for example after restoring a backup or cloning a device, corrupts per-replica counters.
 - Tombstones grow forever unless you know that every replica has seen them; a device returning after garbage collection can resurrect deleted items.

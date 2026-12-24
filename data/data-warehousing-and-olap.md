@@ -78,7 +78,7 @@ SCD2 load in SQL (close the old row, insert the new one):
 ```sql
 UPDATE dim_customer c SET valid_to = current_date, is_current = false
 FROM staging_customer s
-WHERE c.customer_id = s.customer_id AND c.is_current AND (c.segment, c.country) <> (s.segment, s.country);
+WHERE c.customer_id = s.customer_id AND c.is_current AND (c.segment, c.country) IS DISTINCT FROM (s.segment, s.country);
 
 INSERT INTO dim_customer (customer_key, customer_id, segment, country, valid_from, valid_to, is_current)
 SELECT nextval('customer_key_seq'), s.customer_id, s.segment, s.country, current_date, DATE '9999-12-31', true

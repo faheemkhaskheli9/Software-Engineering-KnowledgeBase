@@ -143,8 +143,12 @@ def load(*layers, env=None, prefix="APP_"):
             raise KeyError(f"unknown config keys: {sorted(unknown)}")
         merged.update(layer)
     for key, value in (env or {}).items():
-        if key.startswith(prefix) and key[len(prefix):].lower() in known:
-            merged[key[len(prefix):].lower()] = value
+        if not key.startswith(prefix):
+            continue                                  # PATH, HOME, ...
+        name = key[len(prefix):].lower()
+        if name not in known:
+            raise KeyError(f"unknown config variable: {key}")
+        merged[name] = value
     return Settings(**{k: _coerce(known[k], v) for k, v in merged.items()})
 
 defaults = {"pool_max": 10}
