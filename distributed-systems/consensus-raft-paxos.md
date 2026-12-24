@@ -7,7 +7,7 @@ use_cases:
   - "store cluster configuration or locks in a strongly consistent store (etcd, ZooKeeper, Consul)"
   - "understand why our 2-node database cluster cannot fail over safely and needs a third voter"
   - "build a replicated state machine or a strongly consistent metadata service"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Ongaro and Ousterhout, In Search of an Understandable Consensus Algorithm (Raft, USENIX ATC 2014) https://raft.github.io/raft.pdf"

@@ -7,7 +7,7 @@ use_cases:
   - "build typeahead / autocomplete suggestions with low latency"
   - "keep a search index in sync with the primary database"
   - "decide between Postgres full-text search and Elasticsearch/OpenSearch"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Manning, Raghavan and Schuetze, Introduction to Information Retrieval, Cambridge University Press, 2008"

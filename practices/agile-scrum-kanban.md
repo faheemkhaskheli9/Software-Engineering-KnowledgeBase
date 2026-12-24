@@ -8,7 +8,7 @@ use_cases:
   - "reduce work in progress and cycle time on a team that starts everything and finishes nothing"
   - "explain agile principles to stakeholders used to waterfall"
   - "run a delivery process for an ops or platform team with unpredictable interrupts"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://agilemanifesto.org/

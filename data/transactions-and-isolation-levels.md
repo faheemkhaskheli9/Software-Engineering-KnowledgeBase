@@ -7,7 +7,7 @@ use_cases:
   - "prevent two concurrent requests from overselling the last item in stock"
   - "understand which anomalies read committed vs repeatable read allow"
   - "fix deadlocks or serialization failures in a busy service"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 7"

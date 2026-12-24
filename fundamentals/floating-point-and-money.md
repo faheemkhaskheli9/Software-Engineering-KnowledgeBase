@@ -8,7 +8,7 @@ use_cases:
   - "split a payment or discount across several line items so the parts add up to the total"
   - "compare floating-point results in tests without flaky equality failures"
   - "large integer ids lose precision when sent to a JavaScript client as JSON numbers"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html

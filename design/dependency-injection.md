@@ -8,7 +8,7 @@ use_cases:
   - "decide whether a project needs a DI container or plain constructor wiring"
   - "untangle a codebase where every class creates its own database connection"
   - "wire different implementations per environment (dev, staging, prod)"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Inversion of Control Containers and the Dependency Injection pattern, Martin Fowler, 2004 - https://martinfowler.com/articles/injection.html"

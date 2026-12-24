@@ -8,7 +8,7 @@ use_cases:
   - "feed a data warehouse continuously instead of nightly full exports"
   - "publish domain events reliably from an outbox table"
   - "replicate a monolith's table into a new service's database during a migration"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/

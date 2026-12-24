@@ -8,7 +8,7 @@ use_cases:
   - shrink a 1 GB image and speed up rebuilds
   - make containers run as non-root with proper signal handling and healthchecks
   - understand what a container actually is versus a virtual machine
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.docker.com/build/building/best-practices/

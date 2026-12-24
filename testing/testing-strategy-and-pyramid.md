@@ -8,7 +8,7 @@ use_cases:
   - "set a sensible coverage policy for the team"
   - "plan a test strategy for a new microservice"
   - "choose what to test manually versus automate"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/practical-test-pyramid.html

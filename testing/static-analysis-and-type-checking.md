@@ -8,7 +8,7 @@ use_cases:
   - "write a custom lint rule that bans a dangerous pattern across the codebase"
   - "decide which static checks run in pre-commit, which in CI and which block a merge"
   - "add security static analysis (SAST) to the pipeline without drowning the team in false positives"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://abseil.io/resources/swe-book/html/ch20.html

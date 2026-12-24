@@ -7,7 +7,7 @@ use_cases:
   - "a failure happens only in production and I cannot reproduce it locally"
   - "stop changing things at random and find the real cause"
   - "give an AI coding agent a procedure for fixing a bug properly"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://git-scm.com/docs/git-bisect

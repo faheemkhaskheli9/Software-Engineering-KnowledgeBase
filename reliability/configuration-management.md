@@ -8,7 +8,7 @@ use_cases:
   - "load typed, validated settings from defaults, files and environment variables and fail fast on startup"
   - "change timeouts, limits or allowlists at runtime without a redeploy, safely"
   - "updated a Kubernetes ConfigMap but pods still use the old values"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://12factor.net/config

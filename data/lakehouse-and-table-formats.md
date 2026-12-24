@@ -7,7 +7,7 @@ use_cases:
   - "add ACID updates, deletes and schema changes to a data lake"
   - "choose between a cloud data warehouse and an Iceberg or Delta lakehouse"
   - "queries on a data lake got slow because of millions of small files"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://iceberg.apache.org/spec/

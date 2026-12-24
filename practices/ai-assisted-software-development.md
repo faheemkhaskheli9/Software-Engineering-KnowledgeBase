@@ -9,7 +9,7 @@ use_cases:
   - "review and test AI-generated code safely before merging"
   - "measure whether AI tools actually make our team faster"
   - "write a team policy for using LLMs on proprietary code and secrets"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://code.claude.com/docs/en/best-practices

@@ -7,7 +7,7 @@ use_cases:
   - "decide when to denormalize for read performance"
   - "model many-to-many relationships, hierarchies and audit history"
   - "choose primary keys and constraints that keep data correct"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 2"

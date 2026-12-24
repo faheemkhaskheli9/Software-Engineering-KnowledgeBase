@@ -8,7 +8,7 @@ use_cases:
   - "sign container images in CI and verify signatures before deploy"
   - "stop a public package with our internal package's name from being installed"
   - "harden GitHub Actions workflows against compromised third-party actions"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://slsa.dev/spec/v1.2/

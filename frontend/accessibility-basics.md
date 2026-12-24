@@ -8,7 +8,7 @@ use_cases:
   - "make a custom dropdown or modal usable with keyboard and screen reader"
   - "add automated accessibility checks to CI and plan manual testing"
   - "make form validation errors understandable to all users"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.w3.org/TR/WCAG22/

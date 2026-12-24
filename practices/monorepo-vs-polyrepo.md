@@ -8,7 +8,7 @@ use_cases:
   - "a shared library change needs coordinated pull requests across a dozen repositories"
   - "services pin different versions of an internal package and drift apart"
   - "assign ownership and required reviewers per directory in one large repository"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://research.google/pubs/why-google-stores-billions-of-lines-of-code-in-a-single-repository/

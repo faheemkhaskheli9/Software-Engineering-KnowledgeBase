@@ -8,7 +8,7 @@ use_cases:
   - "decide whether to optimize code, add a cache or just scale out"
   - "process a file larger than memory without crashing"
   - "explain p99 latency spikes that averages do not show"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Systems Performance, Brendan Gregg, 2nd ed."

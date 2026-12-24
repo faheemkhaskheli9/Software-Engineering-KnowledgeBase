@@ -8,7 +8,7 @@ use_cases:
   - "decide whether a Redis lock is safe enough or we need ZooKeeper or etcd"
   - "stop a paused or partitioned old lock holder from corrupting data after its lease expired"
   - "use a Postgres advisory lock instead of adding a coordination service"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html

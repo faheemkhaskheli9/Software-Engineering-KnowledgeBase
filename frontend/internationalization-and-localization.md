@@ -8,7 +8,7 @@ use_cases:
   - "store event times so they display correctly across time zones and DST changes"
   - "support right-to-left languages like Arabic and Urdu"
   - "catch hard-coded strings and truncated labels before translation starts"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.w3.org/International/questions/qa-i18n

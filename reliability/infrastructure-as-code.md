@@ -8,7 +8,7 @@ use_cases:
   - detect and fix configuration drift after someone changed things in the console
   - set up a safe review and apply workflow for infrastructure changes
   - manage Terraform state and secrets without leaking them
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://developer.hashicorp.com/terraform/docs

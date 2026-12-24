@@ -8,7 +8,7 @@ use_cases:
   - "share user analytics with a data team without exposing who the users are"
   - "decide how long to keep customer records and enforce it automatically"
   - "map where personal data lives before a privacy review"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://gdpr-info.eu/art-4-gdpr/

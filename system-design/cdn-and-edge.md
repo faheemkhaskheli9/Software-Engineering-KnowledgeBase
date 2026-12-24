@@ -7,7 +7,7 @@ use_cases:
   - "offload traffic from the origin servers and survive traffic spikes"
   - "set correct Cache-Control headers and invalidate assets after a deploy"
   - "run lightweight logic (redirects, auth checks, A/B routing) close to users"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching

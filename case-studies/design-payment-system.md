@@ -8,7 +8,7 @@ use_cases:
   - "build an internal ledger with double-entry bookkeeping for wallets or marketplaces"
   - "reconcile our records against the payment provider's settlement files"
   - "handle payment-provider timeouts and webhooks that arrive late or out of order"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 2 (Alex Xu and Sahn Lam), ch. 'Payment System'"
@@ -79,7 +79,7 @@ Amounts are integers in minor units (cents), never floats. Currency stored besid
 
 ### 4. Data model
 ```
-payment(id, order_id, merchant_id, amount, currency, status, psp_ref, idempotency_key UNIQUE(merchant_id,key),
+payment(id, order_id, merchant_id, amount, currency, status, psp_ref, psp_key, idempotency_key UNIQUE(merchant_id,key),
         version, created_at, updated_at)
 payment_event(payment_id, seq, type, payload, ts)            -- append-only history
 ledger_account(id, owner, type[asset|liability|revenue|fees], currency)

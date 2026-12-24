@@ -8,7 +8,7 @@ use_cases:
   - "make sure a job is not run twice when a worker dies or a scheduler fails over"
   - "build a task queue on Postgres with leases and SKIP LOCKED instead of adding a broker"
   - "practice the job scheduler system design interview question end to end"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/distributed-periodic-scheduling/

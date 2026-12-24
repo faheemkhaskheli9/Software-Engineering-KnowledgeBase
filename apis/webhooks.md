@@ -7,7 +7,7 @@ use_cases:
   - "receive and verify Stripe or GitHub style webhook events safely"
   - "retry failed webhook deliveries without flooding a broken endpoint"
   - "avoid processing the same webhook event twice"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.standardwebhooks.com/

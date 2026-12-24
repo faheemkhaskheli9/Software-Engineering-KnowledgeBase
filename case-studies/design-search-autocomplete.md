@@ -8,7 +8,7 @@ use_cases:
   - "serve prefix lookups in tens of milliseconds while query popularity changes over time"
   - "filter offensive or stale suggestions and personalise completions"
   - "practice the autocomplete system design interview question end to end"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 13 'Design a Search Autocomplete System'"

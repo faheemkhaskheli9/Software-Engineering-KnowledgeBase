@@ -8,7 +8,7 @@ use_cases:
   - "decide between merge commits, squash merges and rebase for our main branch"
   - "stop long-lived feature branches from causing painful merges"
   - "write a commit message and PR convention so the history is usable for bisect and changelogs"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://trunkbaseddevelopment.com/

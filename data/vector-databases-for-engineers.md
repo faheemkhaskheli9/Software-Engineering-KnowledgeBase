@@ -7,7 +7,7 @@ use_cases:
   - "decide between pgvector and a dedicated vector store for production"
   - "vector search returns fewer than k results once we filter by tenant or permission"
   - "keep a vector index consistent with the source documents through updates and deletes"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://github.com/pgvector/pgvector

@@ -7,7 +7,7 @@ use_cases:
   - "structure a new backend service so we can swap the database or message broker later"
   - "our controllers contain business rules and tests need a running database"
   - "explain how to organize packages in a Python or Java service"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://alistair.cockburn.us/hexagonal-architecture/

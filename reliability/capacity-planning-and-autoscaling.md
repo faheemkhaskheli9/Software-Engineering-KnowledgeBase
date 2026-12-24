@@ -8,7 +8,7 @@ use_cases:
   - prepare for a launch or sale event with 10x expected load
   - stop autoscaling from flapping or running up the cloud bill
   - choose between scaling up and scaling out for a database or API tier
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/software-engineering-in-sre/

@@ -8,7 +8,7 @@ use_cases:
   - "sync files or directories between devices by comparing hashes top-down"
   - "prove a record is in an append-only log without sending the whole log"
   - "verify that two copies of a dataset (backup, migration, cross-region) are identical"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Ralph C. Merkle, A Digital Signature Based on a Conventional Encryption Function, CRYPTO 1987"

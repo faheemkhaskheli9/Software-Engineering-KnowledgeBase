@@ -7,7 +7,7 @@ use_cases:
   - "explain to the team why a timeout does not mean the request failed"
   - "choose timeouts and failure detectors that avoid both false alarms and long outages"
   - "write a failure-mode table for a design doc before building a multi-service feature"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Deutsch and Gosling, The Eight Fallacies of Distributed Computing https://nighthacks.com/jag/res/Fallacies.html"

@@ -8,7 +8,7 @@ use_cases:
   - "add logging, caching or retries around a function without editing it"
   - "notify several components when something happens without hard-wiring them"
   - "build complex objects with many optional parts cleanly"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Design Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson, Vlissides"

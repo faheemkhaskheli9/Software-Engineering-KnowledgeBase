@@ -8,7 +8,7 @@ use_cases:
   - "detect and skip duplicate pages and URLs during a large crawl"
   - "keep crawled content fresh by re-crawling pages at the right frequency"
   - "make a crawler resilient to spider traps, slow hosts and crashes"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 9 'Design a Web Crawler'"

@@ -8,7 +8,7 @@ use_cases:
   - "protect backups from ransomware that has admin access to production"
   - "choose between backup-restore, pilot light, warm standby and active/active for a regional outage"
   - "prove our backups actually restore with a scheduled restore drill"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html

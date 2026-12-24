@@ -8,7 +8,7 @@ use_cases:
   - "write Gherkin scenarios that business stakeholders can review"
   - "refactor safely by writing tests first"
   - "decide whether our team needs BDD tooling at all"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.oreilly.com/library/view/test-driven-development/0321146530/

@@ -7,7 +7,7 @@ use_cases:
   - "decide whether a large frontend should be split or stay one app"
   - "embed a widget owned by another team or a third party in our page"
   - "replace an old frontend piece by piece"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/micro-frontends.html

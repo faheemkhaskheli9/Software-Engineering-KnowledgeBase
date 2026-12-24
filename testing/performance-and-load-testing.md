@@ -8,7 +8,7 @@ use_cases:
   - "check that a release did not regress p99 latency"
   - "validate that autoscaling and rate limits behave under a traffic spike"
   - "benchmark a function or query reliably"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://locust.io/

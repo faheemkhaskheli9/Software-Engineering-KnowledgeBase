@@ -8,7 +8,7 @@ use_cases:
   - "generate compact unique IDs for public-facing resources without collisions"
   - "design a read-heavy redirect service that must answer in a few milliseconds"
   - "practice a classic system design interview question end to end"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 8 'Design a URL Shortener'"
@@ -120,7 +120,7 @@ are unique without a DB round-trip yet not sequential. Each app server leases a
 block of, say, 10,000 IDs from a coordinator (ZooKeeper/etcd, see
 [[consensus-raft-paxos]], or a DB sequence); a crashed server wastes the unused
 rest of its block, which is fine given 3.5e12 space. 7 characters only fit IDs below
-62^7 (about 2^41), so use counter ranges for them: a 64-bit Snowflake ID needs up to 11.
+62^7 (about 2^41.7), so use counter ranges for them: a 64-bit Snowflake ID needs up to 11.
 
 Base62 encoding:
 ```python

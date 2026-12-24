@@ -7,7 +7,7 @@ use_cases:
   - "choose which read consistency level to use for checkout vs browse in a replicated database"
   - "explain the difference between serializable and linearizable to the team"
   - "make comments appear in a sensible order (replies after the thing they reply to) across regions"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Jepsen consistency models map https://jepsen.io/consistency"

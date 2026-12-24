@@ -7,7 +7,7 @@ use_cases:
   - "choose between L4 and L7 load balancing for a new service"
   - "route requests by path or header to different backend services"
   - "pick a balancing algorithm for long-lived connections or uneven request cost"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://nginx.org/en/docs/http/load_balancing.html

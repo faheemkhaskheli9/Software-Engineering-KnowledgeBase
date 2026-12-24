@@ -7,7 +7,7 @@ use_cases:
   - "process uploaded files or queue messages with pay-per-use compute"
   - "decide whether Lambda-style functions or containers fit our API workload"
   - "reduce ops burden for a small team by using managed building blocks"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/serverless.html

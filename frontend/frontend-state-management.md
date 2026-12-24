@@ -8,7 +8,7 @@ use_cases:
   - "a global store has grown into a copy of the backend database and every change re-renders the page"
   - "make a like or edit button feel instant and roll back if the server rejects it"
   - "filters and pagination are lost on reload or when a link is shared"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://react.dev/learn/managing-state

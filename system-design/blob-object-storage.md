@@ -7,7 +7,7 @@ use_cases:
   - "let browsers upload large files directly to storage without passing through our servers"
   - "serve private files with expiring links"
   - "move old data to cheaper storage tiers automatically"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html

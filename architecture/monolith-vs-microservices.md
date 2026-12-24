@@ -7,7 +7,7 @@ use_cases:
   - "our monolith deploys take hours and teams block each other, should we split it"
   - "decide where to draw service boundaries when extracting a service from a monolith"
   - "migrate a legacy monolith to microservices without a big-bang rewrite"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/MonolithFirst.html

@@ -8,7 +8,7 @@ use_cases:
   - "serve smaller images to phones and modern formats to browsers that support them"
   - "speed up loading of fonts and third-party resources with preload and preconnect"
   - "add a performance budget to CI so page weight does not creep up"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching

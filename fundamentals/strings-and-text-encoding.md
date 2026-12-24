@@ -8,7 +8,7 @@ use_cases:
   - "compare or deduplicate names that look identical but are different strings"
   - "decide what encoding to use for files, databases and HTTP APIs"
   - "count characters the way a user would for a tweet-style length limit"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "The Unicode Standard - https://www.unicode.org/versions/latest/"

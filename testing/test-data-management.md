@@ -8,7 +8,7 @@ use_cases:
   - "use production-like data in staging without leaking personal data"
   - "make tests independent so they can run in parallel and in any order"
   - "choose between fixtures files, factories and builders for test setup"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "xUnit Test Patterns, Gerard Meszaros (Fresh Fixture, Shared Fixture, Test Data patterns) - http://xunitpatterns.com/"
@@ -16,7 +16,7 @@ sources:
   - "ObjectMother, Martin Fowler bliki - https://martinfowler.com/bliki/ObjectMother.html"
   - "factory_boy docs - https://factoryboy.readthedocs.io/"
   - "pytest fixtures docs - https://docs.pytest.org/en/stable/how-to/fixtures.html"
-  - "UK ICO guidance on anonymisation and pseudonymisation - https://ico.org.uk/"
+  - "UK ICO guidance on anonymisation and pseudonymisation - https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/anonymisation/about-this-guidance/"
 ---
 
 # Test data management

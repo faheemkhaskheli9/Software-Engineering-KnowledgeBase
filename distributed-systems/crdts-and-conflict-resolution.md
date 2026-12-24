@@ -7,7 +7,7 @@ use_cases:
   - "accept writes in several regions at once and converge"
   - "choose between last-writer-wins, app-level merge, operational transformation and a CRDT"
   - "keep a counter or a set correct when replicas update it concurrently"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://arxiv.org/abs/1805.06358

@@ -8,7 +8,7 @@ use_cases:
   - "let users delete and restore records without breaking unique constraints"
   - "keep an audit trail that admins cannot quietly edit, for compliance reviews"
   - "record a correction to past data without losing what we believed at the time"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/eaaDev/AuditLog.html

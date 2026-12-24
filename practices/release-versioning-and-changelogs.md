@@ -7,7 +7,7 @@ use_cases:
   - "generate the next version number and changelog automatically from commits"
   - "write release notes users actually read"
   - "compare and sort version strings correctly, including pre-releases"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://semver.org/spec/v2.0.0.html

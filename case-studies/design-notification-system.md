@@ -8,7 +8,7 @@ use_cases:
   - "let users control channels and quiet hours without every team re-implementing it"
   - "send a marketing or breaking-news blast to millions without overloading providers"
   - "avoid sending the same notification twice when a job is retried"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 10 'Design a Notification System'"

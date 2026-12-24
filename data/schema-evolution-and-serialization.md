@@ -8,7 +8,7 @@ use_cases:
   - "set schema registry compatibility mode (backward, forward, full) and know what order to deploy in"
   - "old data written years ago must still be readable by new code"
   - "a rename or type change in a message broke a downstream team"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/

@@ -8,7 +8,7 @@ use_cases:
   - set up dashboards and alerts that page on user impact instead of CPU noise
   - instrument a Python service with OpenTelemetry and export to a collector
   - stop a metrics bill or Prometheus server from blowing up because of label cardinality
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/monitoring-distributed-systems/

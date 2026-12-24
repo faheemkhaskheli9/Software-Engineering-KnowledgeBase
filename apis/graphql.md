@@ -7,7 +7,7 @@ use_cases:
   - "aggregate several backend services behind a single typed API"
   - "stop resolver N+1 queries in a GraphQL server"
   - "protect a GraphQL endpoint from expensive or abusive queries"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://spec.graphql.org/

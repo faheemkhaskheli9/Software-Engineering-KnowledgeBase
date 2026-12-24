@@ -8,7 +8,7 @@ use_cases:
   - "review a design for hidden dependencies between components"
   - "argue against a speculative abstraction that no requirement asks for"
   - "choose between inheritance and composition for sharing behavior"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf

@@ -7,7 +7,7 @@ use_cases:
   - "add a NOT NULL column to a table with hundreds of millions of rows"
   - "set up versioned migrations in CI for a Python or JVM service"
   - "roll out a schema change across several service versions safely"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://alembic.sqlalchemy.org/en/latest/

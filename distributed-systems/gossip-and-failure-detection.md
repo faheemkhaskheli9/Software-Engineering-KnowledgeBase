@@ -8,7 +8,7 @@ use_cases:
   - "spread cluster metadata (ring ownership, schema version) to hundreds of nodes"
   - "heartbeats to every node do not scale as the cluster grows"
   - "choose a failure detector timeout or phi threshold for a peer-to-peer cluster"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Demers et al., Epidemic Algorithms for Replicated Database Maintenance (PODC 1987)"

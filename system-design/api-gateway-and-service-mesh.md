@@ -7,7 +7,7 @@ use_cases:
   - "add mutual TLS, retries and tracing between services without changing application code"
   - "decide whether we need a service mesh or whether a gateway and libraries are enough"
   - "build a backend-for-frontend that aggregates calls for a mobile client"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://microservices.io/patterns/apigateway.html

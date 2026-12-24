@@ -7,7 +7,7 @@ use_cases:
   - "decide column order for a composite index"
   - "understand why the database ignores my index"
   - "reduce write overhead caused by too many indexes"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://use-the-index-luke.com/

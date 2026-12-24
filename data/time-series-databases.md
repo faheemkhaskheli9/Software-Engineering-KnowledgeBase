@@ -7,7 +7,7 @@ use_cases:
   - "decide between plain Postgres, TimescaleDB, InfluxDB, Prometheus or ClickHouse for time-stamped data"
   - "keep a year of history without paying for raw resolution forever"
   - "find out why a metrics database runs out of memory after someone added a new label"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Pelkonen et al., 'Gorilla: A Fast, Scalable, In-Memory Time Series Database', VLDB 2015: https://www.vldb.org/pvldb/vol8/p1816-teller.pdf"

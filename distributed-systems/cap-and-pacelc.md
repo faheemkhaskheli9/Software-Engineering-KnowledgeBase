@@ -7,7 +7,7 @@ use_cases:
   - "explain why our multi-region database gives stale reads and what we can tune"
   - "pick between a CP store (etcd, ZooKeeper) and an AP store (Cassandra, Riak) for a feature"
   - "justify in a design review why we accept eventual consistency for the product catalogue but not for payments"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Brewer, Towards Robust Distributed Systems (PODC 2000 keynote) https://web.archive.org/web/20160310162304/http://www.cs.berkeley.edu/~brewer/cs262b-2004/PODC-keynote.pdf"

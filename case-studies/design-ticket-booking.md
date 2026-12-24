@@ -8,7 +8,7 @@ use_cases:
   - "guarantee a seat, room or slot is never sold twice under heavy concurrency"
   - "survive a flash sale where demand is many times the inventory with a virtual waiting room"
   - "practice the ticket or hotel reservation system design interview question end to end"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 2 (Alex Xu, Sahn Lam), 'Hotel Reservation System' chapter"

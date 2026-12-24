@@ -8,7 +8,7 @@ use_cases:
   - "decide between active-passive failover and active-active across two regions"
   - "split the system into cells so one bad deploy or poison request cannot take down every customer"
   - "keep EU customer data in the EU while running one global product"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html

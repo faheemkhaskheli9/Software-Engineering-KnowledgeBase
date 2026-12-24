@@ -8,7 +8,7 @@ use_cases:
   - "cut cost of idle, oversized or forgotten resources without hurting reliability"
   - "run batch or CI workloads on spot or preemptible instances safely"
   - "estimate the cost per request, per customer or per tenant of a new design"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.finops.org/framework/

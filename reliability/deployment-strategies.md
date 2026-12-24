@@ -8,7 +8,7 @@ use_cases:
   - deploy a database schema change alongside application code safely
   - decouple deploying code from releasing a feature to users
   - choose between blue-green and canary for a customer-facing API
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://kubernetes.io/docs/concepts/workloads/controllers/deployment/

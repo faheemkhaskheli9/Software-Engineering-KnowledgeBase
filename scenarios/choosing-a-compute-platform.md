@@ -7,7 +7,7 @@ use_cases:
   - "pick hosting for a new product with a small team"
   - "is Kubernetes worth it for us"
   - "move off Heroku-style hosting or off self-managed servers"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.aws.amazon.com/decision-guides/latest/compute-on-aws-how-to-choose/choosing-aws-compute-service.html

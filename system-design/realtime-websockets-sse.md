@@ -7,7 +7,7 @@ use_cases:
   - "choose between polling, long polling, Server-Sent Events and WebSockets"
   - "scale a websocket service across many servers with pub/sub fan-out"
   - "handle reconnects, missed messages and presence for a chat or collaborative app"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc6455

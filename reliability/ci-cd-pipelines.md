@@ -8,7 +8,7 @@ use_cases:
   - speed up a slow pipeline that takes 40 minutes
   - build a container image once and promote the same artifact through environments
   - stop deploy credentials and secrets from leaking through CI
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.github.com/en/actions

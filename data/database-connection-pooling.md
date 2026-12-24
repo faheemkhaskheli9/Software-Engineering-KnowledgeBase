@@ -8,7 +8,7 @@ use_cases:
   - "Postgres hits too many clients already after scaling out the app tier"
   - "put PgBouncer in front of Postgres and pick session or transaction pooling"
   - "serverless functions open a new database connection on every invocation"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.sqlalchemy.org/en/20/core/pooling.html

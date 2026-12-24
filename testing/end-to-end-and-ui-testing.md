@@ -7,7 +7,7 @@ use_cases:
   - "decide how many end-to-end tests to have and what they should cover"
   - "UI tests are slow and flaky in CI"
   - "run a smoke test against production after each deploy"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://playwright.dev/docs/best-practices

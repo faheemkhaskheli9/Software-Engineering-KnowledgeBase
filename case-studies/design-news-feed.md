@@ -8,7 +8,7 @@ use_cases:
   - "handle celebrity accounts with millions of followers without melting the write path"
   - "serve a personalised, paginated feed in under 200 ms"
   - "add a ranked activity feed to our product"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 11 'Design a News Feed System'"

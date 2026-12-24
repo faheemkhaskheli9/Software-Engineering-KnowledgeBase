@@ -7,7 +7,7 @@ use_cases:
   - "aggregate a high-volume event stream correctly despite duplicates and late events"
   - "build usage metering or billing from events"
   - "serve an analytics dashboard over billions of events"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://research.google/pubs/photon-fault-tolerant-and-scalable-joining-of-continuous-data-streams/

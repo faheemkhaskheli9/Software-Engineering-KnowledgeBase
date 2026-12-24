@@ -8,7 +8,7 @@ use_cases:
   - "choose between geohash, quadtree, S2, H3 and PostGIS for a location feature"
   - "shard location data by region without hot spots in dense cities"
   - "aggregate events into map cells for heatmaps or surge pricing"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://en.wikipedia.org/wiki/Geohash

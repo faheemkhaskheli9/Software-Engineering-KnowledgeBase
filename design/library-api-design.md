@@ -8,7 +8,7 @@ use_cases:
   - "decide what to export from a package and what to keep private"
   - "deprecate and remove an old function safely"
   - "review a library PR for API usability and compatibility risks"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "How to Design a Good API and Why it Matters, Joshua Bloch, 2006 (talk, Google Tech Talks / OOPSLA companion)"

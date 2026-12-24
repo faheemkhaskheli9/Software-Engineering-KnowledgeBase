@@ -8,7 +8,7 @@ use_cases:
   - "stop swallowing exceptions and still keep a service running when one request fails"
   - "separate retryable transient failures from permanent ones"
   - "make a batch job report partial failures instead of aborting or hiding them"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "https://docs.python.org/3/tutorial/errors.html"

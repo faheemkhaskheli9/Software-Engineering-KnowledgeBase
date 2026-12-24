@@ -8,7 +8,7 @@ use_cases:
   - "choose between operational transformation and CRDTs for a collaborative feature"
   - "support offline editing that merges cleanly when the user reconnects"
   - "show live cursors and presence of other editors"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Ellis and Gibbs, 'Concurrency Control in Groupware Systems', SIGMOD 1989"

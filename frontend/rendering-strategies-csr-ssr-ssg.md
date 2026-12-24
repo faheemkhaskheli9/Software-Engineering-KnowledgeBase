@@ -8,7 +8,7 @@ use_cases:
   - "rebuild thousands of static product pages without a full site rebuild on every change"
   - "server-rendered page paints fast but buttons do not respond until hydration finishes"
   - "decide what to render at build time, at request time, at the edge or in the browser"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://web.dev/articles/rendering-on-the-web

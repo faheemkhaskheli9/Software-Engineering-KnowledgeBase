@@ -8,7 +8,7 @@ use_cases:
   - "handle node failures with hinted handoff, read repair and anti-entropy"
   - "design the single-node storage engine behind a distributed database (LSM tree)"
   - "explain how a distributed store partitions data and detects failed nodes"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf

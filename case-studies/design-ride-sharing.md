@@ -8,7 +8,7 @@ use_cases:
   - "build dispatch and matching with timeouts when drivers decline"
   - "add real-time location tracking and ETA to a delivery or logistics product"
   - "store and index geospatial data for proximity search at high write rates"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 2 (Alex Xu and Sahn Lam), 'Proximity Service' and 'Nearby Friends' chapters"

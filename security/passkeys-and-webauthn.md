@@ -7,7 +7,7 @@ use_cases:
   - "make login resistant to phishing and credential stuffing"
   - "add passkeys next to existing passwords and plan account recovery"
   - "verify a WebAuthn assertion on the server correctly"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.w3.org/TR/webauthn-3/

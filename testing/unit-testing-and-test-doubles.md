@@ -8,7 +8,7 @@ use_cases:
   - "decide between a mock, a stub and a fake"
   - "make a legacy function testable by injecting its dependencies"
   - "parametrize tests to cover many input cases concisely"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/mocksArentStubs.html

@@ -8,7 +8,7 @@ use_cases:
   - "lay out data for a hot loop so it stays in cache"
   - "understand why an array scan beats a linked list or tree for small n"
   - "reason about NUMA effects on a multi-socket database server"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Computer Systems: A Programmer's Perspective, Bryant and O'Hallaron (ch. 6, The Memory Hierarchy)"

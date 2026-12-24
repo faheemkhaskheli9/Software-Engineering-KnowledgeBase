@@ -8,7 +8,7 @@ use_cases:
   - "cache the app shell and assets with a service worker so repeat visits load instantly"
   - "users stuck on an old version after deploy because the service worker serves stale files"
   - "two devices edited the same record offline; decide how to merge or surface the conflict"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API

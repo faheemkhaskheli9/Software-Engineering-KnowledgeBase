@@ -7,7 +7,7 @@ use_cases:
   - "detect fraud rings where accounts share devices, cards or addresses several hops apart"
   - "decide whether Postgres with recursive queries is enough or we need Neo4j"
   - "model an org chart, bill of materials or permission hierarchy of unknown depth"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Ian Robinson, Jim Webber, Emil Eifrem, Graph Databases, 2nd ed. (O'Reilly, 2015), ch. 6 'Graph Database Internals'"

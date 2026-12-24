@@ -7,7 +7,7 @@ use_cases:
   - "design a star schema for sales and customer dashboards"
   - "choose between BigQuery, Snowflake, Redshift, ClickHouse or Postgres for analytics"
   - "load operational data into a warehouse and keep history of changes"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Ralph Kimball, Margy Ross, The Data Warehouse Toolkit, 3rd ed. (Wiley, 2013)"
@@ -100,7 +100,7 @@ A dbt model is just a SELECT in a file (`models/marts/fct_sales.sql`) with tests
 ## Gotchas
 - Warehouses are not enforcing: primary and foreign keys are often informational only, so duplicates arrive silently. Add tests (dbt tests, row-count checks).
 - Mixed grain in a fact table gives double counting when summing.
-- Timezones and "late-arriving facts" (events before their dimension row exists) need explicit handling.
+- Timezones, late-arriving facts (loaded after the dimension row has changed, so look up the version valid at event time) and late-arriving dimensions (facts that arrive before their dimension row exists) need explicit handling.
 - Unbounded `SELECT *` over a columnar warehouse can be expensive on pay-per-scan engines; partition and cluster by date and filter columns.
 - Dashboards hitting the warehouse directly can run up cost; cache or materialise.
 - Source system schema changes break pipelines; monitor with contracts and alerts.

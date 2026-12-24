@@ -7,7 +7,7 @@ use_cases:
   - "design a job status endpoint clients can poll without hammering the server"
   - "let clients cancel or retry a long-running request safely"
   - "choose between polling, webhooks and server-sent events for async results"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc9110

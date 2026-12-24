@@ -7,7 +7,7 @@ use_cases:
   - "the planner does a sequential scan although an index exists"
   - "a query was fast last month and suddenly got slow without a code change"
   - "decide between adding an index, rewriting the query and changing the schema"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.postgresql.org/docs/current/using-explain.html

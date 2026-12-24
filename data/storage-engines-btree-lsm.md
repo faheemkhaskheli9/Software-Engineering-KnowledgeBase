@@ -8,7 +8,7 @@ use_cases:
   - "tune RocksDB or Cassandra compaction because disk I/O or disk space keeps growing"
   - "explain read, write and space amplification when comparing storage engines"
   - "build a simple durable key-value store and recover it after a crash"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 3 'Storage and Retrieval'"

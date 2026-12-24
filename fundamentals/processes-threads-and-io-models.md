@@ -8,7 +8,7 @@ use_cases:
   - "understand what asyncio, nginx or Node do underneath with select/epoll/kqueue"
   - "debug a worker that hangs because one call blocks the whole event loop"
   - "decide whether a crashing component should run in its own process"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Operating Systems: Three Easy Pieces, Remzi and Andrea Arpaci-Dusseau - https://pages.cs.wisc.edu/~remzi/OSTEP/"

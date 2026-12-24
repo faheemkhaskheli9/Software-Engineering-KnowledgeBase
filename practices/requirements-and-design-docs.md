@@ -7,7 +7,7 @@ use_cases:
   - "write a design doc or RFC before a large change"
   - "make 'fast, scalable and secure' measurable"
   - "agree on what is out of scope before starting"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.industrialempathy.com/posts/design-docs-at-google/

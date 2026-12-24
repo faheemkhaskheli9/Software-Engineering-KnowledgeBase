@@ -8,7 +8,7 @@ use_cases:
   - "break a large epic into estimable slices and sequence them to cut risk"
   - "stop our sprints from constantly overcommitting"
   - "forecast release dates using our actual throughput instead of guesses"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Software Estimation: Demystifying the Black Art (Steve McConnell), 2006"

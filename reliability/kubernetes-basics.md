@@ -8,7 +8,7 @@ use_cases:
   - understand why a pod is stuck in CrashLoopBackOff or Pending
   - configure autoscaling and zero-downtime rollouts on Kubernetes
   - decide whether a small project really needs Kubernetes
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://kubernetes.io/docs/concepts/overview/

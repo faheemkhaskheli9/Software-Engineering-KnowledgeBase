@@ -8,7 +8,7 @@ use_cases:
   - "return 429 with Retry-After consistently no matter which server takes the request"
   - "protect a fragile downstream from bursts while keeping limiter latency to a few milliseconds"
   - "practice the rate limiter system design interview question end to end"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 4 'Design a Rate Limiter'"

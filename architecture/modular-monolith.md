@@ -7,7 +7,7 @@ use_cases:
   - "stop teams reaching into each other's tables and internals inside our monolith"
   - "enforce module boundaries in CI so a later split into services stays possible"
   - "decide whether to extract a module into a service or keep it in-process"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/MonolithFirst.html

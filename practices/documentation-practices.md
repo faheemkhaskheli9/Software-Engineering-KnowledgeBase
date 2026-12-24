@@ -8,7 +8,7 @@ use_cases:
   - "create runbooks for on-call so incidents do not depend on tribal knowledge"
   - "keep docs from going stale by treating them like code"
   - "document an HTTP API and architecture with diagrams that stay current"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://diataxis.fr/

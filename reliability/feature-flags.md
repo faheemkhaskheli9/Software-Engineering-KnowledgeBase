@@ -8,7 +8,7 @@ use_cases:
   - "add a kill switch to turn off an expensive feature during an incident without a deploy"
   - "clean up hundreds of stale feature flags in a codebase"
   - "switch feature flag vendors without rewriting every call site"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/feature-toggles.html

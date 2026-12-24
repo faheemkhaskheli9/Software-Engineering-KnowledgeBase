@@ -8,7 +8,7 @@ use_cases:
   - "decompress user-uploaded or network data without a zip bomb exhausting memory"
   - "decide whether to compress before encrypting and what the BREACH attack means for responses with secrets"
   - "cut storage and egress cost for large text or columnar data"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc1951

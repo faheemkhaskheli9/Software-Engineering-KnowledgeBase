@@ -8,7 +8,7 @@ use_cases:
   - "decide whether to rewrite a legacy module or refactor it incrementally"
   - "track deliberate shortcuts taken to hit a deadline so they do not become permanent"
   - "measure whether code quality is getting better or worse over time"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/TechnicalDebt.html

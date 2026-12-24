@@ -8,7 +8,7 @@ use_cases:
   - "detect and resolve conflicting edits made offline on two devices"
   - "notify devices of remote changes quickly without constant polling"
   - "practice the file storage and sync system design interview question end to end"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 15 'Design Google Drive'"

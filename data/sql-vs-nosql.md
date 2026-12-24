@@ -7,7 +7,7 @@ use_cases:
   - "decide whether to move from Postgres to MongoDB or DynamoDB"
   - "store high-volume time series or event data without a single-node bottleneck"
   - "add a cache or session store next to the main relational database"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 2-3"

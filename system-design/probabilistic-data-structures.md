@@ -8,7 +8,7 @@ use_cases:
   - "find the most frequent search queries or heaviest API clients in a high-volume stream"
   - "deduplicate billions of crawled URLs with a fixed memory budget"
   - "choose between an exact set, a Bloom filter and a cuckoo filter and size it for a false-positive target"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://doi.org/10.1145/362686.362692

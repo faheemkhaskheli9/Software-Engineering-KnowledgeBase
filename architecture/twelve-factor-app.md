@@ -7,7 +7,7 @@ use_cases:
   - "decide where configuration, secrets and logs should live"
   - "our app stores sessions and uploads on local disk and breaks when we add a second instance"
   - "checklist for making a service cloud-ready and horizontally scalable"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://12factor.net/

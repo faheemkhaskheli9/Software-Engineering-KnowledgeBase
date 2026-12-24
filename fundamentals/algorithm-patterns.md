@@ -8,7 +8,7 @@ use_cases:
   - "compute the cheapest route or minimum edit distance without exponential blowup"
   - "merge or deduplicate large sorted datasets efficiently"
   - "decide whether a problem needs DP, greedy or brute force"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Introduction to Algorithms (CLRS), Cormen et al."

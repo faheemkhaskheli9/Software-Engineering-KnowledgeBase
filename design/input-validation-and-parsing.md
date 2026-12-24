@@ -9,7 +9,7 @@ use_cases:
   - "accept file names or paths from users without allowing directory traversal"
   - "return every validation error in one response instead of one per request"
   - "review regexes used for validation for catastrophic backtracking"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html

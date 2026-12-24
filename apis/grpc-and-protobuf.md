@@ -7,7 +7,7 @@ use_cases:
   - "stream data between services with low latency over HTTP/2"
   - "evolve a message schema without breaking old producers and consumers"
   - "decide between gRPC and REST for internal microservice calls"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://grpc.io/docs/

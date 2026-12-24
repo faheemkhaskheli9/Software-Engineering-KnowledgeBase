@@ -8,7 +8,7 @@ use_cases:
   - "queue or consumer lag grows without bound when downstream is slow"
   - "decide what to reject first when demand exceeds capacity"
   - "set concurrency limits that adapt instead of hand-tuned thread pool sizes"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/handling-overload/

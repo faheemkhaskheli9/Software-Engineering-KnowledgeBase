@@ -8,7 +8,7 @@ use_cases:
   - "explain why an experiment that looked significant on day 2 lost its effect by day 14"
   - "check that experiment assignment and logging are not broken before trusting a result"
   - "build in-house experiment assignment and analysis on top of feature flags"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Ron Kohavi, Diane Tang, Ya Xu, Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing, Cambridge University Press, 2020"

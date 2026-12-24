@@ -7,7 +7,7 @@ use_cases:
   - "route each user or session to a stable backend so local state stays warm"
   - "build a sharded key-value store that rebalances smoothly when nodes join"
   - "pick a load-balancing hash that does not reshuffle all connections on a scale event"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Karger et al., Consistent Hashing and Random Trees (STOC 1997) https://dl.acm.org/doi/10.1145/258533.258660"

@@ -8,7 +8,7 @@ use_cases:
   - "keep ingest working when one service suddenly emits ten times more logs or a new high-cardinality label"
   - "store time series cheaply with downsampling and tiered retention"
   - "practice the metrics monitoring and alerting system design interview question end to end"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 2 (Alex Xu, Sahn Lam), 'Metrics Monitoring and Alerting System' chapter"

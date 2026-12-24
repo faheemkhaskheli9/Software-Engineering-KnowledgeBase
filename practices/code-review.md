@@ -8,7 +8,7 @@ use_cases:
   - "write a review checklist for backend changes touching the database and APIs"
   - "teach juniors how to give and receive review feedback"
   - "decide what to automate in review versus what humans should look at"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://google.github.io/eng-practices/review/

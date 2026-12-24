@@ -7,7 +7,7 @@ use_cases:
   - "choose correct HTTP methods, status codes and error format"
   - "make POST requests safe to retry without duplicate orders"
   - "document an API with OpenAPI and keep clients in sync"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc9110
