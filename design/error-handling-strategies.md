@@ -8,7 +8,7 @@ use_cases:
   - "stop swallowing exceptions and still keep a service running when one request fails"
   - "separate retryable transient failures from permanent ones"
   - "make a batch job report partial failures instead of aborting or hiding them"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "https://docs.python.org/3/tutorial/errors.html"
@@ -111,6 +111,8 @@ class Result:
 def parse_age(s):
     if not s.isdecimal():                       # isdigit() accepts "\u00b2", which int() rejects
         return Result(error="not a number")
+    if len(s) > 3:                              # int() also raises ValueError on very long digit strings
+        return Result(error="too large")
     return Result(value=int(s))
 ```
 

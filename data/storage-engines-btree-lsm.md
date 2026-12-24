@@ -8,7 +8,7 @@ use_cases:
   - "tune RocksDB or Cassandra compaction because disk I/O or disk space keeps growing"
   - "explain read, write and space amplification when comparing storage engines"
   - "build a simple durable key-value store and recover it after a crash"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 3 'Storage and Retrieval'"
@@ -35,8 +35,8 @@ usually framed as write, read and space amplification.
 ## Key concepts
 - **Page**: the unit a B-tree reads and writes. Postgres writes 8 KB pages; a page holds sorted keys and child pointers (inner
   pages) or keys and rows/row pointers (leaf pages). An insert into a full page splits it into two and updates the parent.
-- **Write-ahead log (WAL)**: every change is appended to a sequential log and flushed to stable storage before the data pages
-  change. After a crash, the log is replayed (redo / roll-forward) to restore committed changes. Only the log must be flushed at
+- **Write-ahead log (WAL)**: every change is appended to a sequential log and flushed to stable storage before the changed data
+  pages are written to disk. After a crash, the log is replayed (redo / roll-forward) to restore committed changes. Only the log must be flushed at
   commit, and one fsync can commit many concurrent transactions (group commit).
 - **fsync**: the call that asks the OS and device to make written data durable. Durability is only as good as the storage stack's
   honesty about flushes (volatile drive caches, SSDs that ignore flush commands).
@@ -49,7 +49,7 @@ usually framed as write, read and space amplification.
   hold the key, newest first.
 - **Compaction**: background merge of runs that discards overwritten values and deleted keys (tombstones) once safe.
   - **Leveled**: L1 and below each hold one sorted run split into non-overlapping files; each level is a size multiple of the
-    previous. Minimises space amplification at the cost of read and write amplification.
+    previous. Minimises space amplification, and reads are cheaper than with size-tiered, at the cost of write amplification.
   - **Size-tiered (RocksDB "universal")**: merges runs of similar size into bigger runs. Minimises write amplification at the cost
     of read and space amplification.
 - **Amplification**: write amplification = bytes written to disk per byte written by the application; read amplification = disk
@@ -73,7 +73,7 @@ usually framed as write, read and space amplification.
 Write and read paths:
 
 ```
-B-tree write:  WAL append -> fsync WAL at commit -> modify page in buffer cache -> page written back later (checkpoint)
+B-tree write:  modify page in buffer cache + WAL append -> fsync WAL at commit -> page written back later (checkpoint)
 B-tree read:   root page -> inner pages -> leaf page (O(log n) page reads, cached hot pages)
 
 LSM write:     WAL append (fsync per policy) -> memtable insert -> ack
@@ -177,7 +177,7 @@ SHOW full_page_writes;       -- on
   multiple versions and tombstones.
 - **Durability vs commit latency**: fsync on every commit is safe and slow; group commit, `synchronous=NORMAL` or async commit trade a
   window of recent commits for throughput. Decide per data class.
-- **Bloom filter memory vs false positives**: RocksDB's default of about 10 bits per key gives roughly a 1% false positive rate;
+- **Bloom filter memory vs false positives**: RocksDB has no Bloom filter unless you set a filter policy; the common setting of about 10 bits per key gives roughly a 1% false positive rate;
   more bits cost memory, fewer cost wasted reads.
 
 ## Gotchas

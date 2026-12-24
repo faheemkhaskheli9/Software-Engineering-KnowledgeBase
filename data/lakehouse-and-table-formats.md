@@ -7,7 +7,7 @@ use_cases:
   - "add ACID updates, deletes and schema changes to a data lake"
   - "choose between a cloud data warehouse and an Iceberg or Delta lakehouse"
   - "queries on a data lake got slow because of millions of small files"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://iceberg.apache.org/spec/
@@ -47,7 +47,7 @@ A data lake is files in object storage: cheap and open, but a directory of Parqu
 catalog:  sales.orders -> metadata v3
 metadata v3 -> snapshot 3 -> manifest list -> manifests (file path, partition, min/max per column)
                                                  -> data files: a.parquet, c.parquet, d.parquet
-commit:   write d.parquet -> write metadata v4 -> compare-and-swap pointer v3 -> v4 (else retry)
+commit:   write e.parquet -> write metadata v4 -> compare-and-swap pointer v3 -> v4 (else retry)
 ```
 
 The mechanism in miniature: immutable files, snapshots, compare-and-swap commits and min/max pruning.

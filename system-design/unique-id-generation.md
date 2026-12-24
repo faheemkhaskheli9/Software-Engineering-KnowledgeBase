@@ -7,7 +7,7 @@ use_cases:
   - "choose between auto-increment, UUIDv4, UUIDv7, ULID and Snowflake IDs for a table primary key"
   - "create short URL slugs without collisions"
   - "avoid leaking record counts or enabling ID enumeration in public URLs"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc9562
@@ -42,7 +42,7 @@ IDs composed of timestamp + machine id + sequence.
 - Client-generated ids (offline-first apps, idempotency keys, see [[idempotency-and-exactly-once]]).
 - Public identifiers that must not reveal counts or be enumerable: use random or hashed external ids alongside an internal numeric key.
 - Short links ([[design-url-shortener]]): counter plus base62, or random with collision check.
-- Single Postgres/MySQL instance, internal ids only: a plain `bigint generated always as identity` is fine and simplest. Do not over-engineer.
+- Single Postgres/MySQL instance, internal ids only: a plain `bigint generated always as identity` (Postgres) or `BIGINT AUTO_INCREMENT` (MySQL) is fine and simplest. Do not over-engineer.
 
 ## How it works / example
 
@@ -50,7 +50,7 @@ Snowflake layout:
 
 ```
  | 1 | 41 bits timestamp (ms since custom epoch) | 10 bits worker | 12 bits sequence |
-   0   0000000000000000000000000000000000000000     0000000000       000000000000
+   0   00000000000000000000000000000000000000000    0000000000       000000000000
 ```
 
 Runnable Snowflake generator (thread-safe, handles same-ms overflow and clock regression):
@@ -125,7 +125,7 @@ assert b62(125) == "21"
 | Short code | counter or range allocator + base62 (optionally scrambled) |
 
 ## Trade-offs
-- **Size**: 64-bit ids halve index size vs 128-bit; matters at billions of rows.
+- **Size**: 64-bit ids halve the key size vs 128-bit (the index shrinks by less, because each entry also has fixed overhead); matters at billions of rows.
 - **Ordering vs privacy**: time-ordered ids leak creation time (and rate); random ids do not but fragment indexes. Common solution: internal sortable id plus separate opaque public id.
 - **Coordination**: Snowflake needs unique worker ids (assign via config, ZooKeeper/etcd lease, or K8s StatefulSet ordinal); UUIDs need none.
 - **Strict vs approximate ordering**: ids from different nodes sort by ms timestamp only, not by true causal order ([[time-clocks-and-ordering]]). Do not use them to order events that need exact causality.

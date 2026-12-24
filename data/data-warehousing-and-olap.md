@@ -7,7 +7,7 @@ use_cases:
   - "design a star schema for sales and customer dashboards"
   - "choose between BigQuery, Snowflake, Redshift, ClickHouse or Postgres for analytics"
   - "load operational data into a warehouse and keep history of changes"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Ralph Kimball, Margy Ross, The Data Warehouse Toolkit, 3rd ed. (Wiley, 2013)"
@@ -78,7 +78,7 @@ SCD2 load in SQL (close the old row, insert the new one):
 ```sql
 UPDATE dim_customer c SET valid_to = current_date, is_current = false
 FROM staging_customer s
-WHERE c.customer_id = s.customer_id AND c.is_current AND (c.segment, c.country) <> (s.segment, s.country);
+WHERE c.customer_id = s.customer_id AND c.is_current AND (c.segment, c.country) IS DISTINCT FROM (s.segment, s.country);
 
 INSERT INTO dim_customer (customer_key, customer_id, segment, country, valid_from, valid_to, is_current)
 SELECT nextval('customer_key_seq'), s.customer_id, s.segment, s.country, current_date, DATE '9999-12-31', true
@@ -100,7 +100,7 @@ A dbt model is just a SELECT in a file (`models/marts/fct_sales.sql`) with tests
 ## Gotchas
 - Warehouses are not enforcing: primary and foreign keys are often informational only, so duplicates arrive silently. Add tests (dbt tests, row-count checks).
 - Mixed grain in a fact table gives double counting when summing.
-- Timezones and "late-arriving facts" (events before their dimension row exists) need explicit handling.
+- Timezones, late-arriving facts (loaded after the dimension row has changed, so look up the version valid at event time) and late-arriving dimensions (facts that arrive before their dimension row exists) need explicit handling.
 - Unbounded `SELECT *` over a columnar warehouse can be expensive on pay-per-scan engines; partition and cluster by date and filter columns.
 - Dashboards hitting the warehouse directly can run up cost; cache or materialise.
 - Source system schema changes break pipelines; monitor with contracts and alerts.

@@ -7,7 +7,7 @@ use_cases:
   - "detect fraud rings where accounts share devices, cards or addresses several hops apart"
   - "decide whether Postgres with recursive queries is enough or we need Neo4j"
   - "model an org chart, bill of materials or permission hierarchy of unknown depth"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Ian Robinson, Jim Webber, Emil Eifrem, Graph Databases, 2nd ed. (O'Reilly, 2015), ch. 6 'Graph Database Internals'"
@@ -121,9 +121,11 @@ assert sql_reach("ann", 4)["fay"] == 4
 
 Note the difference in work done: BFS keeps a global visited set, so each node
 is expanded once. The CTE only removes identical `(person, depth)` rows, so it
-re-expands a node once per depth at which it is reached; on a dense graph the
-row count grows with the number of paths, which is why the depth bound (or
-Postgres's `CYCLE` clause) is mandatory.
+re-expands a node once per depth at which it is reached: up to nodes x depth
+rows, and in a graph with a cycle the depth never stops growing, which is why
+the depth bound (or Postgres's `CYCLE` clause) is mandatory. With `UNION ALL`,
+or when each row carries its path (as `CYCLE` does), the row count grows with
+the number of paths instead.
 
 ## Trade-offs
 - **One database vs two**: Postgres with recursive CTEs keeps transactions, backups and joins in one place; a graph store adds a sync pipeline from the system of record ([[event-driven-architecture]]) and another system to operate, in return for faster and more expressive deep traversals.
@@ -135,7 +137,7 @@ Postgres's `CYCLE` clause) is mandatory.
 - Unbounded variable-length patterns (`-[:KNOWS]->+` or `[:KNOWS*]`) on a connected graph can touch most of the database. Always bound depth and `LIMIT` results.
 - Supernodes dominate latency and lock contention. Model around them: split by time or type, skip them in traversals, or turn "everyone follows X" into a property rather than millions of edges.
 - Recursive CTEs without a depth bound or cycle check loop until they run out of rows or memory when the graph has a cycle; SQLite also notes its default FIFO (breadth-first) queue order is not guaranteed.
-- `UNION` vs `UNION ALL` matters: with a depth column, rows are never exact duplicates, so `UNION` alone does not stop cycles (PostgreSQL docs).
+- `UNION` vs `UNION ALL` matters: with a depth column, every lap of a cycle produces rows with a new depth, so `UNION` alone does not stop cycles (PostgreSQL docs).
 - Planning around SQL/PGQ (`GRAPH_TABLE`, `CREATE PROPERTY GRAPH`) in Postgres 19: it was in the betas but was reverted in September 2026 and is not in the release, although some documentation pages still describe it. Use recursive CTEs or an extension.
 - Picking a graph database because the domain diagram looks like a graph. Most domains do; what matters is whether the queries are multi-hop.
 - Graph stores are usually poor at large scans and aggregations ("revenue by month"); keep those in the relational or analytics store.

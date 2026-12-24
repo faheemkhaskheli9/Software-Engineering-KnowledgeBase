@@ -9,7 +9,7 @@ use_cases:
   - "accept file names or paths from users without allowing directory traversal"
   - "return every validation error in one response instead of one per request"
   - "review regexes used for validation for catastrophic backtracking"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -131,7 +131,7 @@ def strict_json(raw: bytes) -> dict:
     try:
         doc = json.loads(raw.decode("utf-8"), object_pairs_hook=no_dupes,
                          parse_constant=no_constants, parse_float=Decimal)
-    except (ValueError, RecursionError):   # bad UTF-8 or JSON, over-long integers, deep nesting
+    except (ValueError, ArithmeticError, RecursionError):   # bad UTF-8/JSON, over-long int, huge exponent, deep nesting
         raise ValidationError({"body": "invalid JSON"}) from None
     if not isinstance(doc, dict):
         raise ValidationError({"body": "expected an object"})
@@ -204,7 +204,10 @@ assert USERNAME.fullmatch("admin\n") is None
 
 # Paths: resolve, then check containment (canonicalize before validating).
 def safe_path(base: Path, user_name: str) -> Path:
-    candidate = (base / user_name).resolve()
+    try:
+        candidate = (base / user_name).resolve()
+    except ValueError:                                # NUL byte in the name
+        raise ValidationError({"path": "invalid file name"}) from None
     if not candidate.is_relative_to(base.resolve()):
         raise ValidationError({"path": "outside upload directory"})
     return candidate

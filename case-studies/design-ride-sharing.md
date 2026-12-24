@@ -8,7 +8,7 @@ use_cases:
   - "build dispatch and matching with timeouts when drivers decline"
   - "add real-time location tracking and ETA to a delivery or logistics product"
   - "store and index geospatial data for proximity search at high write rates"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 2 (Alex Xu and Sahn Lam), 'Proximity Service' and 'Nearby Friends' chapters"
@@ -179,7 +179,7 @@ notifications ([[distributed-transactions-and-sagas]]).
 
 ## Gotchas
 - Ignoring the antimeridian and poles, or measuring "distance" with straight-line lat/lng deltas.
-- Querying only the driver's own cell and missing drivers just across the border.
+- Querying only the pickup point's own cell and missing drivers just across the border.
 - Ghost drivers: no TTL on location entries leads to offering rides to offline drivers.
 - Double assignment from check-then-act races; use conditional updates or leases.
 - Straight-line distance vs road ETA: a driver across a river is "near" but 30 minutes away.

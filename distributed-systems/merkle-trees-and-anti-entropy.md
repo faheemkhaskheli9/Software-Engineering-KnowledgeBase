@@ -8,7 +8,7 @@ use_cases:
   - "sync files or directories between devices by comparing hashes top-down"
   - "prove a record is in an append-only log without sending the whole log"
   - "verify that two copies of a dataset (backup, migration, cross-region) are identical"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Ralph C. Merkle, A Digital Signature Based on a Conventional Encryption Function, CRYPTO 1987"
@@ -48,7 +48,9 @@ logs (Certificate Transparency) and content addressing for Git and file sync.
   databases ([[replication]], [[gossip-and-failure-detection]]).
 - **Key-range trees**: Dynamo keeps one Merkle tree per key range a node
   owns, so two replicas of the same range can compare trees directly.
-  Leaves are buckets of keys (by token or hash range), not single keys.
+  In the Dynamo paper the leaves are hashes of the values of individual keys;
+  Cassandra and many others make each leaf a bucket of keys (a token or hash
+  range), which keeps the tree small.
 - **Inclusion (audit) proof**: to prove leaf `i` is in a tree with root `R`,
   send the sibling hashes along its path (about `log2(n)` hashes); the
   verifier recomputes the root. **Consistency proofs** show that a newer tree

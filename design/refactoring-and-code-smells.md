@@ -8,7 +8,7 @@ use_cases:
   - "spot why every feature request touches the same five files"
   - "add tests to untested legacy code before changing it"
   - "review a PR for duplicated logic, long parameter lists and feature envy"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Refactoring: Improving the Design of Existing Code, 2nd ed., Martin Fowler"

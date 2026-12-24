@@ -8,7 +8,7 @@ use_cases:
   - "implement a protocol parser or connection handler with clear states"
   - "persist workflow state in a database and transition it safely under concurrency"
   - "draw and review the allowed transitions of a feature with product owners"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Statecharts: A Visual Formalism for Complex Systems, David Harel, Science of Computer Programming, 1987"

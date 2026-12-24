@@ -7,7 +7,7 @@ use_cases:
   - "explain to the team why a timeout does not mean the request failed"
   - "choose timeouts and failure detectors that avoid both false alarms and long outages"
   - "write a failure-mode table for a design doc before building a multi-service feature"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Deutsch and Gosling, The Eight Fallacies of Distributed Computing https://nighthacks.com/jag/res/Fallacies.html"
@@ -69,7 +69,7 @@ Failure-mode table to put in a design doc (fill per dependency):
 | queue | duplicate delivery | message ID | dedupe | none needed |
 | primary DB | leader failover | health + quorum | writes pause up to RTO | promote, replay, fence old |
 
-A defensive call: deadline, bounded retries with jitter, and a breaker, in miniature:
+A defensive call in miniature: an overall deadline and bounded retries with jitter (a circuit breaker would wrap this, see [[resilience-patterns]]):
 
 ```python
 import random, time
@@ -98,7 +98,7 @@ Checklist of defences:
 1. **Timeouts everywhere**, with an overall deadline propagated through the call chain; no default of "wait forever".
 2. **Retries only for idempotent operations**, with backoff and jitter, and a retry budget so retries cannot multiply load ([[idempotency-and-exactly-once]]).
 3. **Circuit breakers, bulkheads, load shedding, backpressure** ([[resilience-patterns]]).
-4. **Health checks that test real work** (deep readiness), plus outlier detection on latency and error rate to catch gray failures.
+4. **Health checks that test real local work**, not just an open port, plus outlier detection on latency and error rate to catch gray failures. Do not fail readiness on a shared dependency: its outage would remove every instance at once ([[health-checks-and-graceful-shutdown]]).
 5. **Failure detectors**: heartbeat with adaptive thresholds (phi accrual) rather than a fixed guess; accept false positives are costly (needless failover).
 6. **Graceful degradation**: serve stale/cached/partial data instead of an error.
 7. **Chaos and fault injection** (kill nodes, inject latency and packet loss) in staging and, mature teams, production; Jepsen-style tests for datastores.

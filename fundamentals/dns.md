@@ -7,7 +7,7 @@ use_cases:
   - "some users still reach the old server after a DNS change"
   - "choose between A, CNAME, ALIAS and HTTPS records"
   - "service calls fail or go to dead hosts because an app cached DNS"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc1034

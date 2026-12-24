@@ -8,7 +8,7 @@ use_cases:
   - "decide when a comment is useful versus a sign the code needs rewriting"
   - "set team conventions for function size, parameters and formatting"
   - "review a PR where the logic is right but unreadable"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Clean Code, Robert C. Martin"

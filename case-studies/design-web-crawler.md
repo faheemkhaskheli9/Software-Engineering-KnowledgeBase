@@ -8,7 +8,7 @@ use_cases:
   - "detect and skip duplicate pages and URLs during a large crawl"
   - "keep crawled content fresh by re-crawling pages at the right frequency"
   - "make a crawler resilient to spider traps, slow hosts and crashes"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 9 'Design a Web Crawler'"
@@ -150,7 +150,7 @@ billions of URLs; checkpoint host state.
 - **URL canonicalisation:** lowercase host, remove default ports and fragments, resolve `..`, sort query params,
   strip tracking and session params, follow canonical link tags.
 - **Seen-URL check:** Bloom filter in memory as a fast "definitely new / probably seen" gate, backed by a
-  persistent KV on hash(url). A false positive means a page is occasionally skipped (acceptable); false negatives never occur.
+  persistent KV on hash(url). With the KV check, a false positive costs only an extra lookup; with the Bloom filter alone, it means a new page is occasionally skipped. False negatives never occur.
 - **Content dedupe:** exact via content hash (SHA-1/MD5 of normalised text); near-duplicates via SimHash or
   MinHash with locality-sensitive lookup. Skip indexing duplicates but still record links.
 - **Trap defenses:** max URL length and depth, cap pages per host/path pattern, detect repeating path segments,
@@ -176,7 +176,7 @@ for frequent revisits, long-tail pages monthly. Re-crawl scheduling is another p
 
 ## Trade-offs
 - Breadth-first crawl finds important pages early; depth-first risks getting stuck. Priority-driven beats both.
-- Bloom filter saves memory but loses recall; exact seen-set costs storage and I/O.
+- A Bloom filter alone saves memory but loses recall; an exact seen-set costs storage and I/O.
 - Aggressive crawl speed vs politeness and getting blocked or sued; slower is usually the right choice.
 - Rendering JS captures more content at 10-100x the CPU cost per page (order of magnitude varies; measure).
 - Centralised frontier is simple but a bottleneck; sharded-by-host scales but needs rebalancing on node changes.

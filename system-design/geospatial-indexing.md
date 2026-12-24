@@ -8,7 +8,7 @@ use_cases:
   - "choose between geohash, quadtree, S2, H3 and PostGIS for a location feature"
   - "shard location data by region without hot spots in dense cities"
   - "aggregate events into map cells for heatmaps or surge pricing"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://en.wikipedia.org/wiki/Geohash
@@ -77,7 +77,7 @@ the search area, then filter candidates by exact distance".
   cells further or hash within them to avoid hot shards
   ([[partitioning-and-sharding]]).
 - When NOT to build one: a few thousand points fit in memory and a linear
-  scan with haversine takes well under a millisecond; a city- or
+  scan with haversine takes a few milliseconds even in plain Python; a city- or
   country-level lookup is a plain column.
 
 ## How it works / example

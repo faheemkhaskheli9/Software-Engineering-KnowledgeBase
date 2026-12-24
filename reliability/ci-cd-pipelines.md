@@ -8,7 +8,7 @@ use_cases:
   - speed up a slow pipeline that takes 40 minutes
   - build a container image once and promote the same artifact through environments
   - stop deploy credentials and secrets from leaking through CI
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.github.com/en/actions
@@ -64,7 +64,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # never cancel a main build
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # never cancel a running main build
 
 jobs:
   test:
@@ -102,6 +102,8 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 ```
+
+A main run that is still waiting in the concurrency group is replaced when a newer push arrives, so a commit in the middle of quick merges may get no image. If every commit needs one, make the group unique per commit on main (add `github.sha`) or set `queue: max` (not allowed together with `cancel-in-progress: true`).
 
 Pin third-party actions to a commit SHA for high-trust pipelines; major-version tags can move. Keep majors current too: GitHub removed Node 20 from its runners in September 2026, so JavaScript actions now run on Node 24.
 

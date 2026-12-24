@@ -8,7 +8,7 @@ use_cases:
   - "spread cluster metadata (ring ownership, schema version) to hundreds of nodes"
   - "heartbeats to every node do not scale as the cluster grows"
   - "choose a failure detector timeout or phi threshold for a peer-to-peer cluster"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Demers et al., Epidemic Algorithms for Replicated Database Maintenance (PODC 1987)"
@@ -88,7 +88,7 @@ suspicion and then removal.
 round 0: A knows update U
 round 1: A -> C            (informed: A, C)
 round 2: A -> F, C -> B    (informed: A, B, C, F)
-round 3: each of 4 tells 1 (up to 8) ... ~log2(n) rounds to reach everyone
+round 3: each of 4 tells 1 (up to 8) ... O(log n) rounds to reach everyone
 
 SWIM probe from A to D:
 A --ping--> D        no ack within timeout

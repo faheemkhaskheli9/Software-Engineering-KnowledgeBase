@@ -7,7 +7,7 @@ use_cases:
   - "protect a downstream service or database from overload by a noisy client"
   - "implement a distributed rate limiter shared across many app servers"
   - "choose between token bucket, fixed window and sliding window algorithms"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc6585
@@ -83,14 +83,16 @@ Distributed version: do the read-modify-write atomically, otherwise two app
 servers both see "1 token left". With Redis use a Lua script (runs atomically):
 
 ```lua
--- KEYS[1]=bucket key; ARGV: rate, capacity, now_ms, cost
+-- KEYS[1]=bucket key; ARGV: rate, capacity, cost
+local t = redis.call('TIME')   -- Redis clock, so app-server clock skew does not matter
+local now = tonumber(t[1]) * 1000 + math.floor(tonumber(t[2]) / 1000)
 local d = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
 local tokens = tonumber(d[1]) or tonumber(ARGV[2])
-local ts = tonumber(d[2]) or tonumber(ARGV[3])
-tokens = math.min(tonumber(ARGV[2]), tokens + (tonumber(ARGV[3]) - ts) / 1000 * tonumber(ARGV[1]))
+local ts = tonumber(d[2]) or now
+tokens = math.min(tonumber(ARGV[2]), tokens + math.max(0, now - ts) / 1000 * tonumber(ARGV[1]))
 local ok = 0
-if tokens >= tonumber(ARGV[4]) then tokens = tokens - tonumber(ARGV[4]); ok = 1 end
-redis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', ARGV[3])
+if tokens >= tonumber(ARGV[3]) then tokens = tokens - tonumber(ARGV[3]); ok = 1 end
+redis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', now)
 redis.call('PEXPIRE', KEYS[1], math.ceil(tonumber(ARGV[2]) / tonumber(ARGV[1]) * 1000) * 2)
 return ok
 ```

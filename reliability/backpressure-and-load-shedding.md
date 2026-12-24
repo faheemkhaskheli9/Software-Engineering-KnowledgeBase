@@ -8,7 +8,7 @@ use_cases:
   - "queue or consumer lag grows without bound when downstream is slow"
   - "decide what to reject first when demand exceeds capacity"
   - "set concurrency limits that adapt instead of hand-tuned thread pool sizes"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/handling-overload/
@@ -144,7 +144,7 @@ assert results["deadline"]["good"] >= 0.95 * capacity
 assert results["bounded"]["late"] == 0
 
 class AIMDLimit:
-    """In-flight limit: +1 per success under target latency, x0.9 on overload."""
+    """In-flight limit: about +1 per window of successes under target latency, x0.9 on overload."""
     def __init__(self, initial=10, minimum=1, maximum=200, target_latency=0.1):
         self.limit, self.min, self.max, self.target = initial, minimum, maximum, target_latency
         self.inflight = 0

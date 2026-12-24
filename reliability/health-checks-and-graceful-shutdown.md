@@ -8,7 +8,7 @@ use_cases:
   - "a database blip made every pod fail its health check and restart"
   - "handle SIGTERM so in-flight requests and jobs finish before the process exits"
   - "slow-starting service gets killed by its liveness probe during startup"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
@@ -165,11 +165,11 @@ app.stop_requested.wait()
 assert status("/readyz") == 503              # 1. fail readiness
 assert status("/livez") == 200               #    but do not look dead
 time.sleep(0.1)                              # 2. drain delay (seconds in prod)
-deadline = time.monotonic() + 5              # 3. wait for in-flight work
+server.shutdown()                            # 3. stop accepting, close the listener
+server.server_close()                        #    (request threads keep running)
+deadline = time.monotonic() + 5              # 4. wait for in-flight work
 while app.inflight and time.monotonic() < deadline:
     time.sleep(0.01)
-server.shutdown()                            # 4. stop accepting, close
-server.server_close()
 worker.join()
 assert results == [200], results             # in-flight request completed
 print("drained cleanly, inflight =", app.inflight)

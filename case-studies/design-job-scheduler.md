@@ -8,7 +8,7 @@ use_cases:
   - "make sure a job is not run twice when a worker dies or a scheduler fails over"
   - "build a task queue on Postgres with leases and SKIP LOCKED instead of adding a broker"
   - "practice the job scheduler system design interview question end to end"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/distributed-periodic-scheduling/
@@ -30,7 +30,7 @@ leases), surviving scheduler and worker crashes without losing or duplicating
 runs, and keeping the "find due jobs" query cheap at millions of jobs.
 
 ## Key concepts
-- **Job definition vs job run**: the definition holds schedule and payload; each firing creates a run row with its own state machine (`scheduled -> running -> succeeded | failed | retrying | dead`).
+- **Job definition vs job run**: the definition holds schedule and payload; each firing creates a run row with its own state machine (`pending -> running -> succeeded | failed | retrying | dead`).
 - **Lease (visibility timeout)**: a worker claims a run for a bounded time and must heartbeat; an expired lease means the run is handed to someone else.
 - **At-least-once + idempotency**: a worker can crash after doing the work but before recording success, so the job may run again. Jobs must be idempotent or take an idempotency key ([[idempotency-and-exactly-once]]).
 - **Fencing token**: a monotonically increasing number per claim so a zombie worker whose lease expired cannot overwrite the newer attempt's result (Kleppmann's distributed-locking post).
@@ -134,7 +134,7 @@ def claim(worker, now, lease_s=30):
 
 def complete(run_id, fence, result):
     with db:                       # only the current lease holder may finish the run
-        cur = db.execute("UPDATE runs SET state='done', result=? WHERE id=? AND fence=? AND state='running'",
+        cur = db.execute("UPDATE runs SET state='succeeded', result=? WHERE id=? AND fence=? AND state='running'",
                          (result, run_id, fence))
         return cur.rowcount == 1
 
@@ -162,7 +162,7 @@ assert complete(1, c[1], "ok")
 ### 9. Scaling and failure handling
 - **Scheduler crash**: leader lease expires, another node takes over; missed firings follow the misfire policy.
 - **Worker crash**: lease expires, reaper or the next claim picks the run up; fencing stops the zombie.
-- **DB as bottleneck**: partition `runs` by time and archive old partitions; move hot dispatch to a broker if claim QPS outgrows the DB, keeping the DB as the source of truth.
+- **DB as bottleneck**: partition `runs` by `scheduled_for` and archive old partitions (Postgres then requires `scheduled_for` in every unique key, so the primary key becomes `(run_id, scheduled_for)`); move hot dispatch to a broker if claim QPS outgrows the DB, keeping the DB as the source of truth.
 - **Fairness**: per-tenant queues or weighted claiming so one tenant's million jobs do not block others.
 - **Monitoring**: schedule lag (start time minus scheduled time) p99, runs pending, retry and dead-letter rates, lease expiries.
 

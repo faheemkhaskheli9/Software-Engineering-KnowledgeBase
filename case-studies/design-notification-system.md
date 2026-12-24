@@ -8,7 +8,7 @@ use_cases:
   - "let users control channels and quiet hours without every team re-implementing it"
   - "send a marketing or breaking-news blast to millions without overloading providers"
   - "avoid sending the same notification twice when a job is retried"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 10 'Design a Notification System'"
@@ -84,7 +84,7 @@ Return 202 and process asynchronously. Authenticate producers (service tokens),
 
 ### 4. Data model
 ```
-notification(id, idempotency_key UNIQUE, user_id, type, template, params, priority, created_at, send_at)
+notification(id, tenant_id, idempotency_key, user_id, type, template, params, priority, created_at, send_at)   UNIQUE (tenant_id, idempotency_key)
 delivery(notification_id, channel, status[queued|sending|sent|failed|delivered|opened], provider, attempts, last_error, ts)
 user_prefs(user_id, locale, tz, quiet_hours, channel_optins{type -> channels})
 device(user_id, platform, token, last_seen)         -- remove on provider "unregistered" feedback
@@ -116,12 +116,12 @@ See [[message-queues-and-streams]], [[webhooks]] (provider delivery receipts), [
 ### 6. Deep dive A: reliable delivery without duplicates
 Providers can time out after having accepted a message, so exactly-once is impossible end to end; target
 at-least-once with idempotent sends ([[idempotency-and-exactly-once]]).
-1. Ingest dedupes on `idempotency_key` (unique constraint). Retried producer calls return the original ID.
+1. Ingest dedupes on `(tenant_id, idempotency_key)` (unique constraint). Retried producer calls return the original ID.
 2. Orchestrator writes a `delivery` row per channel *before* enqueuing (outbox pattern: DB write and
    message publish tied together so neither is lost, see [[distributed-transactions-and-sagas]]).
 3. Worker marks `sending`, calls the provider with a stable key derived from the notification ID where supported
-   (APNs `apns-collapse-id`, max 64 bytes; the notification `tag` on Android; email `Message-ID`). These replace
-   an earlier copy on the device, they do not guarantee a single send. Do not use the notification ID as an FCM
+   (APNs `apns-collapse-id`, max 64 bytes; the notification `tag` on Android; email `Message-ID`). The push keys replace
+   an earlier copy on the device and a repeated `Message-ID` lets some mailboxes drop the second copy; none guarantees a single send. Do not use the notification ID as an FCM
    `collapse_key`: FCM stores at most four keys per device, so other pending messages are dropped.
 4. On transient error: retry with exponential backoff and jitter, up to a cap, then move to a dead-letter queue and alert.
 5. On permanent error (invalid token, hard-bounced email): mark failed, deactivate the device/address.
@@ -129,7 +129,7 @@ at-least-once with idempotent sends ([[idempotency-and-exactly-once]]).
 ```python
 def deliver(job, provider, db):
     row = db.get_delivery(job.notification_id, job.channel)
-    if row.status in ("sent", "delivered"):
+    if row.status in ("sent", "delivered", "opened"):
         return                                    # duplicate job, skip
     db.mark(row, "sending")                       # a crash after this leaves an "unknown", not a "queued"
     try:

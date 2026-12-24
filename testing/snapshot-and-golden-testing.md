@@ -8,7 +8,7 @@ use_cases:
   - "detect unintended changes in a generated config, SQL or serialized API response"
   - "review output changes in a pull request as a readable diff"
   - "stop a snapshot suite from becoming a rubber stamp that everyone regenerates"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Working Effectively with Legacy Code, Michael Feathers (characterization tests)"

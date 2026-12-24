@@ -8,7 +8,7 @@ use_cases:
   - "structure a CLI, job or request handler so most code is pure"
   - "reduce the number of mocks in a test suite"
   - "design a billing or pricing engine whose results must be reproducible"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Boundaries, Gary Bernhardt, talk, 2012 - https://www.destroyallsoftware.com/talks/boundaries"

@@ -8,7 +8,7 @@ use_cases:
   - "reduce work in progress and cycle time on a team that starts everything and finishes nothing"
   - "explain agile principles to stakeholders used to waterfall"
   - "run a delivery process for an ops or platform team with unpredictable interrupts"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://agilemanifesto.org/
@@ -161,7 +161,7 @@ Given/When/Then form (see [[tdd-and-bdd]]).
 ## References
 - Agile Manifesto: https://agilemanifesto.org/
 - The Scrum Guide: https://www.scrum.org/resources/scrum-guide
-- The Kanban Guide: https://kanban.university/kanban-guide/
+- Kanban University, *The Official Guide to The Kanban Method*: https://kanban.university/kanban-guide/
 - DORA, software delivery performance metrics: https://dora.dev/guides/dora-metrics/
 - David J. Anderson, *Kanban* (2010)
 - Forsgren, Humble, Kim, *Accelerate* (2018)

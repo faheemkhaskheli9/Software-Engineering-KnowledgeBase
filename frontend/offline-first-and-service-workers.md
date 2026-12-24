@@ -8,7 +8,7 @@ use_cases:
   - "cache the app shell and assets with a service worker so repeat visits load instantly"
   - "users stuck on an old version after deploy because the service worker serves stale files"
   - "two devices edited the same record offline; decide how to merge or surface the conflict"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API
@@ -119,7 +119,7 @@ class Server:
         else:
             for f, v in op["changes"].items():
                 rec[f] = {"value": v, "rev": rec[f]["rev"] + 1}
-            resp = {"status": "ok"}
+            resp = {"status": "ok", "revs": {f: rec[f]["rev"] for f in op["changes"]}}
         self.applied[op["op_id"]] = resp
         return resp
 
@@ -158,6 +158,11 @@ class Client:
             if resp["status"] == "conflict":
                 self.conflicts.append((op["changes"], resp["server"]))
             self.outbox.pop(0)
+            for later in self.outbox:            # own later edits build on this one
+                if later["rid"] == op["rid"]:
+                    for f, rev in resp.get("revs", {}).items():
+                        if f in later["base_revs"]:
+                            later["base_revs"][f] = rev
         for rid in list(self.local):
             self.pull(rid)
 

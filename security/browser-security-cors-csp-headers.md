@@ -9,7 +9,7 @@ use_cases:
   - "choose the baseline HTTP security headers for a web app"
   - "stop our pages being framed by other sites (clickjacking)"
   - "protect a local dashboard or dev tool on localhost from requests made by other websites"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://fetch.spec.whatwg.org/

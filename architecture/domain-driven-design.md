@@ -7,7 +7,7 @@ use_cases:
   - "find service boundaries before splitting a monolith"
   - "decide what belongs in one transaction and what can be eventually consistent"
   - "different teams use the word customer to mean different things and the shared model keeps breaking"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.domainlanguage.com/ddd/

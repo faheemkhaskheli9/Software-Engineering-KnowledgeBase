@@ -9,7 +9,7 @@ use_cases:
   - "review and test AI-generated code safely before merging"
   - "measure whether AI tools actually make our team faster"
   - "write a team policy for using LLMs on proprietary code and secrets"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://code.claude.com/docs/en/best-practices
@@ -219,12 +219,12 @@ diff = subprocess.check_output(["git", "diff", "origin/main...HEAD"], text=True)
 client = anthropic.Anthropic()          # reads ANTHROPIC_API_KEY
 msg = client.messages.create(
     model=os.environ["REVIEW_MODEL"],   # current ID from the provider docs
-    max_tokens=1500,
+    max_tokens=16_000,                  # includes thinking tokens on models that think
     system="You are a senior reviewer. Report only concrete bugs, security issues "
            "and missing tests, each with file:line and a suggested fix. No style nits.",
     messages=[{"role": "user", "content": f"Review this diff:\n\n{diff}"}],
 )
-print(msg.content[0].text)
+print("".join(b.text for b in msg.content if b.type == "text"))
 ```
 
 ### 6. Team workflow

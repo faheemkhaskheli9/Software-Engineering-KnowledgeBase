@@ -8,7 +8,7 @@ use_cases:
   - shrink a 1 GB image and speed up rebuilds
   - make containers run as non-root with proper signal handling and healthchecks
   - understand what a container actually is versus a virtual machine
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.docker.com/build/building/best-practices/
@@ -27,7 +27,7 @@ A container is a regular Linux process isolated with namespaces and limited with
 ## Key concepts
 - **Image vs container**: an image is a read-only stack of layers; a container is a running instance with a thin writable layer. Containers are disposable.
 - **Namespaces and cgroups**: namespaces isolate what a process sees (pid, net, mount, user); cgroups limit what it uses (CPU, memory). Containers share the host kernel, unlike VMs.
-- **Layers and cache**: each Dockerfile instruction makes a layer; unchanged leading layers are reused. Order steps from least to most frequently changing.
+- **Layers and cache**: each Dockerfile instruction is a cached build step, and those that change files (`RUN`, `COPY`, `ADD`) add a filesystem layer; unchanged leading steps are reused. Order steps from least to most frequently changing.
 - **Registry and tags**: images are pushed/pulled by name:tag. Tags are mutable; the digest (`@sha256:...`) is immutable.
 - **Multi-stage builds**: compile or install in a fat builder stage, copy only artifacts into a slim runtime stage.
 - **PID 1 and signals**: the container's main process receives SIGTERM on stop; it must handle it (or use an init like `tini`) to shut down gracefully.
@@ -71,7 +71,7 @@ Notes on that file:
 - Exec-form `CMD [...]` makes the app PID 1 so it receives SIGTERM; shell form wraps it in `sh -c` and swallows signals.
 - Kubernetes ignores `HEALTHCHECK`; define probes in the pod spec there (see [[health-checks-and-graceful-shutdown]]).
 - Non-root `USER` limits damage from a compromise.
-- Keep a `.dockerignore` (`.git`, `.venv`, `__pycache__`, `*.env`, tests data) so the build context is small and secrets stay out.
+- Keep a `.dockerignore` (`.git`, `.venv`, `**/__pycache__`, `**/*.env`, test data) so the build context is small and secrets stay out.
 
 Compose for local development:
 

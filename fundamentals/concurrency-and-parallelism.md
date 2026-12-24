@@ -8,7 +8,7 @@ use_cases:
   - "track down an intermittent bug where a counter or balance is occasionally wrong under load"
   - "decide between threads, processes and async for a new component"
   - "avoid deadlocks when two jobs need the same pair of resources"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "https://docs.python.org/3/library/concurrent.futures.html"
@@ -123,7 +123,7 @@ producers --> [ Queue(maxsize=100) ] --> consumers
 
 ## Trade-offs
 - **Threads vs async:** threads work with blocking libraries and are simpler to adopt; async scales further per node and makes yield points explicit, but "colors" the codebase (async all the way) and punishes any blocking call.
-- **Processes vs threads:** processes give parallelism and isolation (a crash does not kill siblings) at the cost of memory and pickling overhead for arguments and results.
+- **Processes vs threads:** processes give parallelism and isolation (a crash does not corrupt siblings' memory, though one dead worker breaks a whole `ProcessPoolExecutor` with `BrokenProcessPool`) at the cost of memory and pickling overhead for arguments and results.
 - **Locks vs message passing:** locks are fine-grained and fast when used right; queues or actors serialize access and are easier to verify but may add latency.
 - **Coarse vs fine-grained locking:** a coarse lock is easy and safe but caps throughput; fine-grained improves it and invites deadlocks.
 - **Optimistic vs pessimistic:** compare-and-swap or version checks (retry on conflict) beat locking under low contention; locks win under high contention.

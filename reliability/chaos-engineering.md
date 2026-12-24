@@ -8,7 +8,7 @@ use_cases:
   - "inject latency or errors into one dependency in staging and see whether the SLO holds"
   - "run a fault-injection experiment in production with a small blast radius and an abort switch"
   - "verify that losing one availability zone or one node does not take the service down"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://principlesofchaos.org/

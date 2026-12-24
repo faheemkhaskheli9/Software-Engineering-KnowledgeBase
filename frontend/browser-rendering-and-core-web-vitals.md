@@ -8,7 +8,7 @@ use_cases:
   - "stop the page jumping around while images and ads load (CLS)"
   - "decide whether to trust Lighthouse lab scores or real-user field data"
   - "set up Core Web Vitals monitoring and alert at the 75th percentile"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path

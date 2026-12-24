@@ -8,7 +8,7 @@ use_cases:
   - "explain why an experiment that looked significant on day 2 lost its effect by day 14"
   - "check that experiment assignment and logging are not broken before trusting a result"
   - "build in-house experiment assignment and analysis on top of feature flags"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Ron Kohavi, Diane Tang, Ya Xu, Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing, Cambridge University Press, 2020"
@@ -211,7 +211,7 @@ decisions.
   if you do not peek; sequential methods allow early stopping and continuous
   monitoring at the cost of some power and more complex analysis.
 - **User vs cluster randomization**: per-user splits are most powerful but
-  biased under interference; cluster or switchback designs remove the bias and
+  biased under interference; cluster or switchback designs reduce the bias and
   need far more time or clusters.
 - **Build vs buy**: assignment is a few lines; trustworthy metric pipelines,
   SRM alerts, variance reduction and a results UI are the expensive part.

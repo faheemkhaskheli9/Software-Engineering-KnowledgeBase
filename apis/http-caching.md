@@ -7,7 +7,7 @@ use_cases:
   - "stop a CDN or browser from serving private data to the wrong user"
   - "return 304 Not Modified so clients do not download unchanged data"
   - "prevent lost updates in a REST API with If-Match"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc9111

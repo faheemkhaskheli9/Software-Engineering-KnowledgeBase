@@ -8,7 +8,7 @@ use_cases:
   - "find the cheapest or fastest route between two locations"
   - "group users or accounts that are linked into clusters"
   - "decide whether a problem is really a graph problem and which algorithm fits"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Introduction to Algorithms (CLRS), Cormen, Leiserson, Rivest, Stein - Part VI, Graph Algorithms"

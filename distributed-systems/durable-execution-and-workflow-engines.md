@@ -8,7 +8,7 @@ use_cases:
   - "replace a tangle of queues, status columns and retry cron jobs with one readable workflow"
   - "choose between a hand-written job table, a saga orchestrator and a workflow engine such as Temporal or Step Functions"
   - "deploy a new version of workflow code while old runs are still in flight"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.temporal.io/workflows

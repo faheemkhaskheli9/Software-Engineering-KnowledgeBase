@@ -8,7 +8,7 @@ use_cases:
   - "decompress user-uploaded or network data without a zip bomb exhausting memory"
   - "decide whether to compress before encrypting and what the BREACH attack means for responses with secrets"
   - "cut storage and egress cost for large text or columnar data"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc1951
@@ -65,7 +65,7 @@ decompress untrusted input safely, and when compression leaks secrets.
   capping output size, not input size.
 - **Compression side channels**: when attacker-controlled input and a secret
   are compressed together, the output length reveals how much of the guess
-  matched the secret. RFC 7457 summarises CRIME (TLS and SPDY-level
+  matched the secret. RFC 7457 summarises CRIME (TLS-level
   compression) and BREACH (HTTP response body compression).
 - **Compress then encrypt**: encrypted output looks random and does not
   compress, so compression must happen before encryption, which is exactly

@@ -7,7 +7,7 @@ use_cases:
   - "stream data between services with low latency over HTTP/2"
   - "evolve a message schema without breaking old producers and consumers"
   - "decide between gRPC and REST for internal microservice calls"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://grpc.io/docs/
@@ -30,7 +30,7 @@ Protocol Buffers (protobuf) is a compact, schema-first binary serialisation form
 - **Field numbers**: wire identity of a field. Names can change, numbers never. Never reuse a number; mark removed ones `reserved`.
 - **Four call types**: unary, server streaming, client streaming, bidirectional streaming.
 - **HTTP/2**: multiplexed streams over one connection, header compression, flow control.
-- **Deadlines**: the client sets how long it will wait; deadlines propagate to downstream calls so work is cancelled when no one is waiting.
+- **Deadlines**: the client sets how long it will wait; passing the remaining time on to downstream calls cancels work when no one is waiting. Propagation is automatic in some languages (Java, Go) and must be enabled or coded in others (such as C++).
 - **Status codes**: gRPC has its own (OK, INVALID_ARGUMENT, NOT_FOUND, ALREADY_EXISTS, PERMISSION_DENIED, UNAUTHENTICATED, RESOURCE_EXHAUSTED, FAILED_PRECONDITION, UNAVAILABLE, DEADLINE_EXCEEDED, INTERNAL ...). Rich error details via `google.rpc.Status`.
 - **Metadata**: headers/trailers for auth tokens, trace ids.
 - **Interceptors**: middleware for auth, logging, retries, metrics.

@@ -7,7 +7,7 @@ use_cases:
   - "pick hosting for a new product with a small team"
   - "is Kubernetes worth it for us"
   - "move off Heroku-style hosting or off self-managed servers"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.aws.amazon.com/decision-guides/latest/compute-on-aws-how-to-choose/choosing-aws-compute-service.html
@@ -60,7 +60,7 @@ def choose(w):
         return "managed kubernetes"
     if w.get("event_driven") and w.get("max_seconds", 1) <= 300 and not w.get("websockets"):
         return "functions"
-    if w.get("max_seconds", 1) > 3600:
+    if w.get("max_seconds", 1) > 300:
         return "batch / container jobs"
     return "managed containers or PaaS"
 

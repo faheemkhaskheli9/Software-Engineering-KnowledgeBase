@@ -7,7 +7,7 @@ use_cases:
   - "explain why our multi-region database gives stale reads and what we can tune"
   - "pick between a CP store (etcd, ZooKeeper) and an AP store (Cassandra, Riak) for a feature"
   - "justify in a design review why we accept eventual consistency for the product catalogue but not for payments"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Brewer, Towards Robust Distributed Systems (PODC 2000 keynote) https://web.archive.org/web/20160310162304/http://www.cs.berkeley.edu/~brewer/cs262b-2004/PODC-keynote.pdf"
@@ -79,7 +79,7 @@ Practical pattern for mixed needs: keep the money path on a CP/strongly-consiste
 
 ## Gotchas
 - "Pick 2 of 3" is misleading: you cannot give up P, so it is really "C or A when P happens". CA is a single-node system.
-- CAP's A (every non-failed node responds) and C (linearizable) are far narrower than how people use the words. A system can be neither CP nor AP by the formal definitions (e.g. an unpartitioned-but-slow system, or one with weak consistency that is also not always available).
+- CAP's A (every non-failed node responds) and C (linearizable) are far narrower than how people use the words. A system can be neither CP nor AP by the formal definitions (e.g. ZooKeeper with default settings: reads may be stale, and the minority side of a partition cannot write).
 - Labels in vendor docs are marketing. Check what a write acknowledgement actually means (replicated to memory on one node? durable on majority?).
 - Quorum config does not equal linearizability: sloppy quorums, hinted handoff, clock-based LWW and concurrent writes can still return stale or lost data.
 - Partitions are not only network cuts: long GC pauses, overloaded nodes and slow disks look the same to peers. See [[failure-modes-and-fallacies]].

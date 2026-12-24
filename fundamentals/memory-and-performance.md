@@ -8,7 +8,7 @@ use_cases:
   - "decide whether to optimize code, add a cache or just scale out"
   - "process a file larger than memory without crashing"
   - "explain p99 latency spikes that averages do not show"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Systems Performance, Brendan Gregg, 2nd ed."
@@ -101,7 +101,8 @@ from array import array
 
 lst = list(range(1_000_000))           # list of int objects: pointers + objects
 arr = array("i", range(1_000_000))     # packed 4-byte ints
-print(sys.getsizeof(lst), sys.getsizeof(arr))   # compare on your machine
+print(sys.getsizeof(lst), sys.getsizeof(arr))   # list figure is the pointers only
+print(sys.getsizeof(lst) + sum(map(sys.getsizeof, lst)))   # list plus its int objects
 # __slots__ on classes with millions of instances removes per-instance dicts
 ```
 

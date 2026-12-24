@@ -7,7 +7,7 @@ use_cases:
   - "react to changes in one service from several others without synchronous calls"
   - "publish database changes reliably to a message broker without losing or duplicating them"
   - "decide between choreography and orchestration for a multi-step workflow"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/201701-event-driven.html

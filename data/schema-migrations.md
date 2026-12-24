@@ -7,7 +7,7 @@ use_cases:
   - "add a NOT NULL column to a table with hundreds of millions of rows"
   - "set up versioned migrations in CI for a Python or JVM service"
   - "roll out a schema change across several service versions safely"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://alembic.sqlalchemy.org/en/latest/
@@ -47,7 +47,7 @@ Rename `users.fullname` to `users.display_name` with zero downtime:
 
 ```
 1. EXPAND   migration: add display_name (nullable). Deploy code that writes both columns, reads old.
-2. BACKFILL batch job: UPDATE users SET display_name = fullname WHERE display_name IS NULL (in chunks).
+2. BACKFILL batch job: UPDATE users SET display_name = fullname WHERE display_name IS DISTINCT FROM fullname (in chunks).
 3. SWITCH   deploy code that reads display_name, still writes both.
 4. CONTRACT after one more release: stop writing fullname; migration drops fullname.
 ```

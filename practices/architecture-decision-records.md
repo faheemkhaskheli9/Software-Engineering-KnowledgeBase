@@ -1,14 +1,14 @@
 ---
 title: Architecture decision records (ADRs)
 category: practices
-tags: [adr, decisions, documentation, architecture, governance, mads]
+tags: [adr, decisions, documentation, architecture, governance, madr]
 use_cases:
   - "record why we picked Postgres over DynamoDB so new hires stop re-litigating it"
   - "introduce a lightweight design-decision process in a team without heavy architecture review"
   - "write down a decision that we may need to reverse or supersede later"
   - "document trade-offs for a build-vs-buy or framework choice in the repo"
   - "audit why the system looks the way it does after the original authors left"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions

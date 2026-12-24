@@ -7,7 +7,7 @@ use_cases:
   - "decide column order for a composite index"
   - "understand why the database ignores my index"
   - "reduce write overhead caused by too many indexes"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://use-the-index-luke.com/
@@ -23,7 +23,7 @@ sources:
 An index is a separate, ordered (or hashed) structure that lets the database find rows without scanning the whole table. The standard choice is a B-tree; the art is choosing which columns, in which order, and noticing when an index cannot help. Every index speeds some reads and slows every write, so index for the queries you actually run.
 
 ## Key concepts
-- **B-tree**: balanced sorted tree; supports equality, range, `ORDER BY`, prefix `LIKE 'abc%'`. Default in Postgres, MySQL InnoDB.
+- **B-tree**: balanced sorted tree; supports equality, range, `ORDER BY`, prefix `LIKE 'abc%'` (in Postgres only with the `C` collation or a `text_pattern_ops` index). Default in Postgres, MySQL InnoDB.
 - **Composite index**: sorted by first column, then second within ties. Usable for any leftmost prefix of its columns.
 - **Selectivity**: fraction of rows a predicate removes. High selectivity (few matching rows) benefits from an index; low selectivity (boolean flag, 50% of rows) usually does not.
 - **Covering index / index-only scan**: the index contains every column the query needs, so the table is never touched. Postgres: `INCLUDE (...)`.
@@ -58,7 +58,7 @@ ORDER BY placed_at DESC LIMIT 20;
 
 -- Equality columns first, then the sort column, so the sort comes free from the index
 CREATE INDEX CONCURRENTLY orders_cust_status_placed_idx
-  ON orders (customer_id, status, placed_at DESC) INCLUDE (total);
+  ON orders (customer_id, status, placed_at DESC) INCLUDE (id, total);
 -- Now: Index Only Scan using orders_cust_status_placed_idx, no sort node
 ```
 

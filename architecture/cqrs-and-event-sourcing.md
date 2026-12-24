@@ -7,7 +7,7 @@ use_cases:
   - "keep a full audit history of every change to an account or order and replay it"
   - "build denormalized read views fed from a write model"
   - "decide whether event sourcing is worth it for our domain"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/CQRS.html

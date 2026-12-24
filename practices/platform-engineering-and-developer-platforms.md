@@ -8,7 +8,7 @@ use_cases:
   - "create a golden path or service template so new services start with CI, observability and security defaults"
   - "keep a service catalog of owners, on-call, runbooks and dependencies that stays accurate"
   - "measure whether the internal platform actually helps developers"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Matthew Skelton and Manuel Pais, Team Topologies, IT Revolution, 2019"

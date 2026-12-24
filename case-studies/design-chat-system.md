@@ -8,7 +8,7 @@ use_cases:
   - "keep message order and avoid duplicates when clients reconnect and retry"
   - "show online/offline presence and typing indicators at scale"
   - "store and search years of message history cheaply"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 12 'Design a Chat System'"

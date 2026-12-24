@@ -8,7 +8,7 @@ use_cases:
   - "decide whether a Redis lock is safe enough or we need ZooKeeper or etcd"
   - "stop a paused or partitioned old lock holder from corrupting data after its lease expired"
   - "use a Postgres advisory lock instead of adding a coordination service"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
@@ -62,6 +62,8 @@ consensus (ZooKeeper, etcd) when correctness, not just efficiency, depends on mu
   approximate.
 - Correctness-critical with an existing Postgres: `pg_advisory_xact_lock` inside the same transaction that does the work, or a
   conditional `UPDATE ... WHERE version = ?`, is often all you need, with no new infrastructure.
+  Take the advisory lock under Read Committed: in Repeatable Read or Serializable the snapshot is fixed when the lock query
+  starts, so after waiting for the lock the transaction still reads data from before the previous holder committed.
 - Do NOT add a lock when the resource can do the check itself: a unique constraint, compare-and-set, optimistic concurrency or an
   idempotency key ([[idempotency-and-exactly-once]]) is simpler and safer than coordinating outside the database.
 - Do NOT treat any lease-based lock as a guarantee for work you cannot fence (sending an email, moving a physical object); design
@@ -145,8 +147,8 @@ else: watch only the next-lower node; on its deletion, re-check (avoids the herd
   ephemeral ownership and natural fencing values, at the cost of running a 3- or 5-node quorum.
 - **The Redlock debate**: Kleppmann argues Redlock is unsafe for correctness locks because it depends on timing (clock jumps,
   network delays, process pauses) and cannot produce fencing tokens; use single-node Redis for efficiency and a consensus system
-  for correctness. antirez replies that if the resource can check tokens it barely needs a lock, that a large random token with
-  check-and-set works on non-linearizable stores, that Redlock re-checks elapsed time after acquiring, and that clock jumps are an
+  for correctness. antirez replies that if the resource can check tokens it barely needs a lock, that a large random token
+  already allows check-and-set on the resource, that Redlock re-checks elapsed time after acquiring, and that clock jumps are an
   operations problem; he concedes Redis should use a monotonic clock for this. The Redis docs now advise implementing fencing
   tokens and note that Redis TTLs do not use a monotonic clock. Practical reading: both sides agree a lease alone does not make
   a long or pausing operation safe.

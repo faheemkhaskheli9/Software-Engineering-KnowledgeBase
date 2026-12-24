@@ -7,7 +7,7 @@ use_cases:
   - "offload traffic from the origin servers and survive traffic spikes"
   - "set correct Cache-Control headers and invalidate assets after a deploy"
   - "run lightweight logic (redirects, auth checks, A/B routing) close to users"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching
@@ -42,7 +42,7 @@ improvement for any internet-facing product.
 - Users spread across continents; origin in one region (round trip alone is ~100+ ms cross-continent).
 - Traffic spikes or DDoS: CDN absorbs volumetric load, adds WAF and bot controls.
 - Streaming video via HLS/DASH segments: see [[design-video-streaming]].
-- Not for: per-user private data (unless carefully keyed and `private`), highly dynamic writes, tiny single-region audience where it adds complexity without gain.
+- Not for: per-user private data (send it with `private, no-store` and make sure no CDN rule overrides that: CloudFront still caches for the policy's minimum TTL when it is above 0), highly dynamic writes, tiny single-region audience where it adds complexity without gain.
 
 ## How it works / example
 

@@ -7,7 +7,7 @@ use_cases:
   - "choose correct HTTP methods, status codes and error format"
   - "make POST requests safe to retry without duplicate orders"
   - "document an API with OpenAPI and keep clients in sync"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc9110
@@ -103,7 +103,7 @@ Optimistic concurrency: client sends `If-Match: "v7"`; server returns `412 Preco
 - **Strict REST vs pragmatic JSON-RPC-ish endpoints**: purity helps tooling and caching; action endpoints are clearer for business operations.
 - **PUT vs PATCH**: PUT replaces the whole resource and is simple to reason about; PATCH saves bandwidth but needs a merge convention (JSON Merge Patch RFC 7396 or JSON Patch RFC 6902).
 - **Embedding vs linking**: embedding related data reduces round trips; links keep payloads small. Offer `?expand=customer` for flexibility.
-- **401 vs 404 on hidden resources**: returning 404 for resources a caller may not know exist avoids information leaks.
+- **403 vs 404 on hidden resources**: returning 404 for resources a caller may not know exist avoids information leaks.
 - **Coarse vs fine-grained endpoints**: chatty fine-grained APIs cost round trips; mega-endpoints get unwieldy.
 - **Spec-first vs code-first OpenAPI**: spec-first gives agreement before implementation; code-first stays in sync automatically.
 

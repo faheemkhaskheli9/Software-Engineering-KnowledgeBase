@@ -7,7 +7,7 @@ use_cases:
   - "keep a database update and a published event consistent without losing either"
   - "roll back a multi-service workflow when the third step fails"
   - "decide whether to use 2PC, XA, or a saga for a cross-database business operation"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Garcia-Molina and Salem, Sagas (SIGMOD 1987) https://dl.acm.org/doi/10.1145/38713.38742"

@@ -8,7 +8,7 @@ use_cases:
   - "make sure a RAG chatbot never shows a user content they are not allowed to read"
   - "stream LLM answers to users while controlling latency, cost and provider outages"
   - "practice an LLM product system design interview question end to end"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Lewis et al., 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks', NeurIPS 2020: https://arxiv.org/abs/2005.11401"

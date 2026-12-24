@@ -8,7 +8,7 @@ use_cases:
   - "pick which weak tests to strengthen before a risky refactor"
   - "add mutation testing to CI without making the pipeline take hours"
   - "explain to a team why coverage percentage is not a quality gate"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Hints on Test Data Selection: Help for the Practicing Programmer, DeMillo, Lipton, Sayward, IEEE Computer, 1978"

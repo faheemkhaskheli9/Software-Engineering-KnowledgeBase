@@ -7,7 +7,7 @@ use_cases:
   - "a user can read another customer's record by changing an id in the URL"
   - "stop bots from abusing signup, checkout or an expensive endpoint"
   - "write automated tests that catch missing authorization checks"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://owasp.org/API-Security/editions/2023/en/0x11-t10/

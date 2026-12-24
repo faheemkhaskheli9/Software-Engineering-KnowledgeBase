@@ -7,7 +7,7 @@ use_cases:
   - "fan out one event to several independent consumers"
   - "choose between RabbitMQ, SQS and Kafka for a new workload"
   - "handle poison messages, retries and duplicates in consumers"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://kafka.apache.org/documentation/
@@ -57,7 +57,7 @@ independently. Pick by the access pattern: task distribution vs event history.
             +--------------------------------------------------------+
 
             +-- log model (Kafka-style) ------------------------------+
- producer ->| P0: m0 m3 m6 ... |  group "billing": consumer1 <- P0,P1  |
+ producer ->| P0: m0 m3 m6 ... |  group "billing": c1 <- P0,P1  c2 <- P2 |
  (key=user) | P1: m1 m4 m7 ... |  group "search" : consumer2 <- P0,P1,P2 (own offsets)
             | P2: m2 m5 m8 ... |                                       |
             +---------------------------------------------------------+

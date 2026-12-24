@@ -7,7 +7,7 @@ use_cases:
   - "receive and verify Stripe or GitHub style webhook events safely"
   - "retry failed webhook deliveries without flooding a broken endpoint"
   - "avoid processing the same webhook event twice"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://www.standardwebhooks.com/
@@ -53,10 +53,12 @@ Sending a signed webhook (Python):
 ```python
 import base64, hmac, hashlib, json, time, uuid, requests
 
-def send(url: str, secret: bytes, event_type: str, data: dict):
-    msg_id = f"evt_{uuid.uuid4().hex}"
-    ts = str(int(time.time()))
-    body = json.dumps({"id": msg_id, "type": event_type, "created": ts, "data": data},
+def new_event_id() -> str:         # call once per event and store it with the event
+    return f"evt_{uuid.uuid4().hex}"
+
+def send(url: str, secret: bytes, msg_id: str, event_type: str, created: int, data: dict):
+    ts = str(int(time.time()))     # new for every attempt; msg_id and created stay the same on retries
+    body = json.dumps({"id": msg_id, "type": event_type, "created": created, "data": data},
                       separators=(",", ":"))
     mac = hmac.new(secret, f"{msg_id}.{ts}.{body}".encode(), hashlib.sha256).digest()
     sig = base64.b64encode(mac).decode()
@@ -89,8 +91,8 @@ async def hook(request: Request):
         raise HTTPException(401, "bad signature")
     if msg_id in processed:
         return {"status": "duplicate"}              # still 2xx so the sender stops retrying
-    processed.add(msg_id)
     # enqueue(raw) for a background worker; do the heavy work off the request path
+    processed.add(msg_id)      # only after the enqueue succeeded (or in one transaction), else a retry is dropped
     return {"status": "accepted"}
 ```
 

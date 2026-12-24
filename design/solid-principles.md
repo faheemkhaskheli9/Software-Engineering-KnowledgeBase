@@ -8,7 +8,7 @@ use_cases:
   - "make business logic testable without a database or network"
   - "review a PR where a subclass breaks callers that expect the base type"
   - "decide when to introduce an interface and when it is over-engineering"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - http://butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod

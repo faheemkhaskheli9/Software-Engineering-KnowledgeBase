@@ -8,7 +8,7 @@ use_cases:
   - "load typed, validated settings from defaults, files and environment variables and fail fast on startup"
   - "change timeouts, limits or allowlists at runtime without a redeploy, safely"
   - "updated a Kubernetes ConfigMap but pods still use the old values"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://12factor.net/config
@@ -143,8 +143,12 @@ def load(*layers, env=None, prefix="APP_"):
             raise KeyError(f"unknown config keys: {sorted(unknown)}")
         merged.update(layer)
     for key, value in (env or {}).items():
-        if key.startswith(prefix) and key[len(prefix):].lower() in known:
-            merged[key[len(prefix):].lower()] = value
+        if not key.startswith(prefix):
+            continue                                  # PATH, HOME, ...
+        name = key[len(prefix):].lower()
+        if name not in known:
+            raise KeyError(f"unknown config variable: {key}")
+        merged[name] = value
     return Settings(**{k: _coerce(known[k], v) for k, v in merged.items()})
 
 defaults = {"pool_max": 10}

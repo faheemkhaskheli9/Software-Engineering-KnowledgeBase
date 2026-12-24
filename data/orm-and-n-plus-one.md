@@ -7,7 +7,7 @@ use_cases:
   - "decide whether to use an ORM or raw SQL for a service"
   - "detect N+1 queries in tests before they reach production"
   - "load related objects efficiently with joins or batched queries"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.sqlalchemy.org/en/20/orm/queryguide/relationships.html

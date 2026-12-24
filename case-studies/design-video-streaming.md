@@ -8,7 +8,7 @@ use_cases:
   - "build a transcoding pipeline that produces multiple resolutions and formats"
   - "keep playback smooth on varying networks with adaptive bitrate streaming"
   - "cut bandwidth cost for a video product using CDNs and caching tiers"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 14 'Design YouTube'"
@@ -18,7 +18,7 @@ sources:
   - https://www.techpowerup.com/354107/youtube-sets-early-2027-target-for-av2-streams-on-the-web
   - https://dashif.org/guidelines/
   - https://dashif.org/news/svta/
-  - https://netflixtechblog.com/tagged/video-encoding
+  - "Netflix Technology Blog, Per-Title Encode Optimization (December 2015)"
   - https://openconnect.netflix.com/en/
   - https://github.com/donnemartin/system-design-primer
 ---
@@ -190,5 +190,5 @@ Store deterministic paths: `/{video_id}/{profile}/seg_{n}.m4s`.
 - HLS second edition, Internet-Draft: https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/
 - AV2 specification: https://av2.aomedia.org/ and decoder status (October 2026): https://www.techpowerup.com/354107/youtube-sets-early-2027-target-for-av2-streams-on-the-web
 - DASH-IF guidelines: https://dashif.org/guidelines/ (DASH-IF became part of the SVTA in July 2024: https://dashif.org/news/svta/)
-- Netflix Tech Blog, video encoding posts: https://netflixtechblog.com/tagged/video-encoding
+- Netflix Technology Blog, *Per-Title Encode Optimization* (December 2015)
 - Netflix Open Connect: https://openconnect.netflix.com/en/

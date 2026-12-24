@@ -8,7 +8,7 @@ use_cases:
   - understand why a pod is stuck in CrashLoopBackOff or Pending
   - configure autoscaling and zero-downtime rollouts on Kubernetes
   - decide whether a small project really needs Kubernetes
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://kubernetes.io/docs/concepts/overview/
@@ -61,7 +61,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: orders-api, labels: {app: orders-api}}
 spec:
-  replicas: 3                  # drop this line once the HPA below manages the scale
+  replicas: 3                  # omit this line when an HPA manages the scale (see Gotchas before removing it from a live Deployment)
   selector: {matchLabels: {app: orders-api}}
   strategy:
     type: RollingUpdate
@@ -107,7 +107,7 @@ Debugging flow that solves most problems:
 1. `kubectl get pods` - status? Pending (scheduling: insufficient resources, taints, unbound PVC), ImagePullBackOff (image name, registry auth), CrashLoopBackOff (app crashes on start), OOMKilled (memory limit).
 2. `kubectl describe pod <p>` - events at the bottom explain scheduling, probe and pull failures.
 3. `kubectl logs <p> [--previous]` - the crashed container's last output.
-4. `kubectl get endpointslices -l kubernetes.io/service-name=<svc>` (the older `kubectl get endpoints` API is deprecated since 1.33) - empty means the selector matches no ready pods.
+4. `kubectl get endpointslices -l kubernetes.io/service-name=<svc>` (the older `kubectl get endpoints` API is deprecated since 1.33) - empty means the selector matches no running pods. Pods that are not ready are still listed here, so also check the READY column of `kubectl get pods` (or `ready: false` with `-o yaml`).
 5. `kubectl exec -it <p> -- sh` or an ephemeral debug container for in-pod checks.
 
 Other essentials: keep manifests in Git and apply via a pipeline or GitOps controller (see [[infrastructure-as-code]]); use `PodDisruptionBudget` to keep minimum replicas during node drains; spread replicas across zones with topology spread constraints; set NetworkPolicies and RBAC least privilege.
@@ -116,19 +116,19 @@ Other essentials: keep manifests in Git and apply via a pipeline or GitOps contr
 - **Managed (EKS/GKE/AKS) vs self-managed**: managed removes control-plane toil; self-managed gives control at large operational cost. Default to managed.
 - **Plain YAML vs Helm vs Kustomize**: plain YAML is transparent but repetitive; Kustomize overlays per environment without templating; Helm packages third-party software well but templates can become unreadable.
 - **One big cluster vs many**: shared clusters pack better but share blast radius and noisy neighbors; separate clusters isolate environments and teams at higher cost.
-- **Memory limit equals request vs overcommit**: equal values make pods predictable (Guaranteed QoS) but waste capacity; overcommit packs tighter but risks eviction.
+- **Memory limit equals request vs overcommit**: equal values make pods predictable but waste capacity (Guaranteed QoS also needs CPU limits equal to CPU requests); overcommit packs tighter but risks eviction.
 - **CPU limits**: they cause throttling even when the node is idle; many teams set CPU requests only. Decide deliberately.
 - **Operators/CRDs** automate stateful systems but add another thing to upgrade and trust.
 
 ## Gotchas
 - No readiness probe means traffic hits pods before they are ready; a liveness probe that checks dependencies can restart the whole fleet when the database blips.
 - No resource requests means the scheduler overpacks nodes and HPA CPU percentages are meaningless (they are relative to requests).
-- With an HPA, leave `spec.replicas` out of the Deployment manifest you re-apply; otherwise every `kubectl apply` resets the scale the HPA chose.
+- With an HPA, leave `spec.replicas` out of the Deployment manifest you re-apply; otherwise every `kubectl apply` resets the scale the HPA chose. On a live Deployment first remove the field with `kubectl apply edit-last-applied deployment/<name>`, then from the manifest; just deleting the line and applying drops you to 1 pod once.
 - `latest` tag plus default pull policy gives unpredictable versions; pin tags or digests.
 - Secrets in Git are secrets leaked; use sealed/external secret mechanisms.
 - Pods get SIGTERM then SIGKILL after `terminationGracePeriodSeconds`; handle shutdown, and note that endpoint removal races with SIGTERM (a short preStop sleep helps).
 - Service DNS and `ndots` defaults can add latency to external lookups; test resolution behavior if you see slow outbound calls.
-- Stateful workloads with PersistentVolumes are zone-bound; a pod cannot move to another zone with its disk.
+- Most cloud block-storage PersistentVolumes are zone-bound: a pod cannot move to another zone with its disk unless the volume is zone-redundant (regional or ZRS disks, network file systems).
 - Cluster upgrades lag: API versions get removed; track deprecations before upgrading.
 - Cost surprises from unbounded autoscaling, idle load balancers and over-requested resources; set max replicas and review utilization.
 

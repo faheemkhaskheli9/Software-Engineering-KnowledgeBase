@@ -7,7 +7,7 @@ use_cases:
   - "rank tens of millions of users by score without scanning a table"
   - "run daily, weekly and all-time leaderboards"
   - "rank friends or a region rather than everyone"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://redis.io/docs/latest/develop/data-types/sorted-sets/

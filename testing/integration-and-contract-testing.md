@@ -8,7 +8,7 @@ use_cases:
   - "verify our service against a third-party API without calling it live"
   - "set up consumer-driven contract tests between microservices"
   - "make integration tests fast and isolated"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/IntegrationTest.html

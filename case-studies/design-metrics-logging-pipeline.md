@@ -8,7 +8,7 @@ use_cases:
   - "keep ingest working when one service suddenly emits ten times more logs or a new high-cardinality label"
   - "store time series cheaply with downsampling and tiered retention"
   - "practice the metrics monitoring and alerting system design interview question end to end"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 2 (Alex Xu, Sahn Lam), 'Metrics Monitoring and Alerting System' chapter"
@@ -172,7 +172,7 @@ merges; percentiles cannot be merged from averages, so ship histograms
 ## Trade-offs
 - Pull vs push collection: pull gives up-detection and central control of rate; push handles ephemeral jobs and NAT.
 - Label-only log indexing (cheap) vs full-text indexing (fast arbitrary search).
-- Raw retention vs downsampling: rollups cut cost but lose spikes shorter than the rollup interval.
+- Raw retention vs downsampling: rollups cut cost but lose the timing and shape of spikes shorter than the rollup interval, and their height too unless you keep min and max.
 - Pre-aggregation at the agent saves bandwidth but loses the ability to re-slice raw data later.
 - Managed vendor (fast to adopt, cost grows with volume) vs self-hosted (engineering time, cheaper at scale).
 

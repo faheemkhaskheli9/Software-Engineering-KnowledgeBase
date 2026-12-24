@@ -8,7 +8,7 @@ use_cases:
   - "split a payment or discount across several line items so the parts add up to the total"
   - "compare floating-point results in tests without flaky equality failures"
   - "large integer ids lose precision when sent to a JavaScript client as JSON numbers"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html
@@ -42,7 +42,8 @@ remainders explicitly so parts always sum to the whole.
 - **Absolute vs relative tolerance**: compare floats with `math.isclose`
   (relative tolerance, plus an absolute tolerance near zero), never `==`.
 - **Special values**: `NaN` is not equal to itself, `inf` absorbs arithmetic,
-  and signed zero exists; all of them break naive sorting and hashing.
+  and signed zero exists (`-0.0 == 0.0`, but the two can print and hash
+  differently in some languages). `NaN` breaks naive sorting and hashing.
 - **Exact decimal types**: Python `decimal.Decimal`, Java `BigDecimal`, SQL
   `NUMERIC(p, s)`/`DECIMAL(p, s)` store base-10 digits exactly, at a CPU cost.
 - **Minor units**: ISO 4217 defines each currency's number of decimal places

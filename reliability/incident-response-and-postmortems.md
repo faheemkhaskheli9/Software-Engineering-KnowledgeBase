@@ -8,7 +8,7 @@ use_cases:
   - write a blameless postmortem with useful action items
   - define severity levels and escalation rules
   - reduce time to detect and time to restore for outages
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/managing-incidents/

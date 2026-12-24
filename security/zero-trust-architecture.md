@@ -7,7 +7,7 @@ use_cases:
   - "replace a VPN for access to internal web apps"
   - "authenticate service-to-service calls without shared API keys"
   - "limit how far an attacker gets after compromising one laptop or container"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-207.pdf

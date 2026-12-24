@@ -8,7 +8,7 @@ use_cases:
   - "debug intermittent timeouts and connection resets between two services"
   - "tune connection pooling and keep-alive for a service making many outbound calls"
   - "understand what happens between typing a URL and seeing the page"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "High Performance Browser Networking, Ilya Grigorik - https://hpbn.co/"

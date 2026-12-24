@@ -8,7 +8,7 @@ use_cases:
   - "stop people from clicking 'rerun' until the pipeline goes green"
   - "fix tests that fail only when run in parallel or in a different order"
   - "replace sleep-based waits in async or end-to-end tests"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "An Empirical Analysis of Flaky Tests, Luo, Hariri, Eloussi, Marinov, FSE 2014"

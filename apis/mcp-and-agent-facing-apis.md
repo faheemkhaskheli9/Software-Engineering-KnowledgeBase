@@ -8,7 +8,7 @@ use_cases:
   - "an agent keeps calling our API wrongly or gets huge responses"
   - "let AI agents act for a user without giving them too much power"
 applies_to: ["mcp >=2026-07-28"]
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - https://modelcontextprotocol.io/specification/2026-07-28/changelog

@@ -7,7 +7,7 @@ use_cases:
   - "detect fraud or anomalies within seconds of events arriving"
   - "build a real-time dashboard with per-minute aggregates"
   - "choose between Spark batch jobs and Kafka Streams or Flink"
-status: draft
+status: stable
 last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 10-11"
