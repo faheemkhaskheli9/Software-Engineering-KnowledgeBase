@@ -8,9 +8,13 @@ use_cases:
   - "serve private files with expiring links"
   - "move old data to cheaper storage tiers automatically"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+  - https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html
+  - https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-s3-maximum-object-size-50-tb
+  - https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-HTTPPOSTConstructPolicy.html
+  - https://github.com/minio/minio
   - https://cloud.google.com/storage/docs
   - https://learn.microsoft.com/azure/storage/blobs/
   - "Martin Kleppmann, Designing Data-Intensive Applications, ch. 5-6"
@@ -20,7 +24,7 @@ sources:
 # Blob and object storage
 
 ## Summary
-Object storage (Amazon S3, Google Cloud Storage, Azure Blob, MinIO, Ceph)
+Object storage (Amazon S3, Google Cloud Storage, Azure Blob, Ceph)
 stores immutable-ish blobs addressed by key in flat buckets, accessed over
 HTTP. It offers very high durability, near-unlimited capacity and low cost per
 GB, in exchange for no in-place edits, no POSIX semantics and higher per-op
@@ -32,7 +36,8 @@ backups, logs and data-lake files.
 - **Object** = bytes + metadata + (optional) version. Objects are written whole (PUT) and replaced, not patched.
 - **Durability** achieved by replication across zones or erasure coding (split into data + parity shards so loss of several shards is recoverable at lower overhead than 3x copies). Vendors publish durability targets; read them in the provider docs.
 - **Consistency**: major providers now offer strong read-after-write consistency for object PUT and LIST (S3 since Dec 2020); verify for your provider/store (some S3-compatible systems differ).
-- **Multipart upload**: split big files into parts uploaded in parallel and resumed; required for objects above the single-PUT limit.
+- **Multipart upload**: split big files into parts uploaded in parallel and resumed; required for objects above the single-PUT limit (5 GB on S3, where one object can be up to 50 TB since December 2025).
+- **Conditional writes**: S3 supports `If-None-Match: *` (create only if absent) and `If-Match: <etag>` (compare-and-swap); the loser gets `412`. Enough for lock files and optimistic concurrency without a separate database.
 - **Presigned URL / SAS token / signed URL**: time-limited URL granting a specific operation on a specific key without sharing credentials.
 - **Storage classes / lifecycle rules**: hot, infrequent access, archive tiers; rules transition or expire objects by age or prefix.
 - **Versioning, object lock (WORM), cross-region replication**: protection against deletion, ransomware, regional loss.
@@ -106,12 +111,12 @@ keys so the CDN can cache them. Video: transcode into HLS/DASH segments
 - **Public vs private objects**: public + CDN is cheapest; private + short-lived signed URLs protects data but defeats CDN caching unless you use CDN signed URLs/cookies.
 - **Storage class**: cheaper tiers charge retrieval fees and minimum storage durations; wrong tiering costs more than it saves.
 - **Replication scope**: cross-region replication adds resilience and cost; many apps only need multi-zone (default).
-- **Self-hosted (MinIO, Ceph) vs managed**: control and no egress fees vs durability engineering and ops burden.
+- **Self-hosted (Ceph and other S3-compatible stores) vs managed**: control and no egress fees vs durability engineering and ops burden. Check project health first: the open-source MinIO repository was archived in April 2026 and gets no more fixes.
 - **Small-file packing**: per-request pricing and latency favour batching small objects into larger archives or columnar files.
 
 ## Gotchas
 - DB row and object can disagree: upload succeeds but row not marked, or row deleted but object remains. Use status states, reconciliation jobs and lifecycle cleanup.
-- Trusting client-declared content type or size; enforce `Content-Length` conditions in the presign policy and validate server-side (magic bytes, AV scan).
+- Trusting client-declared content type or size; a presigned PUT cannot cap the size, so use a presigned POST with a `content-length-range` condition (or check the size after upload), and validate server-side (magic bytes, AV scan).
 - Public buckets by accident are a leading source of data leaks; block public access at account level and grant explicitly.
 - Presigned URLs are bearer tokens: anyone with the link has access until expiry; keep TTLs short and never log them.
 - CORS must be configured for browser direct uploads.
@@ -128,9 +133,14 @@ keys so the CDN can cache them. Video: transcode into HLS/DASH segments
 - [[data-warehousing-and-olap]] - object storage as the data-lake substrate.
 - [[design-file-sync]] - case study: content-addressed blocks plus a metadata journal.
 - [[cloud-cost-optimization]] - storage tiering, lifecycle expiry and egress as cost drivers.
+- [[lakehouse-and-table-formats]] - open tables on object storage as an alternative to a warehouse.
 
 ## References
 - Amazon S3 user guide: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- Amazon S3 conditional writes: https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html
+- Amazon S3 50 TB maximum object size: https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-s3-maximum-object-size-50-tb
+- Amazon S3 POST policy (`content-length-range`): https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-HTTPPOSTConstructPolicy.html
+- MinIO repository (archived): https://github.com/minio/minio
 - Google Cloud Storage docs: https://cloud.google.com/storage/docs
 - Azure Blob Storage docs: https://learn.microsoft.com/azure/storage/blobs/
 - Beaver et al., "Finding a needle in Haystack: Facebook's photo storage", OSDI 2010.

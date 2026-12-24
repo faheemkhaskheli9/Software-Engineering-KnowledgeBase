@@ -9,7 +9,7 @@ use_cases:
   - "stop long-lived feature branches from causing painful merges"
   - "write a commit message and PR convention so the history is usable for bisect and changelogs"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://trunkbaseddevelopment.com/
   - https://nvie.com/posts/a-successful-git-branching-model/
@@ -171,6 +171,7 @@ Subject in imperative mood, about 50 chars; body explains *why*, not what.
 - [[agile-scrum-kanban]] - delivery cadence that the branching model should match
 - [[release-versioning-and-changelogs]] - version numbers, tags and changelogs for each release
 - [[monorepo-vs-polyrepo]] - repository layout that shapes the branching and release answer.
+- [[debugging-methodology]] - a systematic way to find a root cause.
 
 ## References
 - Trunk Based Development: https://trunkbaseddevelopment.com/

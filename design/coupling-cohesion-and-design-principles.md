@@ -9,7 +9,7 @@ use_cases:
   - "argue against a speculative abstraction that no requirement asks for"
   - "choose between inheritance and composition for sharing behavior"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://wstomv.win.tue.nl/edu/2ip30/references/criteria_for_modularization.pdf
   - https://doi.org/10.1147/sj.132.0115
@@ -26,7 +26,7 @@ sources:
 Good design makes change cheap. Two measurements capture most of it: coupling (how much modules depend on each other's internals) and cohesion (how closely a module's parts belong together). The named principles (DRY, KISS, YAGNI, Law of Demeter, composition over inheritance, information hiding) are rules of thumb for lowering coupling and raising cohesion without over-building.
 
 ## Key concepts
-- **Coupling:** degree of dependency between modules. Worst to best: content (reaching into internals), common/global state, control (passing flags that steer behavior), stamp/data (sharing whole structures), message (narrow calls). Aim for the narrow end.
+- **Coupling:** degree of dependency between modules. Worst to best: content (reaching into internals), common/global state, control (passing flags that steer behavior), stamp (passing whole structures when a few fields are needed), data (passing only the values needed), message (narrow calls). Aim for the narrow end.
 - **Cohesion:** how related a module's responsibilities are. Low: grab-bag `utils`. High: everything in the module serves one purpose.
 - **Information hiding (Parnas):** a module hides a design decision likely to change behind a stable interface. This is the real reason for modules.
 - **Deep modules (Ousterhout):** simple interface, powerful implementation. Shallow modules (thin wrappers) add interface cost for little benefit.

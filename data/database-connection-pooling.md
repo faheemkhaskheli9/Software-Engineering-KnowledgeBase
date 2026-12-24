@@ -9,13 +9,14 @@ use_cases:
   - "put PgBouncer in front of Postgres and pick session or transaction pooling"
   - "serverless functions open a new database connection on every invocation"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://docs.sqlalchemy.org/en/20/core/pooling.html
   - https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing
   - https://wiki.postgresql.org/wiki/Number_Of_Database_Connections
   - https://www.pgbouncer.org/features.html
   - https://www.pgbouncer.org/config.html
+  - https://github.com/pgbouncer/pgbouncer/blob/master/NEWS.md
   - https://www.postgresql.org/docs/current/runtime-config-connection.html
 ---
 
@@ -219,6 +220,11 @@ engine = create_engine(
   on one server connection; older PgBouncer versions also did not support
   protocol-level prepared statements in this mode (newer ones can track them
   via `max_prepared_statements`). Check your driver settings.
+- `SET search_path` leaking across clients in transaction mode: PgBouncer
+  tracks it by default only from 1.26 and with Postgres 18 or later.
+- Running an old PgBouncer: 1.26.2 (December 2026) fixes several
+  authentication bypasses and a flaw where, in transaction or statement mode,
+  a client with one valid login could run SQL as another user.
 - Forking after the pool is created (pre-fork servers, multiprocessing) shares
   sockets between processes; create or reset the pool in each child
   (SQLAlchemy documents `engine.dispose(close=False)` for this).
@@ -243,4 +249,5 @@ engine = create_engine(
 - PostgreSQL wiki, "Number Of Database Connections": https://wiki.postgresql.org/wiki/Number_Of_Database_Connections
 - PgBouncer features (pooling modes and SQL feature support): https://www.pgbouncer.org/features.html
 - PgBouncer configuration reference: https://www.pgbouncer.org/config.html
+- PgBouncer changelog (1.26 parameter tracking, 1.26.2 security fixes): https://github.com/pgbouncer/pgbouncer/blob/master/NEWS.md
 - PostgreSQL documentation, "Connections and Authentication" (`max_connections`): https://www.postgresql.org/docs/current/runtime-config-connection.html

@@ -9,7 +9,7 @@ use_cases:
   - "debug a worker that hangs because one call blocks the whole event loop"
   - "decide whether a crashing component should run in its own process"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Operating Systems: Three Easy Pieces, Remzi and Andrea Arpaci-Dusseau - https://pages.cs.wisc.edu/~remzi/OSTEP/"
   - "The Linux Programming Interface, Michael Kerrisk"
@@ -125,11 +125,11 @@ print("child exit code:", r.returncode, "- parent still running")
 - **Pre-fork vs threaded workers:** pre-fork gives isolation and simple memory accounting; threads share caches and connection pools.
 
 ## Gotchas
-- `select` has a descriptor limit (`FD_SETSIZE`) and scans all descriptors each call; that is why `poll`, `epoll` and `kqueue` exist.
+- `select` has a descriptor limit (`FD_SETSIZE`) and scans all descriptors each call; `poll` removes the limit but still scans, `epoll` and `kqueue` avoid both.
 - Forgetting `setblocking(False)` on a socket registered with a selector: one slow peer blocks the loop.
 - DNS resolution with `getaddrinfo` is blocking; async runtimes run it in a thread pool, and a small pool becomes a hidden bottleneck.
 - Disk reads look non-blocking to epoll but still block; use a thread pool or io_uring.
-- `fork` in a multithreaded process copies only the calling thread; locks held by other threads stay locked in the child. Prefer `spawn` or fork before starting threads.
+- `fork` in a multithreaded process copies only the calling thread; locks held by other threads stay locked in the child. Prefer `spawn` or `forkserver` (the Linux default in Python's `multiprocessing` since 3.14), or fork before starting threads.
 - Running out of file descriptors shows up as `EMFILE` on `accept`; raise the limit and close idle connections.
 - Edge-triggered handlers that read once instead of until `EAGAIN` lose events silently.
 - Thread stacks reserve virtual memory; thousands of threads can exhaust address space or memory limits in containers.

@@ -8,7 +8,7 @@ use_cases:
   - "enforce module boundaries in CI so a later split into services stays possible"
   - "decide whether to extract a module into a service or keep it in-process"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/MonolithFirst.html
   - https://shopify.engineering/deconstructing-monolith-designing-software-maximizes-developer-productivity
@@ -71,7 +71,13 @@ def imports(path, code):
     me = path.split("/")[0]
     for node in ast.walk(ast.parse(code)):
         if isinstance(node, ast.ImportFrom) and node.module:
-            parts = node.module.split(".")
+            names = [node.module]
+        elif isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        else:
+            continue
+        for name in names:
+            parts = name.split(".")
             if parts[0] != me and parts[0] in {p.split("/")[0] for p in SOURCES}:
                 yield me, parts[0], parts[1] if len(parts) > 1 else ""
 
@@ -100,7 +106,9 @@ assert any(p.startswith("cycle: catalog -> shipping -> catalog") for p in proble
 ```
 
 With import-linter the same rules are configuration (`independence`,
-`layers` and `forbidden` contracts) run as `lint-imports` in CI.
+`layers`, `protected` and `forbidden` contracts) run as `lint-imports` in CI.
+Packwerk itself checks only declared dependencies; other checks, such as
+privacy, come from extension gems.
 
 ## Trade-offs
 - **Shared database vs schema per module**: one database with per-module schemas keeps local transactions and simple ops; strict ownership makes extraction easy but cross-module queries need an API or read model.

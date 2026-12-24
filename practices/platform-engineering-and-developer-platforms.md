@@ -9,7 +9,7 @@ use_cases:
   - "keep a service catalog of owners, on-call, runbooks and dependencies that stays accurate"
   - "measure whether the internal platform actually helps developers"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - "Matthew Skelton and Manuel Pais, Team Topologies, IT Revolution, 2019"
   - https://tag-app-delivery.cncf.io/whitepapers/platforms/

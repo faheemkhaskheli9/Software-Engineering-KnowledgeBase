@@ -9,7 +9,7 @@ use_cases:
   - "old data written years ago must still be readable by new code"
   - "a rename or type change in a message broke a downstream team"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/
   - https://avro.apache.org/docs/1.12.0/specification/

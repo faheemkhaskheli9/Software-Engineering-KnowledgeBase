@@ -9,7 +9,7 @@ use_cases:
   - "add automated accessibility checks to CI and plan manual testing"
   - "make form validation errors understandable to all users"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://www.w3.org/TR/WCAG22/
   - https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/
@@ -20,6 +20,9 @@ sources:
   - https://www.w3.org/WAI/test-evaluate/
   - https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML
   - https://github.com/dequelabs/axe-core
+  - https://nda.ie/news/en301549-published
+  - https://www.dwt.com/insights/2026/09/european-accessibility-act-ict-standards-update
+  - https://www.ada.gov/title-ii-web-rule/
 ---
 
 # Accessibility basics
@@ -51,6 +54,10 @@ focus, meeting contrast ratios, and testing with tools plus humans.
 - Building a custom widget (combobox, tabs, menu, modal): first check whether a native element works (`<select>`, `<details>`, `<dialog>`); if not, follow the APG pattern for its roles, states and keyboard model.
 - Choosing a design system's colours: compute contrast for every text/background pair before shipping tokens.
 - Not a substitute: automated checks alone. W3C states that no tool alone can determine whether a site meets accessibility standards; knowledgeable human evaluation is required.
+
+- Legal baseline (check with counsel; versions and dates move):
+  - EU: the European Accessibility Act has applied since 28 June 2025 to many consumer products and services, including e-commerce. The supporting standard EN 301 549 V3.2.1 is based on WCAG 2.1; V4.1.1 (September 2026) moves to WCAG 2.2. Check which version the Official Journal cites. Building to 2.2 AA covers both for web content.
+  - US: the ADA Title II rule requires WCAG 2.1 AA from state and local governments; the deadlines were extended to 26 April 2027 (population 50,000 or more) and 26 April 2028 (smaller entities and special districts).
 
 ## How it works / example
 
@@ -140,6 +147,7 @@ A practical testing loop:
 - [[testing-strategy-and-pyramid]] - where automated a11y checks sit among other tests.
 - [[authentication-and-sessions]] - WCAG 2.2 SC 3.3.8 on cognitive-function tests in login flows.
 - [[snapshot-and-golden-testing]] - accessibility-tree snapshots as a regression check.
+- [[end-to-end-and-ui-testing]] - browser tests for critical journeys.
 
 ## References
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2, including the glossary definitions of relative luminance and contrast ratio: https://www.w3.org/TR/WCAG22/
@@ -151,3 +159,6 @@ A practical testing loop:
 - W3C WAI, Evaluating Web Accessibility Overview: https://www.w3.org/WAI/test-evaluate/
 - MDN, HTML: a good basis for accessibility: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML
 - Deque, axe-core: https://github.com/dequelabs/axe-core
+- National Disability Authority (Ireland), EN 301 549 V4.1.1 published: https://nda.ie/news/en301549-published
+- Davis Wright Tremaine, European Accessibility Act and the ICT standards update (2026): https://www.dwt.com/insights/2026/09/european-accessibility-act-ict-standards-update
+- ADA.gov, Title II web rule: https://www.ada.gov/title-ii-web-rule/

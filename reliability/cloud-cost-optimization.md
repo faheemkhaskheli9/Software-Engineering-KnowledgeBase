@@ -9,7 +9,7 @@ use_cases:
   - "run batch or CI workloads on spot or preemptible instances safely"
   - "estimate the cost per request, per customer or per tenant of a new design"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://www.finops.org/framework/
   - https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
@@ -176,6 +176,7 @@ Typical order of work, cheapest and safest first:
 - [[observability-logs-metrics-traces]] - retention and cardinality as cost drivers.
 - [[back-of-envelope-estimation]] - quick sizing to estimate cost in design reviews.
 - [[data-compression]] - fewer bytes stored and sent across regions, at a CPU cost.
+- [[choosing-a-compute-platform]] - VMs, containers, Kubernetes, functions or PaaS.
 
 ## References
 - FinOps Foundation, "FinOps Framework" (finops.org).

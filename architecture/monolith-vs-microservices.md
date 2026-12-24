@@ -8,7 +8,7 @@ use_cases:
   - "decide where to draw service boundaries when extracting a service from a monolith"
   - "migrate a legacy monolith to microservices without a big-bang rewrite"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/MonolithFirst.html
   - https://martinfowler.com/articles/microservices.html
@@ -73,10 +73,16 @@ def violations(root="src"):
             continue
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.ImportFrom) and node.module:
-                parts = node.module.split(".")
+                names = [node.module]
+            elif isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            else:
+                continue
+            for name in names:
+                parts = name.split(".")
                 if parts[0] in MODULES and parts[0] != owner:
                     if len(parts) < 2 or parts[1] != ALLOWED_PUBLIC:
-                        out.append(f"{path}: imports {node.module}")
+                        out.append(f"{path}: imports {name}")
     return out
 
 def test_no_cross_module_internals():
@@ -118,9 +124,11 @@ Decision pushers: team count and release friction push toward services; domain u
 - [[migrating-monolith-to-services]] - strangler-fig steps once the decision to split is made.
 - [[modular-monolith]] - module boundaries, data ownership and CI checks inside one deployable.
 - [[monorepo-vs-polyrepo]] - repository layout is a separate decision from deployment architecture.
+- [[micro-frontends]] - splitting one frontend between independently deploying teams.
 
 ## References
 - Martin Fowler, "MonolithFirst" and "Microservices" (martinfowler.com).
 - Sam Newman, *Building Microservices*, 2nd ed., O'Reilly.
 - Mark Richards and Neal Ford, *Fundamentals of Software Architecture*, O'Reilly.
+- Neal Ford, Mark Richards, Pramod Sadalage and Zhamak Dehghani, *Software Architecture: The Hard Parts*, O'Reilly, 2021.
 - Martin Fowler, "StranglerFigApplication".

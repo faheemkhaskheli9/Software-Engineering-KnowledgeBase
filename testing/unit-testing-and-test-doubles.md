@@ -9,7 +9,7 @@ use_cases:
   - "make a legacy function testable by injecting its dependencies"
   - "parametrize tests to cover many input cases concisely"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/mocksArentStubs.html
   - https://docs.pytest.org/en/stable/

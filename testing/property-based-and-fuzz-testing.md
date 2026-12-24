@@ -9,7 +9,7 @@ use_cases:
   - "fuzz a file-format or protocol handler for crashes"
   - "test a stateful component such as a cache or queue against a simple model"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://hypothesis.readthedocs.io/
   - https://www.cs.tufts.edu/~nr/cs257/archive/john-hughes/quick.pdf
@@ -41,7 +41,7 @@ security bugs. Both find the edge cases you did not think of.
 - **Stateful testing:** generate sequences of operations against a system and
   compare it with a simple model (Hypothesis `RuleBasedStateMachine`).
 - **Fuzzing:** black-box (random bytes), grammar-based (structured), and
-  **coverage-guided** (AFL++, libFuzzer, Atheris for Python, Jazzer for JVM,
+  **coverage-guided** (AFL++, libFuzzer (bug fixes only, its authors moved on), Atheris for Python, Jazzer for JVM,
   `cargo fuzz`), which evolves inputs that reach new code paths.
 - **Sanitizers** (ASan, UBSan) make memory bugs in native code visible while
   fuzzing.
@@ -155,7 +155,10 @@ regression tests.
   make CI failures look random; rely on Hypothesis' seed printing and example
   database, and pin regressions with `@example`.
 - **Run time:** more examples = more coverage and slower runs. Use a CI profile
-  with a modest `max_examples` and a long nightly profile.
+  with a modest `max_examples` and a long nightly profile. On CI, Hypothesis
+  loads its built-in `ci` profile, which is derandomized (same examples every
+  run) and has no deadline or example database; set `derandomize=False` in
+  the nightly profile so it explores new inputs.
 - **Writing good properties is the hard part:** weak properties pass while the
   code is wrong; oracles and round-trips are strongest.
 - **Fuzzing setup cost:** harness, sanitizers and corpus management need

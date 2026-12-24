@@ -9,13 +9,14 @@ use_cases:
   - "publish domain events reliably from an outbox table"
   - "replicate a monolith's table into a new service's database during a migration"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/
   - https://debezium.io/documentation/reference/stable/index.html
   - https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html
   - https://www.postgresql.org/docs/current/logicaldecoding.html
   - https://www.postgresql.org/docs/current/logical-replication.html
+  - https://www.postgresql.org/docs/current/release-19.html
   - https://dev.mysql.com/doc/refman/8.4/en/binary-log.html
 ---
 
@@ -167,7 +168,8 @@ print("index:", c.index, "offset:", c.offset, "stale poll copy:", copy)
 ```
 
 In production the same shape comes from log-based CDC: Postgres with
-`wal_level = logical` and a publication, or MySQL with row-based binlog,
+`wal_level = logical` (from Postgres 19, `replica` is enough: logical decoding
+turns on automatically when needed) and a publication, or MySQL with row-based binlog,
 read by a connector such as Debezium on Kafka Connect, which snapshots
 first, then streams from the slot or binlog position and records offsets.
 
@@ -189,7 +191,8 @@ first, then streams from the slot or binlog position and records offsets.
 ## Gotchas
 - An abandoned Postgres replication slot retains WAL until it is consumed,
   which can fill the disk of the primary. Monitor slot lag and cap retention
-  (`max_slot_wal_keep_size`); drop slots of retired consumers.
+  (`max_slot_wal_keep_size`, or `idle_replication_slot_timeout` from
+  Postgres 18); drop slots of retired consumers.
 - Schema changes: a renamed or dropped column breaks consumers that read raw
   row images. Treat captured tables as a public contract, or use an outbox
   ([[schema-migrations]]).

@@ -8,7 +8,7 @@ use_cases:
   - "review a proposed design and find the missing pieces: bottlenecks, failure modes, data model"
   - "prepare for a system design interview with a repeatable step-by-step approach"
 status: stable
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Alex Xu, System Design Interview - An Insider's Guide, vol. 1, ch. 3 'A Framework for System Design Interviews' (four-step process); vol. 1 and 2 case-study chapters"
   - "Martin Kleppmann, Designing Data-Intensive Applications (1st ed.), O'Reilly 2017, ch. 1 'Reliable, Scalable, and Maintainable Applications'"
@@ -142,6 +142,7 @@ Each case study applies these steps to one prompt. Read the closest one before a
 - [[caching-strategies]] - standard read-path block.
 - [[design-url-shortener]] - a worked example of this framework.
 - [[scenario-chooser]] - map a problem to the right topic files.
+- [[requirements-and-design-docs]] - testable requirements and a proposal before building.
 
 ## References
 - Alex Xu, *System Design Interview* vol. 1, ch. 3 "A Framework for System Design Interviews"; vol. 1 and 2 case-study chapters (ByteByteGo).

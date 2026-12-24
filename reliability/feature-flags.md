@@ -9,7 +9,7 @@ use_cases:
   - "clean up hundreds of stale feature flags in a codebase"
   - "switch feature flag vendors without rewriting every call site"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/feature-toggles.html
   - https://openfeature.dev/specification/

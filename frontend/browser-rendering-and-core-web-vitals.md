@@ -9,7 +9,7 @@ use_cases:
   - "decide whether to trust Lighthouse lab scores or real-user field data"
   - "set up Core Web Vitals monitoring and alert at the 75th percentile"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path
   - https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script
@@ -20,6 +20,8 @@ sources:
   - https://web.dev/articles/cls
   - https://web.dev/blog/inp-cwv-launch
   - https://web.dev/articles/optimize-long-tasks
+  - https://web.dev/blog/lcp-and-inp-are-now-baseline-newly-available
+  - https://web.dev/blog/crux-experimental-soft-navs
   - https://web.dev/articles/lab-and-field-data-differences
 ---
 
@@ -148,6 +150,8 @@ async function processAll(items) {
 - Animating `top`, `left`, `width` or `height` forces layout every frame; animate `transform` and `opacity` instead.
 - Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles forces a synchronous layout; batch reads before writes.
 - `async` scripts can execute in the middle of parsing and in any order; never use `async` for scripts that depend on each other.
+- CrUX covers Chrome users only. Your own RUM can also collect LCP and INP from Safari (26.2+) and Firefox, but the layout-shift API behind CLS exists only in Chromium browsers, so do not read missing CLS as zero.
+- Single-page apps: standard Core Web Vitals count only full page loads. Chrome 151 added soft-navigation measurement and CrUX publishes experimental soft-navigation metrics since October 2026; the stable scores are unchanged.
 - FID is retired; dashboards or SLOs still keyed on FID are measuring a metric Chrome tools no longer guarantee.
 
 ## Related
@@ -167,5 +171,7 @@ async function processAll(items) {
 - web.dev, How the Core Web Vitals thresholds were defined: https://web.dev/articles/defining-core-web-vitals-thresholds
 - web.dev, LCP / INP / CLS metric pages: https://web.dev/articles/lcp, https://web.dev/articles/inp, https://web.dev/articles/cls
 - web.dev, INP becomes a Core Web Vital (March 2024): https://web.dev/blog/inp-cwv-launch
+- web.dev, LCP and INP are now Baseline: https://web.dev/blog/lcp-and-inp-are-now-baseline-newly-available
+- web.dev, Experimental soft navigation metrics in CrUX: https://web.dev/blog/crux-experimental-soft-navs
 - web.dev, Optimize long tasks: https://web.dev/articles/optimize-long-tasks
 - web.dev, Why lab and field data can differ: https://web.dev/articles/lab-and-field-data-differences

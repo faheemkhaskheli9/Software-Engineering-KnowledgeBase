@@ -9,10 +9,10 @@ use_cases:
   - "filter offensive or stale suggestions and personalise completions"
   - "practice the autocomplete system design interview question end to end"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 13 'Design a Search Autocomplete System'"
-  - https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html
+  - https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-suggesters
   - https://www.elastic.co/guide/en/elasticsearch/reference/current/search-as-you-type.html
   - https://en.wikipedia.org/wiki/Trie
   - "Designing Data-Intensive Applications (Martin Kleppmann), 2017, ch. 3 and ch. 10"
@@ -164,7 +164,7 @@ heap of size k per prefix) rather than in one process.
 
 ## References
 - Alex Xu, *System Design Interview Vol. 1*, ch. 13
-- Elasticsearch suggesters (completion suggester): https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html
+- Elasticsearch suggesters (completion suggester): https://www.elastic.co/docs/reference/elasticsearch/rest-apis/search-suggesters
 - Elasticsearch `search_as_you_type` field: https://www.elastic.co/guide/en/elasticsearch/reference/current/search-as-you-type.html
 - Trie: https://en.wikipedia.org/wiki/Trie
 - Kleppmann, *Designing Data-Intensive Applications* (2017)

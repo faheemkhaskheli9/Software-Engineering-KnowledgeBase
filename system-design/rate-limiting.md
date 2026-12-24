@@ -7,8 +7,8 @@ use_cases:
   - "protect a downstream service or database from overload by a noisy client"
   - "implement a distributed rate limiter shared across many app servers"
   - "choose between token bucket, fixed window and sliding window algorithms"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc6585
   - https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/
@@ -35,7 +35,7 @@ what the client sees on rejection.
 - **Sliding window counter**: weighted blend of current and previous window counts; cheap and close to exact.
 - **Concurrency limiter**: cap in-flight requests rather than rate; protects slow endpoints.
 - **Load shedding**: reject by server health (queue depth, CPU) rather than per-client quota; complementary.
-- **Response**: HTTP `429 Too Many Requests` (RFC 6585) with `Retry-After`; many APIs also send `RateLimit-Limit/Remaining/Reset` headers (IETF draft, check current status).
+- **Response**: HTTP `429 Too Many Requests` (RFC 6585) with `Retry-After`; many APIs also send quota headers. The IETF draft (revision 12, November 2026, not yet an RFC) defines two structured fields, `RateLimit-Policy` and `RateLimit`; the separate `RateLimit-Limit/Remaining/Reset` headers come from older revisions, and `X-RateLimit-*` names are vendor-specific.
 
 ## When to use / scenarios
 - Public or partner APIs with tiered quotas.

@@ -8,12 +8,15 @@ use_cases:
   - "choose between hashing, HMAC, encryption and digital signatures"
   - "verify a webhook signature safely"
   - "decide how to rotate encryption keys"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
   - https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html
-  - https://www.rfc-editor.org/rfc/rfc8446
+  - https://www.rfc-editor.org/rfc/rfc9846.html
+  - https://datatracker.ietf.org/doc/rfc10024/
+  - https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support
+  - https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/
   - https://cryptography.io/en/latest/
   - https://csrc.nist.gov/projects/cryptographic-standards-and-guidelines
 ---
@@ -37,9 +40,13 @@ your own algorithm or protocol.
 - **Asymmetric:** key exchange (X25519/ECDH), signatures (Ed25519, ECDSA,
   RSA-PSS), RSA-OAEP for encryption when needed. Slower; used to protect or
   authenticate keys and small messages.
-- **TLS 1.3 (RFC 8446):** handshake authenticates the server with an X.509
+- **TLS 1.3 (RFC 9846, July 2026; obsoletes RFC 8446):** handshake authenticates the server with an X.509
   certificate chain, negotiates ephemeral keys (forward secrecy), then uses
   AEAD. Prefer TLS 1.3, allow 1.2 for compatibility, disable 1.1 and below.
+- **Post-quantum key exchange:** recorded traffic can be decrypted later by a
+  quantum computer, so TLS 1.3 now pairs X25519 with ML-KEM. The hybrid group
+  `X25519MLKEM768` (RFC 10024) is on by default in current Chrome, Firefox and
+  Safari, OpenSSL 3.5+ and Go 1.24+; keep it enabled on your servers.
 - **Key management:** key hierarchy with a KMS/HSM holding master keys
   (envelope encryption), separate keys per purpose, rotation, access audit.
 - **CSPRNG:** use `secrets` / `os.urandom` for anything security-relevant,
@@ -127,6 +134,9 @@ test the configuration (for example with SSL Labs or testssl.sh).
 - Encrypt-then-MAC matters if you ever use non-AEAD modes; just use AEAD.
 - Losing the key means losing the data: back up and test recovery of keys.
 - Certificate expiry outages are common; monitor expiry and automate renewal.
+  Public TLS certificates are capped at 200 days since 15 March 2026, falling
+  to 100 days on 15 March 2027 and 47 days on 15 March 2029, so manual renewal
+  and hard-coded renewal intervals stop working.
 - Hard-coded keys, IVs or "salts" in source are not cryptography.
 - Hashing low-entropy data (emails, phone numbers) is reversible by
   enumeration; use a keyed HMAC if you need pseudonymisation.
@@ -139,10 +149,12 @@ test the configuration (for example with SSL Labs or testssl.sh).
 - [[owasp-top-10]] - A04:2025 Cryptographic Failures.
 - [[load-balancing]] - TLS termination and certificate placement.
 - [[privacy-and-pii-handling]] - field encryption and crypto-shredding for personal data.
+
 ## References
-- RFC 8446 (TLS 1.3); OWASP Cryptographic Storage and TLS cheat sheets.
+- RFC 9846 (TLS 1.3); RFC 10024 (hybrid ML-KEM key agreement); OWASP Cryptographic Storage and TLS cheat sheets.
 - NIST cryptographic standards and guidelines (SP 800-57 key management).
 - Python `cryptography` documentation, https://cryptography.io/
 - Server-side TLS guidelines (moved from Mozilla's wiki to the community
   TLSRef project), https://docs.tlsref.org/
+- CA/Browser Forum ballot SC-081v3 (certificate lifetime schedule).
 - RFC 8996 (deprecating TLS 1.0 and 1.1); NIST SP 800-38D (GCM).

@@ -9,13 +9,15 @@ use_cases:
   - stop autoscaling from flapping or running up the cloud bill
   - choose between scaling up and scaling out for a database or API tier
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/software-engineering-in-sre/
   - https://sre.google/workbook/managing-load/
   - https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
   - https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
   - https://keda.sh/docs/
+  - https://kubernetes.io/blog/2026/09/02/kubernetes-v1-37-hpa-scale-to-zero-beta/
+  - https://kubernetes.io/blog/2025/12/19/kubernetes-v1-35-in-place-pod-resize-ga/
   - Systems Performance, 2nd ed. (Brendan Gregg), Addison-Wesley
 ---
 
@@ -87,6 +89,8 @@ spec:
 
 Related building blocks: Cluster Autoscaler/Karpenter add nodes when pods are unschedulable; KEDA scales on event sources (queue length, Kafka lag, cron); VPA right-sizes requests (avoid combining VPA and HPA on the same CPU/memory metric); cloud target-tracking policies (for example on average CPU or request count per target) work the same way for VM groups.
 
+Version notes: `minReplicas: 0` in a plain HPA is beta and on by default since Kubernetes 1.37, but only with object or external metrics (CPU and memory cannot wake a workload with no pods); on older clusters use KEDA. In-place pod resize is stable since 1.35, so VPA in `InPlaceOrRecreate` mode can often change requests without a restart.
+
 Planning routine:
 1. Establish current peaks and growth trend from metrics (see [[observability-logs-metrics-traces]]).
 2. Convert business forecasts (marketing event, new region) into load multipliers.
@@ -132,4 +136,6 @@ Planning routine:
 - Kubernetes Horizontal Pod Autoscaling: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
 - AWS EC2 Auto Scaling: https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
 - KEDA documentation: https://keda.sh/docs/
+- Kubernetes blog, HPA scale to zero (v1.37 beta): https://kubernetes.io/blog/2026/09/02/kubernetes-v1-37-hpa-scale-to-zero-beta/
+- Kubernetes blog, in-place pod resize (v1.35 stable): https://kubernetes.io/blog/2025/12/19/kubernetes-v1-35-in-place-pod-resize-ga/
 - Brendan Gregg, Systems Performance, 2nd ed. (Addison-Wesley).

@@ -9,7 +9,7 @@ use_cases:
   - "decide what to reject first when demand exceeds capacity"
   - "set concurrency limits that adapt instead of hand-tuned thread pool sizes"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/handling-overload/
   - https://sre.google/sre-book/addressing-cascading-failures/

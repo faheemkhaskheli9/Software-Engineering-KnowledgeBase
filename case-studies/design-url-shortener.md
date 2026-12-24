@@ -8,8 +8,8 @@ use_cases:
   - "generate compact unique IDs for public-facing resources without collisions"
   - "design a read-heavy redirect service that must answer in a few milliseconds"
   - "practice a classic system design interview question end to end"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 8 'Design a URL Shortener'"
   - "Designing Data-Intensive Applications (Martin Kleppmann), 2017"
@@ -154,13 +154,15 @@ Custom aliases: enforce a unique constraint, a reserved-word list (`api`,
 ```python
 def resolve(code, cache, db, events):
     url = cache.get(code)
+    if url == "":                                # negative-cache hit
+        return 404
     if url is None:
         row = db.get(code)                       # replica read
         if row is None or row.expired or row.disabled:
             cache.set(code, "", ttl=60)          # negative cache
             return 404
         url = row.long_url
-        cache.set(code, url, ttl=3600)
+        cache.set(code, url, ttl=3600)           # cap at the time left before expires_at
     events.publish({"code": code, "ts": now()})  # async, non-blocking
     return 302, url
 ```

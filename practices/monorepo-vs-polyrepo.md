@@ -9,7 +9,7 @@ use_cases:
   - "services pin different versions of an internal package and drift apart"
   - "assign ownership and required reviewers per directory in one large repository"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://research.google/pubs/why-google-stores-billions-of-lines-of-code-in-a-single-repository/
   - https://abseil.io/resources/swe-book
@@ -203,6 +203,7 @@ Ownership per path with GitHub `CODEOWNERS` (last matching rule wins):
 - [[code-review]] - required reviewers and ownership per path.
 - [[graph-algorithms]] - topological sort and reachability behind affected builds.
 - [[platform-engineering-and-developer-platforms]] - shared tooling, templates and a service catalog across many repositories.
+- [[micro-frontends]] - splitting one frontend between independently deploying teams.
 
 ## References
 - Rachel Potvin and Josh Levenberg, "Why Google Stores Billions of Lines of Code in a Single Repository", *Communications of the ACM* 59(7), 2016.

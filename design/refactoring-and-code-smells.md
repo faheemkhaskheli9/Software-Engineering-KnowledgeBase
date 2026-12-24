@@ -9,7 +9,7 @@ use_cases:
   - "add tests to untested legacy code before changing it"
   - "review a PR for duplicated logic, long parameter lists and feature envy"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Refactoring: Improving the Design of Existing Code, 2nd ed., Martin Fowler"
   - "Working Effectively with Legacy Code, Michael Feathers"

@@ -1,9 +1,11 @@
 """Regenerate INDEX.md and llms.txt from the frontmatter of every topic file.
 
 Run after adding or editing a topic:  python build_index.py
-Stdlib only; parses the simple frontmatter shape used in _template.md.
-Fails on invalid frontmatter (missing keys, category not the folder, unknown
-status, undated last_verified, empty sources/use_cases), a missing template
+Stdlib only; parses a strict YAML subset, see frontmatter().
+Fails on invalid frontmatter (syntax outside the subset, duplicate or unknown
+keys, wrong field types, missing keys, category not the folder, unknown status,
+an undated or future last_verified, empty sources/use_cases, a malformed
+applies_to entry), two topics sharing a name or id, a missing template
 section, a thin section (under MIN_WORDS words, or a ## Related with no
 [[links]]), a broken [[link]] (topics and glossary.md), or a relative
 Markdown link in any .md file whose target file or #anchor does not exist;
@@ -13,7 +15,7 @@ number of topics no glossary.md term links to.
 """
 import re
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -24,6 +26,10 @@ DEFAULT_STALE_DAYS = 180
 STATUSES = ("draft", "stable", "needs-review")
 SECTIONS = ("Summary", "Key concepts", "When to use / scenarios", "How it works / example",
             "Trade-offs", "Gotchas", "Related", "References")  # as in _template.md
+FIELDS = {"id": str, "title": str, "category": str, "status": str, "last_verified": str,
+          "tags": list, "use_cases": list, "sources": list, "applies_to": list}
+# technology name, then comma-separated constraints in that ecosystem's own version syntax
+APPLIES_TO = r"[a-z][a-z0-9.+-]* (?:[<>=~^!]=?|~=)[0-9][\w.+-]*(?:,(?:[<>=~^!]=?|~=)[0-9][\w.+-]*)*"
 MIN_WORDS = 15  # per section; words, not lines, since a Summary is often one long line
 
 
@@ -36,14 +42,27 @@ def links(text):
     return [l.strip() for l in re.findall(r"\[\[([^\]|#]+)", strip_code(text))]
 
 
+def slugs(text):
+    """[(line index, level, title, GitHub anchor)] for every heading outside code blocks."""
+    seen, out, fence = Counter(), [], None
+    for n, line in enumerate(text.replace("\r\n", "\n").split("\n")):
+        mark = re.match(r" {0,3}(```+|~~~+)", line)
+        if mark and fence is None:
+            fence = mark.group(1)
+        elif mark and mark.group(1).startswith(fence) and line.strip() == mark.group(1):
+            fence = None
+        head = fence is None and re.match(r"(#{1,6})[ \t]+(.+?)[ \t#]*$", line)
+        if head:
+            title = head.group(2)
+            slug = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+            out.append((n, len(head.group(1)), title, f"{slug}-{seen[slug]}" if seen[slug] else slug))
+            seen[slug] += 1
+    return out
+
+
 def anchors(text):
     """GitHub-style heading anchors: lowercase, punctuation dropped, spaces to '-', -1 on repeats."""
-    seen, out = Counter(), set()
-    for h in re.findall(r"^#{1,6}[ \t]+(.+?)[ \t#]*$", strip_code(text.replace("\r\n", "\n")), re.M):
-        slug = re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-")
-        out.add(f"{slug}-{seen[slug]}" if seen[slug] else slug)
-        seen[slug] += 1
-    return out
+    return {anchor for _, _, _, anchor in slugs(text)}
 
 
 def md_link_errors(path, text):
@@ -63,21 +82,60 @@ def md_link_errors(path, text):
     return errs
 
 
+def scalar(raw):
+    """One YAML scalar: '#' starts a comment only after a space and outside quotes."""
+    raw = raw.strip()
+    if raw[:1] in ("'", '"'):
+        m = re.fullmatch(r"""("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')(?:\s+#.*)?""", raw)
+        if not m:
+            raise ValueError(f"badly quoted value {raw!r}")
+        body = m.group(1)[1:-1]
+        return body.replace("''", "'") if raw[0] == "'" else re.sub(r'\\(["\\])', r"\1", body)
+    if raw[:1] in tuple("{[&*!|>%@`"):
+        raise ValueError(f"unsupported YAML value {raw!r}, quote it")
+    return re.split(r"(?:^|\s+)#", raw, maxsplit=1)[0].strip()
+
+
+def inline_list(raw):
+    """[a, "b, c"] with an optional trailing comment."""
+    m = re.fullmatch(r"\[(.*)\](?:\s+#.*)?", raw)
+    if not m:
+        raise ValueError(f"unclosed list {raw!r}")
+    items = re.findall(r"""\s*("(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^,]+?)\s*(?:,|$)""", m.group(1))
+    return [v for v in map(scalar, items) if v]
+
+
 def frontmatter(text):
-    m = re.match(r"---\n(.*?)\n---", text.replace("\r\n", "\n"), re.S)
+    """The frontmatter as {key: str or list of str}, or None if there is none.
+
+    Supported YAML subset: `key: scalar`, `key: [a, b]` and `key:` followed by
+    `  - item` lines; plain, single- or double-quoted scalars; `# comments`.
+    Raises ValueError on anything else, duplicate keys included, so that a
+    typo is an error instead of silently lost data.
+    """
+    m = re.match(r"---\n(.*?)\n---(?:\n|\Z)", text.replace("\r\n", "\n"), re.S)
     if not m:
         return None
     meta, key = {}, None
-    for line in m.group(1).splitlines():
-        if line.startswith("  - ") and key:
-            meta.setdefault(key, []).append(line[4:].strip().strip('"'))
-        elif ":" in line and not line.startswith(" "):
-            key, _, val = line.partition(":")
-            key, val = key.strip(), val.split("#")[0].strip()
-            if val.startswith("["):
-                meta[key] = [v.strip() for v in val.strip("[]").split(",") if v.strip()]
-            elif val:
-                meta[key] = val.strip('"')
+    for line in m.group(1).split("\n"):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        item = re.fullmatch(r"  - (.*)", line)
+        pair = re.fullmatch(r"([a-z_]+):(?:\s+(.*))?", line)
+        if item and key and isinstance(meta[key], list):
+            meta[key].append(scalar(item.group(1)))
+        elif pair:
+            key, raw = pair.group(1), (pair.group(2) or "").strip()
+            if key in meta:
+                raise ValueError(f"duplicate key {key!r}")
+            if raw.startswith("["):
+                meta[key], key = inline_list(raw), None
+            elif scalar(raw):
+                meta[key], key = scalar(raw), None
+            else:
+                meta[key] = []
+        else:
+            raise ValueError(f"unsupported frontmatter line {line!r}")
     return meta
 
 
@@ -89,22 +147,49 @@ def summary_line(text):
     return re.split(r"(?<=[.!?])\s", " ".join(m.group(1).split()), maxsplit=1)[0]
 
 
-def problems(rel, text):
+def parse_date(text):
+    """A strict YYYY-MM-DD date, or None."""
+    try:
+        return date.fromisoformat(text) if re.fullmatch(r"\d{4}-\d\d-\d\d", text) else None
+    except ValueError:
+        return None
+
+
+def type_errors(meta):
+    """Fields that are unknown, or a list where a string is needed and vice versa."""
+    errs = [f"unknown key {k!r}" for k in meta if k not in FIELDS]
+    errs += [f"{k} must be a {'list' if FIELDS[k] is list else 'single value'}"
+             for k, v in meta.items() if k in FIELDS and v != [] and not isinstance(v, FIELDS[k])]
+    return errs
+
+
+def problems(rel, text, today=None):
     """Frontmatter and template-section errors for one topic file; [] if it is valid."""
-    meta = frontmatter(text)
+    try:
+        meta = frontmatter(text)
+    except ValueError as e:
+        return [f"frontmatter: {e}"]
     if not meta:
         return ["no frontmatter"]
-    errs = [f"missing {k}" for k in ("title", "category", "status", "last_verified") if k not in meta]
+    errs = type_errors(meta)
+    if errs:
+        return errs
+    errs = [f"missing {k}" for k in ("title", "category", "status", "last_verified") if not meta.get(k)]
     folder = rel.split("/")[0]
-    if "category" in meta and meta["category"] != folder:
+    if meta.get("category") and meta["category"] != folder:
         errs.append(f"category {meta['category']!r} does not match folder {folder!r}")
-    if "status" in meta and meta["status"] not in STATUSES:
+    if meta.get("status") and meta["status"] not in STATUSES:
         errs.append(f"status {meta['status']!r} not one of {', '.join(STATUSES)}")
-    if "last_verified" in meta:
-        try:
-            date.fromisoformat(meta["last_verified"])
-        except ValueError:
+    if meta.get("last_verified"):
+        verified = parse_date(meta["last_verified"])
+        if verified is None:
             errs.append(f"last_verified {meta['last_verified']!r} is not a YYYY-MM-DD date")
+        elif verified > (today or date.today()) + timedelta(days=1):  # a day of slack for time zones
+            errs.append(f"last_verified {meta['last_verified']} is in the future")
+    if "id" in meta and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", meta["id"]):
+        errs.append(f"id {meta['id']!r} is not kebab-case")
+    errs += [f"applies_to {a!r} is not '<technology> <constraint>', e.g. 'postgresql >=18'"
+             for a in meta.get("applies_to", []) if not re.fullmatch(APPLIES_TO, a)]
     errs += [f"{k} is empty" for k in ("sources", "use_cases") if not meta.get(k)]
     prose = re.sub(r"```.*?```", "", text.replace("\r\n", "\n"), flags=re.S)
     errs += [f"missing section ## {s}" for s in SECTIONS
@@ -130,20 +215,34 @@ def stale_days(category, verified, today):
     return age - limit if age > limit else None
 
 
+def topic_files(root=ROOT):
+    """Every topic file, sorted: Markdown one folder deep in a non-hidden directory."""
+    return [p for p in sorted(root.rglob("*.md"))
+            if p.name not in SKIP and not p.relative_to(root).as_posix().startswith(".")]
+
+
+def name_clashes(topics):
+    """Errors for [(rel, stem, id)] where a [[link]] name could mean two files."""
+    owners = {}
+    for rel, stem, topic_id in topics:
+        for name in {stem, topic_id}:
+            owners.setdefault(name, []).append(rel)
+    return [f"{' and '.join(rels)}: both answer to [[{name}]]" for name, rels in sorted(owners.items()) if len(rels) > 1]
+
+
 def build(today=None):
     today = today or date.today()
-    groups, bad, stale, out_links, llms = {}, [], [], {}, {}
-    for path in sorted(ROOT.rglob("*.md")):
+    groups, bad, stale, out_links, llms, names = {}, [], [], {}, {}, []
+    for path in topic_files():
         rel = path.relative_to(ROOT).as_posix()
-        if path.name in SKIP or rel.startswith("."):
-            continue
         text = path.read_text(encoding="utf-8")
         out_links[path.stem] = (rel, links(text))
-        errs = problems(rel, text)
+        errs = problems(rel, text, today)
         if errs:
             bad += [f"{rel}: {e}" for e in errs]
             continue
         meta = frontmatter(text)
+        names.append((rel, path.stem, meta.get("id", path.stem)))
         cat = meta.get("category", rel.split("/")[0])
         verified = meta.get("last_verified", "?")
         uses = meta.get("use_cases", [])
@@ -193,9 +292,12 @@ def build(today=None):
     txt += ["## Optional", "", "- [Glossary](glossary.md): terms linked to the topic that explains each", ""]
     (ROOT / "llms.txt").write_text("\n".join(txt), encoding="utf-8", newline="\n")
 
+    bad += name_clashes(names)
+    stem_of = {topic_id: stem for _, stem, topic_id in names}  # a renamed topic keeps its old name as id
+    out_links = {stem: (rel, [stem_of.get(l, l) for l in ls]) for stem, (rel, ls) in out_links.items()}
     broken = [f"{rel} -> [[{l}]]" for rel, ls in out_links.values() for l in ls if l not in out_links]
     gloss = ROOT / GLOSSARY
-    glossed = set(links(gloss.read_text(encoding="utf-8"))) if gloss.exists() else set()
+    glossed = {stem_of.get(l, l) for l in links(gloss.read_text(encoding="utf-8"))} if gloss.exists() else set()
     broken += [f"{GLOSSARY} -> [[{l}]]" for l in sorted(glossed) if l not in out_links]
     unglossed = sum(stem not in glossed for stem in out_links)
     for path in sorted(ROOT.rglob("*.md")):  # every Markdown file, generated INDEX.md included

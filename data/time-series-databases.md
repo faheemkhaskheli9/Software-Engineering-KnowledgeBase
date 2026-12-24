@@ -8,13 +8,15 @@ use_cases:
   - "keep a year of history without paying for raw resolution forever"
   - "find out why a metrics database runs out of memory after someone added a new label"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - "Pelkonen et al., 'Gorilla: A Fast, Scalable, In-Memory Time Series Database', VLDB 2015: https://www.vldb.org/pvldb/vol8/p1816-teller.pdf"
   - https://prometheus.io/docs/prometheus/latest/storage/
   - https://www.tigerdata.com/docs/learn/hypertables/understand-hypertables
   - https://www.tigerdata.com/docs/learn/data-lifecycle/data-retention/data-retention-with-continuous-aggregates
+  - https://github.com/timescale/timescaledb/blob/main/tsl/README.md
   - https://docs.influxdata.com/influxdb/v2/reference/key-concepts/data-elements/
+  - https://docs.influxdata.com/flux/v0/future-of-flux/
   - https://clickhouse.com/docs/reference/statements/create/table/codec
   - https://www.postgresql.org/docs/current/ddl-partitioning.html
 ---
@@ -43,9 +45,9 @@ partitioned Postgres table does the same job with one fewer system to run.
 ## When to use / scenarios
 - Metrics and monitoring, IoT telemetry, financial ticks, application events counted over time: high append rate, queries always bounded by time, old data less valuable than new.
 - **Just use Postgres** when volume is modest, you need joins to business tables, or you already run it well: a table partitioned by time (native declarative partitioning or the TimescaleDB extension) with a BRIN or `(series_id, ts)` index covers a lot. Dropping a partition is "far faster than a bulk operation" and avoids the `VACUUM` overhead of a bulk `DELETE` (PostgreSQL docs).
-- **TimescaleDB**: you want Postgres SQL, joins and tooling plus automatic chunking, continuous aggregates, retention policies and columnar compression.
+- **TimescaleDB**: you want Postgres SQL, joins and tooling plus automatic chunking, continuous aggregates, retention policies and columnar compression. Continuous aggregates, retention policies and compression are under the source-available Timescale License, not Apache 2.0, so check what a managed Postgres actually ships.
 - **Prometheus TSDB** (and long-term stores built on its block format): pull-based infrastructure and service metrics with PromQL and alerting; not for per-event or per-user data.
-- **InfluxDB**: purpose-built metrics/IoT store with tag/field model and bucket retention.
+- **InfluxDB**: purpose-built metrics/IoT store with tag/field model and built-in retention. Version matters: v3 is queried with SQL or InfluxQL and does not support Flux, the v2 query language, which is in maintenance mode; do not start new work on Flux.
 - **ClickHouse**: high-volume events and logs where you also need ad-hoc analytical SQL; time series is one workload of a columnar OLAP engine ([[data-warehousing-and-olap]]).
 - Not a TSDB problem: per-entity current state ("latest reading per device" only) fits a normal table with an upsert; product analytics funnels fit a warehouse.
 
@@ -127,12 +129,13 @@ SELECT create_hypertable('metrics', by_range('ts'));
 CREATE MATERIALIZED VIEW metrics_daily WITH (timescaledb.continuous) AS
   SELECT time_bucket('1 day', ts) AS day, device_id, avg(value), max(value)
   FROM metrics GROUP BY 1, 2;
-SELECT add_continuous_aggregate_policy('metrics_daily', '7 days', '1 day', '1 day');
+SELECT add_continuous_aggregate_policy('metrics_daily',
+  INTERVAL '7 days', INTERVAL '1 day', INTERVAL '1 day');
 SELECT add_retention_policy('metrics', INTERVAL '30 days');
 ```
 
 ## Trade-offs
-- **Postgres (partitioned or TimescaleDB) vs dedicated TSDB**: SQL, joins, transactions and one operational stack vs higher ingest density, native PromQL/Flux-style queries and tighter compression in a specialised engine.
+- **Postgres (partitioned or TimescaleDB) vs dedicated TSDB**: SQL, joins, transactions and one operational stack vs higher ingest density, native PromQL-style queries and tighter compression in a specialised engine.
 - **Raw retention vs rollups**: rollups cut storage and query time but lose spikes shorter than the bucket and cannot answer new questions about raw data. Keep count, sum, min and max per bucket so averages and extremes stay exact; percentiles need histograms, not averaged percentiles.
 - **Chunk size**: small chunks make retention and query pruning fine-grained; many tiny chunks add planning and metadata overhead. Size from your ingest rate and query ranges, and check the engine's own guidance.
 - **Cardinality vs query flexibility**: more tags allow finer slicing but multiply series. High-cardinality dimensions belong in logs, traces or an OLAP table, not metric tags.
@@ -166,5 +169,6 @@ SELECT add_retention_policy('metrics', INTERVAL '30 days');
 - TimescaleDB (Tiger Data) hypertables: https://www.tigerdata.com/docs/learn/hypertables/understand-hypertables
 - TimescaleDB data retention with continuous aggregates: https://www.tigerdata.com/docs/learn/data-lifecycle/data-retention/data-retention-with-continuous-aggregates
 - InfluxDB v2 data elements (measurement, tags, fields, series key): https://docs.influxdata.com/influxdb/v2/reference/key-concepts/data-elements/
+- InfluxData, The future of Flux: https://docs.influxdata.com/flux/v0/future-of-flux/
 - ClickHouse column compression codecs (`DoubleDelta`, `Gorilla`): https://clickhouse.com/docs/reference/statements/create/table/codec
 - PostgreSQL table partitioning: https://www.postgresql.org/docs/current/ddl-partitioning.html

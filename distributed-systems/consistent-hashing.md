@@ -8,7 +8,7 @@ use_cases:
   - "build a sharded key-value store that rebalances smoothly when nodes join"
   - "pick a load-balancing hash that does not reshuffle all connections on a scale event"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Karger et al., Consistent Hashing and Random Trees (STOC 1997) https://dl.acm.org/doi/10.1145/258533.258660"
   - "DeCandia et al., Dynamo (SOSP 2007) https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
@@ -85,7 +85,7 @@ assert all(r.get(k) == "e" for k in keys if before[k] != r.get(k))  # keys only 
 print(f"moved fraction: {moved:.2f} (expect roughly 1/5)")
 ```
 
-Rendezvous hashing in four lines, often simpler than a ring for small N:
+Rendezvous hashing in two lines, often simpler than a ring for small N:
 
 ```python
 def hrw(nodes, key):
@@ -101,7 +101,7 @@ Practical choices:
 ## Trade-offs
 - **Ring with vnodes vs rendezvous**: ring is O(log V) lookup with memory proportional to nodes x vnodes; rendezvous is O(N) per lookup but no state and perfect symmetry. Ring wins for hundreds of nodes, rendezvous for small clusters and per-request routing.
 - **Jump hash**: fastest and tiny, but bucket numbers must be contiguous, so it suits shard counts you only grow (and needs a bucket-to-server table).
-- **Vnode count**: balance vs overhead; Cassandra moved from 256 to a smaller default for operational cost reasons (check current docs).
+- **Vnode count**: balance vs overhead; Cassandra moved its default `num_tokens` from 256 to 16 in 4.0.
 - **Strict balance vs minimal movement**: bounded-load hashing reduces hot spots but moves a few more keys.
 
 ## Gotchas

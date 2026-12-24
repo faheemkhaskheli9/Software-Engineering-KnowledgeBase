@@ -9,7 +9,7 @@ use_cases:
   - "make a like or edit button feel instant and roll back if the server rejects it"
   - "filters and pagination are lost on reload or when a link is shared"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://react.dev/learn/managing-state
   - https://react.dev/learn/choosing-the-state-structure
@@ -280,6 +280,7 @@ history.pushState(null, "", `?${params}`);   // back button and shared links kee
 - [[web-performance]] - re-render cost and bundle size of state libraries.
 - [[idempotency-and-exactly-once]] - retried mutations from optimistic UIs must be safe to repeat.
 - [[offline-first-and-service-workers]] - outbox, sync and conflict handling when edits are made offline.
+- [[micro-frontends]] - splitting one frontend between independently deploying teams.
 
 ## References
 - React documentation, "Managing State" and "Choosing the State Structure" (react.dev).

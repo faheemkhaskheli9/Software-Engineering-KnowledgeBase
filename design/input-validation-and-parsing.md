@@ -10,7 +10,7 @@ use_cases:
   - "return every validation error in one response instead of one per request"
   - "review regexes used for validation for catastrophic backtracking"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
   - https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html
@@ -131,7 +131,7 @@ def strict_json(raw: bytes) -> dict:
     try:
         doc = json.loads(raw.decode("utf-8"), object_pairs_hook=no_dupes,
                          parse_constant=no_constants, parse_float=Decimal)
-    except (UnicodeDecodeError, json.JSONDecodeError):
+    except (ValueError, RecursionError):   # bad UTF-8 or JSON, over-long integers, deep nesting
         raise ValidationError({"body": "invalid JSON"}) from None
     if not isinstance(doc, dict):
         raise ValidationError({"body": "expected an object"})
@@ -170,7 +170,7 @@ def parse_create_order(raw: bytes) -> CreateOrder:
         errors["quantity"] = "integer between 1 and 100"
 
     currency = doc.get("currency")
-    if currency not in CURRENCIES:                   # allowlist
+    if not isinstance(currency, str) or currency not in CURRENCIES:   # allowlist; a list is unhashable
         errors["currency"] = f"one of {sorted(CURRENCIES)}"
 
     if errors:
@@ -193,6 +193,8 @@ assert set(errs) == {"username", "email", "quantity", "currency", "is_admin"}, e
 
 assert errors_of(b'{"quantity": 1, "quantity": 99}') == {"body": "duplicate keys"}
 assert errors_of(b'{"quantity": NaN}') == {"body": "NaN not allowed"}
+assert errors_of(b'{"quantity": ' + b"9" * 5_000 + b"}") == {"body": "invalid JSON"}   # int digit limit
+assert "currency" in errors_of(b'{"currency": ["EUR"]}')
 assert errors_of(b"[1, 2]") == {"body": "expected an object"}
 assert errors_of(b"x" * (MAX_BODY + 1)) == {"body": "too large"}
 

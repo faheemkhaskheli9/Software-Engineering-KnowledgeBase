@@ -9,11 +9,12 @@ use_cases:
   - "keep crawled content fresh by re-crawling pages at the right frequency"
   - "make a crawler resilient to spider traps, slow hosts and crashes"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 9 'Design a Web Crawler'"
-  - https://nlp.stanford.edu/IR-book/html/htmledition/web-crawling-and-indexes-1.html
+  - "Introduction to Information Retrieval (Manning, Raghavan, Schuetze), 2008, ch. 20 'Web crawling and indexes'"
   - https://www.rfc-editor.org/rfc/rfc9309.html
+  - https://www.ietf.org/archive/id/draft-ietf-aipref-attach-05.txt
   - https://research.google/pubs/the-anatomy-of-a-large-scale-hypertextual-web-search-engine/
   - "Designing Data-Intensive Applications (Martin Kleppmann), 2017"
 ---
@@ -32,7 +33,7 @@ The central structure is the URL frontier.
   links -> dedupe -> add new URLs to the frontier -> store content.
 - **URL frontier:** a prioritised, politeness-aware queue of URLs to fetch.
 - **Politeness:** limit concurrent/frequent requests per host; honour `robots.txt`
-  (RFC 9309) and `Crawl-delay`-style hints; identify yourself with a User-Agent and contact.
+  (RFC 9309) and the common but non-standard `Crawl-delay` hint; identify yourself with a User-Agent and contact.
 - **Priority:** by page importance (PageRank-like score, domain authority), update frequency, depth.
 - **Deduplication:** URL-level (seen set, canonicalisation) and content-level
   (hashes, SimHash/MinHash near-duplicate detection).
@@ -119,19 +120,28 @@ Two-tier design (Mercator-style):
 ```python
 import heapq, time
 class Frontier:
-    def __init__(self): self.ready = []; self.queues = {}      # host -> deque of urls
+    def __init__(self):
+        self.ready = []; self.queues = {}      # heap of (time, host); host -> list of urls
+        self.next_ok = {}                      # host -> earliest next fetch time
     def push(self, host, url):
         q = self.queues.setdefault(host, []);
-        if not q: heapq.heappush(self.ready, (time.time(), host))
+        if not q: heapq.heappush(self.ready, (max(time.time(), self.next_ok.get(host, 0)), host))
         q.append(url)
     def pop(self, delay=1.0):
         while self.ready:
             t, host = heapq.heappop(self.ready)
             if t > time.time(): heapq.heappush(self.ready, (t, host)); return None
             url = self.queues[host].pop(0)
-            if self.queues[host]: heapq.heappush(self.ready, (time.time() + delay, host))
+            self.next_ok[host] = time.time() + delay     # kept even when the queue is now empty
+            if self.queues[host]: heapq.heappush(self.ready, (self.next_ok[host], host))
             return url
         return None
+
+f = Frontier()
+f.push("a.com", "/1")
+assert f.pop(delay=60) == "/1"
+f.push("a.com", "/2")               # a new link found right away must still wait
+assert f.pop() is None
 ```
 Persistence: keep the frontier mostly on disk with in-memory buffers at head and tail so a crash does not lose
 billions of URLs; checkpoint host state.
@@ -173,6 +183,7 @@ for frequent revisits, long-tail pages monthly. Re-crawl scheduling is another p
 
 ## Gotchas
 - Ignoring `robots.txt` or the crawl-delay hints gets IP ranges banned; cache robots with a TTL, not per request.
+- `robots.txt` says whether you may fetch, not what you may do with the content. Preferences about AI training use are being standardised separately (IETF AIPREF `Content-Usage`, still a draft as of December 2026); record them with the page if the corpus feeds a model.
 - Treating each URL variant as unique (tracking parameters) explodes the frontier.
 - Memory growth from unbounded in-memory queues or seen sets.
 - Following links into non-HTML or giant files (videos, ISOs): stream and abort by content-length and type.
@@ -193,6 +204,7 @@ for frequent revisits, long-tail pages monthly. Re-crawl scheduling is another p
 
 ## References
 - Alex Xu, *System Design Interview Vol. 1*, ch. 9
-- Manning, Raghavan, Schutze, *Introduction to Information Retrieval*, ch. 20 Web crawling: https://nlp.stanford.edu/IR-book/html/htmledition/web-crawling-and-indexes-1.html
+- Manning, Raghavan, Schuetze, *Introduction to Information Retrieval*, ch. 20 "Web crawling and indexes"
 - RFC 9309 Robots Exclusion Protocol: https://www.rfc-editor.org/rfc/rfc9309.html
+- IETF AIPREF working group, usage preferences in HTTP and robots.txt (draft): https://www.ietf.org/archive/id/draft-ietf-aipref-attach-05.txt
 - Brin and Page, "The Anatomy of a Large-Scale Hypertextual Web Search Engine": https://research.google/pubs/the-anatomy-of-a-large-scale-hypertextual-web-search-engine/

@@ -8,8 +8,8 @@ use_cases:
   - "add TOTP two-factor authentication"
   - "stop credential stuffing and brute-force attacks on the login endpoint"
   - "set cookie flags correctly for a session cookie"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
   - https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
@@ -29,8 +29,8 @@ provider (see OIDC) over building this yourself when you can.
 
 ## Key concepts
 - **Password storage:** salted, slow, memory-hard hash. OWASP's current
-  preference order is Argon2id, then scrypt, then bcrypt (work factor 10+),
-  then PBKDF2 (FIPS contexts). Never SHA-256/MD5 alone, never reversible
+  preference order is Argon2id, then scrypt, then bcrypt (legacy systems,
+  work factor 10+), then PBKDF2 (FIPS contexts). Never SHA-256/MD5 alone, never reversible
   encryption.
 - **Session:** server issues an opaque random ID, stores state server-side
   (DB/Redis), sends it in a cookie. Revocation is trivial: delete the row.
@@ -40,7 +40,7 @@ provider (see OIDC) over building this yourself when you can.
   (phishing-resistant). SMS/voice OTP is a "restricted" authenticator in NIST
   SP 800-63B-4: allowed only with a stronger alternative offered.
 - **NIST SP 800-63B-4 (2025) guidance:** at least 15 characters for a
-  password used alone, no composition rules, check against a blocklist of
+  password used alone (8 if it is only one factor of MFA), no composition rules, check against a blocklist of
   breached and common passwords, no forced periodic rotation (only on evidence
   of compromise), support password managers and paste.
 
@@ -151,10 +151,11 @@ log the event.
 - [[owasp-top-10]] - A07:2025 Authentication Failures.
 - [[secrets-management]] - protecting signing keys and pepper values.
 - [[browser-security-cors-csp-headers]] - same-origin policy and CORS, and why CORS is not a CSRF defence.
+- [[passkeys-and-webauthn]] - phishing-resistant login with public-key credentials.
 
 ## References
 - OWASP Authentication, Password Storage and Session Management cheat sheets.
 - NIST SP 800-63B-4 Digital Identity Guidelines: Authentication and
-  Authenticator Management (August 2025).
+  Authenticator Management (final, July 2025).
 - RFC 6238 (TOTP); RFC 9106 (Argon2).
 - W3C WebAuthn (latest level), https://www.w3.org/TR/webauthn/

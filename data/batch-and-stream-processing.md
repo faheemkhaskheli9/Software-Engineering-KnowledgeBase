@@ -8,7 +8,7 @@ use_cases:
   - "build a real-time dashboard with per-minute aggregates"
   - "choose between Spark batch jobs and Kafka Streams or Flink"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 10-11"
   - https://kafka.apache.org/documentation/streams/
@@ -25,7 +25,7 @@ Batch processing runs a computation over a bounded, complete dataset on a schedu
 ## Key concepts
 - **Bounded vs unbounded data**: a file or table snapshot vs a never-ending log of events.
 - **Event time vs processing time**: when the event happened vs when the system saw it. Correct results use event time.
-- **Windows**: tumbling (fixed, non-overlapping), sliding (overlapping), session (gap-based).
+- **Windows**: tumbling (fixed, non-overlapping), sliding or hopping (overlapping), session (gap-based).
 - **Watermark**: the system's estimate "no more events older than T will arrive"; closes windows and bounds state. Late events beyond it are dropped or routed to a side output.
 - **State and checkpoints**: stream operators keep state (counts, joins) that is snapshotted so a restart resumes without loss.
 - **Delivery semantics**: at-most-once, at-least-once, exactly-once (really effectively-once via idempotent sinks or transactions; see [[idempotency-and-exactly-once]]).
@@ -79,7 +79,7 @@ def on_event(event_ts: int):
         print("final", w, counts.pop(w))
 ```
 
-Kafka Streams-style consumer guidance: commit offsets only after the sink write succeeds, and make the sink an upsert keyed by (window, key) so replays overwrite instead of double count.
+Guidance for a plain Kafka consumer (Kafka Streams manages offsets itself): commit offsets only after the sink write succeeds, and make the sink an upsert keyed by (window, key) so replays overwrite instead of double count.
 
 Enrichment join: stream-table join (events joined against a compacted topic or CDC-fed table) is the common pattern; stream-stream joins require windows and more state.
 
@@ -109,9 +109,11 @@ Enrichment join: stream-table join (events joined against a compacted topic or C
 - [[time-clocks-and-ordering]] - why event time and ordering are hard
 - [[change-data-capture]] - turning database commits into a stream these pipelines consume
 - [[data-quality-and-data-contracts]] - per-batch checks, quarantine and write-audit-publish
+- [[lakehouse-and-table-formats]] - open tables on object storage as an alternative to a warehouse.
+- [[design-ad-click-aggregator]] - event-time aggregation with duplicates and late events.
 
 ## References
-- Kleppmann, Designing Data-Intensive Applications, chapters 10 and 11.
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), chapters 10 and 11.
 - Akidau et al., The Dataflow Model (VLDB 2015); Akidau, Chernyak, Lax, Streaming Systems (O'Reilly, 2018).
 - Kafka Streams docs: https://kafka.apache.org/documentation/streams/
 - Apache Flink docs: https://nightlies.apache.org/flink/flink-docs-stable/

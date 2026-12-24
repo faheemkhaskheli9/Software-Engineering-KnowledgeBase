@@ -9,7 +9,7 @@ use_cases:
   - "group users or accounts that are linked into clusters"
   - "decide whether a problem is really a graph problem and which algorithm fits"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Introduction to Algorithms (CLRS), Cormen, Leiserson, Rivest, Stein - Part VI, Graph Algorithms"
   - "Algorithms, 4th ed., Sedgewick and Wayne - ch. 4, Graphs"
@@ -162,7 +162,7 @@ Dijkstra with a heap is in [[algorithm-patterns]]; Kahn's algorithm by hand is i
 - **BFS vs DFS:** BFS finds shortest unweighted paths but keeps a wide frontier; DFS uses memory proportional to depth and gives the structure (back edges, finish order) that cycle and SCC algorithms need.
 - **Dijkstra vs A\*:** A* explores fewer nodes when the heuristic is good and admissible; a non-admissible heuristic is faster but can return non-optimal paths.
 - **Dijkstra vs Bellman-Ford:** Dijkstra is much faster but wrong with negative edges; Bellman-Ford is slower but detects negative cycles.
-- **Kruskal vs Prim:** Kruskal is simple with an edge list and union-find, good for sparse graphs; Prim with a heap suits dense graphs or adjacency lists.
+- **Kruskal vs Prim:** Kruskal is simple with an edge list and union-find, good for sparse graphs; Prim with a heap suits adjacency lists, and with a plain array (O(V^2)) dense graphs.
 - **Adjacency list vs matrix vs database:** in-memory lists are fastest for algorithms; a graph or relational DB (recursive CTEs) handles persistence and size but makes multi-hop traversals costly.
 
 ## Gotchas

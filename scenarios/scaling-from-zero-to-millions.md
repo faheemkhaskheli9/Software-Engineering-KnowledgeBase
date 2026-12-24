@@ -8,7 +8,7 @@ use_cases:
   - "decide when to add a cache, read replicas, a queue, a CDN, or sharding"
   - "explain the step-by-step scaling story in a system design interview"
 status: stable
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://bytebytego.com/courses/system-design-interview/scale-from-zero-to-millions-of-users
   - https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/
@@ -102,6 +102,7 @@ Checklist before each step: what metric proves the need, what is the rollback, w
 - [[caching-strategies]] - the highest-leverage early step.
 - [[partitioning-and-sharding]] - the late, costly step.
 - [[multi-region-architecture]] - the final stage: regions, cells, home-region data and failover.
+- [[choosing-a-compute-platform]] - VMs, containers, Kubernetes, functions or PaaS.
 
 ## References
 - Alex Xu, *System Design Interview - An Insider's Guide* (Volume 1), ch. 1 "Scale From Zero To Millions Of Users".

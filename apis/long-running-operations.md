@@ -8,7 +8,7 @@ use_cases:
   - "let clients cancel or retry a long-running request safely"
   - "choose between polling, webhooks and server-sent events for async results"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc9110
   - https://google.aip.dev/151
@@ -33,7 +33,7 @@ same pattern.
 - **Retry-After** (RFC 9110 section 10.2.3): tells clients how many seconds to wait before polling again; clients should honour it and back off with jitter otherwise.
 - **Idempotent submission**: accept an `Idempotency-Key` header so a retried submit returns the same operation instead of starting the work twice ([[idempotency-and-exactly-once]]).
 - **Terminal states are final**: once `succeeded`, `failed` or `cancelled`, the operation never changes again; clients can stop polling.
-- **Cancellation**: `POST /operations/{id}:cancel` (AIP-151 style) or `DELETE`; best-effort, the final state may still be `succeeded` if the work finished first.
+- **Cancellation**: `POST /operations/{id}:cancel` (Google `longrunning.Operations` style) or `DELETE`; best-effort, the final state may still be `succeeded` if the work finished first.
 - **Retention**: keep finished operations for a documented period (for example a few days), then `404` or `410 Gone`.
 
 ## When to use / scenarios
@@ -88,7 +88,8 @@ class Operations:
                     op.update(status="succeeded", progress=100, result={"rows": 3})
         except Exception as exc:
             with self.lock:
-                op.update(status="failed", error={"type": "about:blank", "title": str(exc)})
+                if op["status"] != "cancelled":  # terminal states never change
+                    op.update(status="failed", error={"type": "about:blank", "title": str(exc)})
 
     def get(self, op_id):
         with self.lock:

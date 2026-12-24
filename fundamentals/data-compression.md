@@ -9,7 +9,7 @@ use_cases:
   - "decide whether to compress before encrypting and what the BREACH attack means for responses with secrets"
   - "cut storage and egress cost for large text or columnar data"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc1951
   - https://www.rfc-editor.org/rfc/rfc1952
@@ -18,6 +18,7 @@ sources:
   - https://www.rfc-editor.org/rfc/rfc7457
   - https://docs.python.org/3/library/zlib.html
   - https://peps.python.org/pep-0784/
+  - https://caniuse.com/zstd
   - https://kafka.apache.org/documentation/#producerconfigs_compression.type
 ---
 
@@ -198,7 +199,8 @@ stream large data, and cap decompressed size.
   compressed once and read many times.
 - **Ubiquity vs efficiency**: gzip is readable everywhere (browsers, CLIs,
   every language); Zstandard and Brotli usually do better but need support at
-  every consumer, including old clients and tools on the ops path.
+  every consumer, including old clients and tools on the ops path. Browsers
+  accept `zstd` content coding from Chrome 123, Firefox 126 and Safari 26.3.
 - **Bigger batches vs latency**: compressing larger blocks finds more
   repetition but delays the first byte and increases the data lost or re-read
   on corruption; random access needs independently compressed blocks.
@@ -211,7 +213,8 @@ stream large data, and cap decompressed size.
 
 ## Gotchas
 - Limiting the request body size but not the decompressed size: a 1 MB gzip
-  upload can expand to gigabytes. Check every layer that auto-decompresses
+  upload can expand to about 1 GB (DEFLATE tops out near 1032:1), and nested
+  archives or stronger codecs go further. Check every layer that auto-decompresses
   (proxies, frameworks, archive extractors).
 - Archive extraction has its own traps beyond size: paths like `../../etc` in
   entry names (zip slip) and huge entry counts; validate paths and counts.

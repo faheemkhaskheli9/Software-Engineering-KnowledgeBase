@@ -9,12 +9,14 @@ use_cases:
   - build a container image once and promote the same artifact through environments
   - stop deploy credentials and secrets from leaking through CI
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://docs.github.com/en/actions
   - https://martinfowler.com/articles/continuousIntegration.html
   - https://trunkbaseddevelopment.com/
   - https://slsa.dev/
+  - https://dora.dev/guides/dora-metrics/
+  - https://github.blog/changelog/2026-09-24-node-20-is-no-longer-available-in-github-actions/
   - Continuous Delivery (Humble, Farley), Addison-Wesley
   - Accelerate (Forsgren, Humble, Kim), IT Revolution
 ---
@@ -32,7 +34,7 @@ Continuous integration merges and verifies small changes frequently with automat
 - **Trunk-based development**: short-lived branches (hours to a day), merge to main often, use feature flags for unfinished work (see [[git-workflows-and-branching]]).
 - **Quality gates**: required checks, code review and branch protection block merges that fail.
 - **Pipeline as code**: pipeline definitions live in the repo, are reviewed and versioned.
-- **DORA metrics**: deployment frequency, lead time for changes, change failure rate, time to restore. Measure them to see if the pipeline helps.
+- **DORA metrics** (five since 2024): change lead time, deployment frequency and failed deployment recovery time (throughput); change fail rate and deployment rework rate (instability). Older texts list four, with "time to restore". Measure them to see if the pipeline helps.
 - **Software supply chain**: pinned dependencies, lockfiles, SBOMs, signed artifacts and provenance (SLSA) so you can trust what you ship.
 
 ## When to use / scenarios
@@ -62,16 +64,16 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}   # never cancel a main build
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
           cache: pip
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: ruff check .
@@ -86,14 +88,14 @@ jobs:
       packages: write
       id-token: write          # OIDC to cloud, no long-lived keys
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
@@ -101,7 +103,7 @@ jobs:
           cache-to: type=gha,mode=max
 ```
 
-Pin third-party actions to a commit SHA for high-trust pipelines; major-version tags can move.
+Pin third-party actions to a commit SHA for high-trust pipelines; major-version tags can move. Keep majors current too: GitHub removed Node 20 from its runners in September 2026, so JavaScript actions now run on Node 24.
 
 Deploy step idea: update the image tag in a Git repo and let an agent reconcile (GitOps, see [[infrastructure-as-code]]), or run `kubectl set image` / a Helm upgrade with the SHA tag, then wait for `kubectl rollout status` and run a smoke test; fail the job (and roll back) if it does not pass.
 
@@ -147,4 +149,6 @@ Speeding up a slow pipeline, in order of payoff:
 - GitHub Actions documentation: https://docs.github.com/en/actions
 - Trunk Based Development: https://trunkbaseddevelopment.com/
 - SLSA supply-chain framework: https://slsa.dev/
+- DORA, software delivery performance metrics: https://dora.dev/guides/dora-metrics/
+- GitHub changelog, Node 20 no longer available in GitHub Actions: https://github.blog/changelog/2026-09-24-node-20-is-no-longer-available-in-github-actions/
 - Humble and Farley, Continuous Delivery; Forsgren, Humble, Kim, Accelerate.

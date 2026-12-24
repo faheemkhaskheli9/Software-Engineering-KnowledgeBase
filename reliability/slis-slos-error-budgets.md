@@ -9,7 +9,7 @@ use_cases:
   - write an SLA for customers without promising more than the system can deliver
   - argue with product about how many nines we actually need
 status: stable
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/service-level-objectives/
   - https://sre.google/workbook/implementing-slos/

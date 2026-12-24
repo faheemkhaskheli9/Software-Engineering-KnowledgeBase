@@ -9,7 +9,7 @@ use_cases:
   - "shard location data by region without hot spots in dense cities"
   - "aggregate events into map cells for heatmaps or surge pricing"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://en.wikipedia.org/wiki/Geohash
   - https://h3geo.org/docs/

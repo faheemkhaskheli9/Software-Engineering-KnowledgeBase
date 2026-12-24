@@ -9,12 +9,13 @@ use_cases:
   - "explain agile principles to stakeholders used to waterfall"
   - "run a delivery process for an ops or platform team with unpredictable interrupts"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://agilemanifesto.org/
   - https://www.scrum.org/resources/scrum-guide
   - https://kanban.university/kanban-guide/
   - "Kanban: Successful Evolutionary Change for Your Technology Business (David J. Anderson), 2010"
+  - https://dora.dev/guides/dora-metrics/
   - "Accelerate (Forsgren, Humble, Kim), 2018"
   - "The Goal (Eliyahu Goldratt), 1984"
 ---
@@ -109,7 +110,8 @@ owned actions and review them at the next retro.
 
 Metrics worth watching (team-level, never individual): cycle time
 distribution (use percentiles, not averages), throughput trend, deployment
-frequency, lead time for changes, change failure rate, time to restore (DORA).
+frequency, change lead time, change fail rate, failed deployment recovery time
+and deployment rework rate (the five current DORA metrics).
 Use them to ask questions, not to rank people.
 
 User story shape (INVEST: independent, negotiable, valuable, estimable, small,
@@ -160,6 +162,7 @@ Given/When/Then form (see [[tdd-and-bdd]]).
 - Agile Manifesto: https://agilemanifesto.org/
 - The Scrum Guide: https://www.scrum.org/resources/scrum-guide
 - The Kanban Guide: https://kanban.university/kanban-guide/
+- DORA, software delivery performance metrics: https://dora.dev/guides/dora-metrics/
 - David J. Anderson, *Kanban* (2010)
 - Forsgren, Humble, Kim, *Accelerate* (2018)
 - Eliyahu Goldratt, *The Goal* (1984)

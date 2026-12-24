@@ -9,13 +9,15 @@ use_cases:
   - "server-rendered page paints fast but buttons do not respond until hydration finishes"
   - "decide what to render at build time, at request time, at the edge or in the browser"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://web.dev/articles/rendering-on-the-web
   - https://react.dev/reference/react-dom/client/hydrateRoot
   - https://react.dev/reference/react-dom/server/renderToPipeableStream
   - https://docs.astro.build/en/concepts/islands/
   - https://nextjs.org/docs/pages/building-your-application/data-fetching/incremental-static-regeneration
+  - https://nextjs.org/docs/app/getting-started/caching
+  - https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components
   - https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
 ---
 
@@ -192,6 +194,13 @@ Hydration and islands in the HTML (fragment):
   on-demand generation, not a faster build machine.
 - Injecting server data into a `<script>` tag for hydration without escaping
   `</script>` and `<!--` is an XSS hole ([[browser-security-cors-csp-headers]]).
+- React Server Components add a network-facing server protocol: CVE-2025-55182
+  ("React2Shell", December 2025) allowed unauthenticated remote code execution
+  in RSC frameworks including the Next.js App Router, and follow-up fixes came
+  after the first patch. Keep `react-server-dom-*` and the framework on the
+  latest patch release.
+- Next.js caching APIs differ by version: with Cache Components (Next.js 16),
+  `use cache` and `cacheLife` replace the route-level `revalidate` setting.
 - An SPA served with no server-side routing fallback returns 404 for deep
   links on refresh.
 - Per-request data fetches in SSR run on your servers: an N+1 to a backend
@@ -205,10 +214,13 @@ Hydration and islands in the HTML (fragment):
 - [[browser-security-cors-csp-headers]] - CSP nonces and escaping serialized state in server HTML.
 - [[accessibility-basics]] - server HTML and real links keep pages usable before and without JS.
 - [[frontend-state-management]] - which state is serialized into server HTML and how the client cache picks it up.
+- [[micro-frontends]] - splitting one frontend between independently deploying teams.
 
 ## References
 - Jason Miller and Addy Osmani, "Rendering on the Web", web.dev.
 - React documentation: `hydrateRoot` and `renderToPipeableStream`.
 - Astro documentation: "Islands architecture".
 - Next.js documentation: "Incremental Static Regeneration (ISR)".
+- Next.js documentation: "Caching" (Cache Components).
+- React blog: "Critical Security Vulnerability in React Server Components" (December 2025).
 - Google Search Central: "Understand the JavaScript SEO basics".

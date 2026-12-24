@@ -7,11 +7,12 @@ use_cases:
   - "scale read traffic by adding read replicas without breaking read-your-writes"
   - "run active-active across two regions and handle conflicting writes"
   - "decide between synchronous and asynchronous replication for a financial ledger"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
-  - "Kleppmann, Designing Data-Intensive Applications, ch. 5 (Replication)"
+  - "Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 5 (Replication)"
   - "DeCandia et al., Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007) https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+  - "Elhemali et al., Amazon DynamoDB (USENIX ATC 2022) https://www.usenix.org/system/files/atc22-elhemali.pdf"
   - "PostgreSQL docs, High Availability, Load Balancing, and Replication https://www.postgresql.org/docs/current/high-availability.html"
   - "Shapiro et al., Conflict-free Replicated Data Types (2011) https://inria.hal.science/inria-00609399"
 ---
@@ -24,7 +25,7 @@ Replication keeps copies of the same data on several nodes to survive failures, 
 ## Key concepts
 - **Single-leader (primary/replica)**: all writes go to the leader, which ships a log (WAL, binlog, oplog) to followers. Simple, no write conflicts. Used by Postgres, MySQL, MongoDB replica sets, Redis, Kafka partitions.
 - **Multi-leader**: several nodes accept writes (per region, or per offline client) and replicate to each other. Needs conflict resolution. Used for multi-region active-active and offline-first apps.
-- **Leaderless (Dynamo-style)**: any replica accepts writes; client or coordinator writes to W of N nodes and reads from R; `R + W > N` gives overlap. Cassandra, Riak, DynamoDB internals.
+- **Leaderless (Dynamo-style)**: any replica accepts writes; client or coordinator writes to W of N nodes and reads from R; `R + W > N` gives overlap. Cassandra, Riak. (DynamoDB, despite the name, uses a Paxos-elected leader per partition.)
 - **Synchronous vs asynchronous**: sync waits for follower ack (no loss on leader crash, higher latency, blocked if follower is down); async acks immediately (fast, can lose recent writes on failover). **Semi-sync**: one sync follower, rest async.
 - **Replication lag** produces stale reads, non-monotonic reads and causality anomalies ([[consistency-models]]).
 - **Failover**: detect leader failure, elect a new one, repoint clients, fence the old one. Needs [[consensus-raft-paxos]] or an external coordinator to avoid two leaders (split brain).
@@ -46,8 +47,9 @@ Single-leader with async follower and the failover data-loss window:
 ```
  client --write--> [Leader] --WAL stream--> [Follower A] (sync)   acked before client sees OK
                       |-----WAL stream--> [Follower B] (async)  may lag
- Leader dies -> promote most up-to-date follower; writes the old leader had but B lacked are lost
-                (or conflict when old leader returns; fence/rewind it)
+ Leader dies -> promote the most up-to-date follower (A: nothing acked is lost)
+                if only B is left, acked writes it had not received are lost
+                (or conflict when the old leader returns; fence/rewind it)
 ```
 
 Leaderless read repair and quorum in miniature:
@@ -112,9 +114,10 @@ Operational checklist for leader/follower:
 - [[database-indexing]] - read replicas often carry heavier indexes for reporting
 - [[multi-region-architecture]] - active-passive, active-active and home-region designs built on cross-region replication
 - [[merkle-trees-and-anti-entropy]] - background repair that finds and fixes divergent replicas by comparing hash trees
+- [[crdts-and-conflict-resolution]] - data types and rules that merge concurrent writes.
 
 ## References
-- Kleppmann, Designing Data-Intensive Applications, ch. 5.
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 5.
 - DeCandia et al., Dynamo (SOSP 2007).
 - PostgreSQL documentation on high availability and replication.
 - Shapiro et al., CRDTs (2011).

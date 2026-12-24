@@ -9,7 +9,7 @@ use_cases:
   - "choose between backup-restore, pilot light, warm standby and active/active for a regional outage"
   - "prove our backups actually restore with a scheduled restore drill"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
   - https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf
@@ -45,9 +45,8 @@ backup, so restore drills are part of the design, not an afterthought.
 - **PITR (point-in-time recovery)**: a base backup plus a continuous archive of
   the write-ahead log (WAL); replay the log up to just before the bad event.
 - **Replication is not backup**: replicas copy deletes and corruption within
-  seconds. The AWS DR whitepaper notes continuous replication "may not protect
-  against disaster events such as data corruption or malicious attack" as well
-  as point-in-time backups.
+  seconds. The AWS DR whitepaper likewise pairs continuous replication
+  with point-in-time backups against data corruption and malicious deletion.
 - **3-2-1 rule** (CISA / US-CERT "Data Backup Options"): keep 3 copies (1
   primary, 2 backups), on 2 different media types, with 1 copy offsite.
 - **Immutable / offline copies**: write-once storage (object lock, WORM) or

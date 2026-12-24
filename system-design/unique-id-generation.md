@@ -7,14 +7,15 @@ use_cases:
   - "choose between auto-increment, UUIDv4, UUIDv7, ULID and Snowflake IDs for a table primary key"
   - "create short URL slugs without collisions"
   - "avoid leaking record counts or enabling ID enumeration in public URLs"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc9562
   - https://github.com/twitter-archive/snowflake/tree/snowflake-2010
   - https://github.com/ulid/spec
   - "Alex Xu, System Design Interview vol 1, ch. 7 Design a unique ID generator in distributed systems"
   - https://www.postgresql.org/docs/current/datatype-uuid.html
+  - https://www.postgresql.org/docs/18/functions-uuid.html
 ---
 
 # Unique ID generation
@@ -94,7 +95,8 @@ if __name__ == "__main__":
 
 UUIDv7 in Python 3.14+ is `uuid.uuid7()`; on earlier versions use a library
 (for example `uuid6`/`uuid-utils`). In Postgres, store as the native `uuid` type
-(16 bytes), not `varchar(36)`.
+(16 bytes), not `varchar(36)`; PostgreSQL 18+ generates them with the built-in
+`uuidv7()`, usable as a column default.
 
 Base62 for short codes:
 
@@ -147,6 +149,7 @@ assert b62(125) == "21"
 
 ## References
 - RFC 9562 (UUIDs, including v7): https://www.rfc-editor.org/rfc/rfc9562
+- PostgreSQL UUID functions (`uuidv7()`): https://www.postgresql.org/docs/18/functions-uuid.html
 - Twitter Snowflake (archived): https://github.com/twitter-archive/snowflake/tree/snowflake-2010
 - ULID spec: https://github.com/ulid/spec
 - Alex Xu, *System Design Interview* vol 1, chapter 7.

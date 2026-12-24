@@ -9,7 +9,7 @@ use_cases:
   - "notify several components when something happens without hard-wiring them"
   - "build complex objects with many optional parts cleanly"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Design Patterns: Elements of Reusable Object-Oriented Software, Gamma, Helm, Johnson, Vlissides"
   - "Head First Design Patterns, Freeman and Robson"
@@ -26,7 +26,7 @@ Design patterns are named, reusable solutions to recurring design problems, most
 Three families:
 - **Creational** (how objects are made): Factory Method, Abstract Factory, Builder, Prototype, Singleton.
 - **Structural** (how objects are composed): Adapter, Decorator, Facade, Proxy, Composite, Bridge, Flyweight.
-- **Behavioral** (how objects interact): Strategy, Observer, Command, State, Template Method, Iterator, Chain of Responsibility, Mediator, Visitor, Memento.
+- **Behavioral** (how objects interact): Strategy, Observer, Command, State, Template Method, Iterator, Chain of Responsibility, Mediator, Visitor, Memento, Interpreter.
 
 The ones used constantly:
 - **Strategy:** interchangeable algorithm behind one interface.

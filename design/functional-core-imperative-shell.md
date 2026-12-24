@@ -9,7 +9,7 @@ use_cases:
   - "reduce the number of mocks in a test suite"
   - "design a billing or pricing engine whose results must be reproducible"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Boundaries, Gary Bernhardt, talk, 2012 - https://www.destroyallsoftware.com/talks/boundaries"
   - "Functional Core, Imperative Shell, Gary Bernhardt, Destroy All Software screencast, 2012"

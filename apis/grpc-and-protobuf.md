@@ -8,10 +8,12 @@ use_cases:
   - "evolve a message schema without breaking old producers and consumers"
   - "decide between gRPC and REST for internal microservice calls"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://grpc.io/docs/
   - https://protobuf.dev/programming-guides/proto3/
+  - https://protobuf.dev/editions/overview/
+  - https://protobuf.dev/support/version-support
   - https://protobuf.dev/best-practices/dos-donts/
   - https://buf.build/docs/
   - https://grpc.io/docs/guides/deadlines/
@@ -24,6 +26,7 @@ Protocol Buffers (protobuf) is a compact, schema-first binary serialisation form
 
 ## Key concepts
 - **`.proto` file**: the single source of truth for messages and services; compiled by `protoc` or `buf` into client/server stubs.
+- **Editions**: `edition = "2024";` replaces `syntax = "proto3";` in newer schemas and sets behaviour (such as field presence) through per-file features; the wire format is unchanged. Each edition needs a minimum `protoc` (32.0 for 2024, 36.0 for 2026), and plugins must support it too. proto3 files keep working.
 - **Field numbers**: wire identity of a field. Names can change, numbers never. Never reuse a number; mark removed ones `reserved`.
 - **Four call types**: unary, server streaming, client streaming, bidirectional streaming.
 - **HTTP/2**: multiplexed streams over one connection, header compression, flow control.
@@ -103,7 +106,7 @@ Schema evolution rules (wire compatible):
 - **Strong contracts vs coupling**: shared schemas catch errors at compile time but couple teams to a schema repository and release process.
 - **Streaming power vs complexity**: streams need backpressure, reconnection and resumption logic.
 - **gRPC vs REST for public APIs**: ecosystem, caches, API gateways and browsers favour REST.
-- **Proto3 optional/presence**: default zero values cannot distinguish "unset" from 0 unless you use `optional` or wrapper types.
+- **Proto3 optional/presence**: in proto3, default zero values cannot distinguish "unset" from 0 unless you use `optional` or wrapper types.
 - **Client-side vs proxy load balancing**: long-lived HTTP/2 connections defeat L4 balancers; use L7, headless service plus client-side balancing, or a mesh (see [[api-gateway-and-service-mesh]]).
 
 ## Gotchas

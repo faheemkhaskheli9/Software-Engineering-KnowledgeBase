@@ -8,12 +8,13 @@ use_cases:
   - "scale a websocket service across many servers with pub/sub fan-out"
   - "handle reconnects, missed messages and presence for a chat or collaborative app"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc6455
   - https://html.spec.whatwg.org/multipage/server-sent-events.html
   - https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
   - https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events
+  - https://developer.mozilla.org/docs/Web/API/WebTransport_API
   - https://socket.io/docs/v4/
 ---
 
@@ -32,7 +33,7 @@ reconnects, ordering and backpressure.
 - **Long polling**: server holds the request until data or timeout, then client immediately re-requests. Works through any proxy; one request per message batch.
 - **SSE (EventSource)**: single long-lived HTTP response with `Content-Type: text/event-stream`; text frames; built-in auto-reconnect and `Last-Event-ID` resume; server to client only.
 - **WebSocket (RFC 6455)**: HTTP `Upgrade` handshake then bidirectional message frames (text/binary), low overhead, client and server can send anytime. No built-in reconnect, ack or resume.
-- **WebTransport / HTTP/2-3 streams**: newer alternatives over QUIC; check browser support before relying on them.
+- **WebTransport**: multiple streams and unreliable datagrams over HTTP/3 (QUIC). All major browsers support it only since March 2026 (Safari 26.4), so keep a WebSocket fallback for older clients and networks that block UDP.
 - **Heartbeat/ping-pong**: detect dead connections that TCP has not noticed (NAT/mobile).
 - **Connection registry**: mapping user/session to the server holding their connection.
 - **Fan-out via pub/sub**: a message for user X reaches whichever node holds X's socket through a broker (Redis pub/sub, NATS, Kafka).
@@ -145,4 +146,5 @@ socket is a delivery optimisation, the database is the truth.
 - WHATWG HTML Standard, Server-sent events: https://html.spec.whatwg.org/multipage/server-sent-events.html
 - MDN WebSockets API: https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
 - MDN Server-sent events: https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events
+- MDN WebTransport API: https://developer.mozilla.org/docs/Web/API/WebTransport_API
 - Socket.IO docs: https://socket.io/docs/v4/

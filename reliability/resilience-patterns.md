@@ -8,8 +8,8 @@ use_cases:
   - add retries with exponential backoff and jitter to an HTTP client
   - degrade gracefully when a recommendation or payment service is down
   - protect an API from overload by shedding load instead of falling over
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/handling-overload/
   - https://sre.google/sre-book/addressing-cascading-failures/
@@ -82,7 +82,9 @@ class CircuitBreaker:
             if self.opened_at is not None:
                 if time.monotonic() - self.opened_at < self.reset_after:
                     raise CircuitOpen()          # fail fast
-                # half-open: let this one call through as a probe
+                # half-open: let this one call through as a probe and re-arm the
+                # timer so concurrent callers keep failing fast meanwhile
+                self.opened_at = time.monotonic()
         try:
             result = fn()
         except Exception:

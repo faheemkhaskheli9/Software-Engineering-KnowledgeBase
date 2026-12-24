@@ -9,19 +9,19 @@ use_cases:
   - "decide which security controls to prioritise with limited time"
   - "make our webhook fetcher safe against SSRF"
 status: stable
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
-  - https://top10.owasp.org/2025/en/
-  - https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/
-  - https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/
-  - https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/
-  - https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/
-  - https://top10.owasp.org/2025/A05_2025-Injection/
-  - https://top10.owasp.org/2025/A06_2025-Insecure_Design/
-  - https://top10.owasp.org/2025/A07_2025-Authentication_Failures/
-  - https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/
-  - https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/
-  - https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/
+  - https://owasp.org/Top10/2025/
+  - https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/
+  - https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/
+  - https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/
+  - https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/
+  - https://owasp.org/Top10/2025/A05_2025-Injection/
+  - https://owasp.org/Top10/2025/A06_2025-Insecure_Design/
+  - https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/
+  - https://owasp.org/Top10/2025/A08_2025-Software_or_Data_Integrity_Failures/
+  - https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/
+  - https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/
   - https://cheatsheetseries.owasp.org/
   - https://owasp.org/www-project-application-security-verification-standard/
 ---
@@ -31,7 +31,7 @@ sources:
 ## Summary
 The OWASP Top 10 is a consensus awareness list of the most critical web
 application security risks. This file describes the **2025 edition**
-(https://top10.owasp.org/2025/en/, verified 2026-10-11). Use it as a minimum
+(https://owasp.org/Top10/2025/, verified 2026-12-24). Use it as a minimum
 checklist and shared vocabulary, not a complete standard; for depth use the
 ASVS. Categories are groups of CWEs, not individual bugs.
 
@@ -189,11 +189,12 @@ artifacts. Never `pickle.loads` or `yaml.load` untrusted data; use
 - [[static-analysis-and-type-checking]] - SAST and taint rules that find injection paths before review.
 - [[browser-security-cors-csp-headers]] - CSP, CORS and security headers as browser-side defence in depth.
 - [[input-validation-and-parsing]] - parsing untrusted input at trust boundaries, mass assignment, path traversal and ReDoS.
+- [[api-security]] - the API-specific risk list, object-level checks first.
 - See also (AI KB): [Prompt injection](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/llm-apps/prompt-injection.md) - the injection class specific to LLM features, which parameterised queries do not stop.
 
 ## References
-- OWASP Top 10:2025, https://top10.owasp.org/2025/en/ and the per-category
-  pages under https://top10.owasp.org/2025/ (for example
-  https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/).
+- OWASP Top 10:2025, https://owasp.org/Top10/2025/ and the per-category
+  pages under https://owasp.org/Top10/2025/ (for example
+  https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/).
 - OWASP Cheat Sheet Series, https://cheatsheetseries.owasp.org/
-- OWASP ASVS and OWASP API Security Top 10, https://owasp.org/API-Security/
+- OWASP ASVS (5.0.0, May 2025) and OWASP API Security Top 10, https://owasp.org/API-Security/

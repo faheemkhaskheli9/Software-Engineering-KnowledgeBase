@@ -8,15 +8,15 @@ use_cases:
   - "add SSO for enterprise customers"
   - "authenticate service-to-service calls and third-party API clients"
   - "decide where authorization checks live once users are logged in"
-status: stable
-last_verified: 2026-10-11
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
   - https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
   - https://pages.nist.gov/800-63-4/sp800-63b.html
   - https://www.rfc-editor.org/rfc/rfc9700
   - https://openid.net/specs/openid-connect-core-1_0.html
-  - https://oauth.net/2/browser-based-apps/
+  - https://www.rfc-editor.org/rfc/rfc10017.html
   - https://www.w3.org/TR/webauthn-3/
 ---
 
@@ -115,11 +115,12 @@ Checklist for whichever row you pick:
 - [[choosing-a-multi-tenancy-model]] - tenant context as part of identity.
 - [[threat-modeling]] - find spoofing and elevation-of-privilege paths before choosing.
 - [[scenario-chooser]] - other problem-to-topic mappings.
+- [[passkeys-and-webauthn]] - phishing-resistant login with public-key credentials.
 
 ## References
 - OWASP Authentication and Session Management cheat sheets.
-- NIST SP 800-63B-4 Digital Identity Guidelines: Authentication and Authenticator Management (final, August 2025; supersedes 800-63B rev. 3).
+- NIST SP 800-63B-4 Digital Identity Guidelines: Authentication and Authenticator Management (final, July 2025; supersedes 800-63B rev. 3).
 - RFC 9700, OAuth 2.0 Security Best Current Practice.
 - OpenID Connect Core 1.0.
-- OAuth 2.0 for Browser-Based Apps (BFF pattern), https://oauth.net/2/browser-based-apps/
+- RFC 10017 (BCP 212, August 2026), OAuth 2.0 for Browser-Based Applications (BFF pattern).
 - W3C Web Authentication (WebAuthn) Level 3, W3C Recommendation (August 2026; successor to Level 2).

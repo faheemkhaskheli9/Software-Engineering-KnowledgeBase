@@ -9,13 +9,13 @@ use_cases:
   - "deduplicate billions of crawled URLs with a fixed memory budget"
   - "choose between an exact set, a Bloom filter and a cuckoo filter and size it for a false-positive target"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://doi.org/10.1145/362686.362692
   - https://doi.org/10.1016/j.jalgor.2003.12.001
   - https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf
   - https://research.google/pubs/hyperloglog-in-practice-algorithmic-engineering-of-a-state-of-the-art-cardinality-estimation-algorithm/
-  - https://www.cs.cmu.edu/~dga/papers/cuckoo-conext2014.pdf
+  - https://doi.org/10.1145/2674005.2674994
   - https://redis.io/docs/latest/develop/data-types/probabilistic/
 ---
 
@@ -190,7 +190,7 @@ assert abs(est - 100_000) / 100_000 < 3 * 1.04 / math.sqrt(a.m)
 In production use a maintained implementation rather than your own: Redis has
 HyperLogLog built in (`PFADD`, `PFCOUNT`, `PFMERGE`) and Bloom, cuckoo,
 Count-Min and Top-K types (`BF.*`, `CF.*`, `CMS.*`, `TOPK.*`) in its
-probabilistic data types; analytical databases expose approximate distinct
+probabilistic data types (part of core Redis since 8.0, a separate module before); analytical databases expose approximate distinct
 counts as SQL functions.
 
 ## Trade-offs
@@ -237,12 +237,13 @@ counts as SQL functions.
 - [[data-warehousing-and-olap]] - approximate distinct counts in analytical queries.
 - [[batch-and-stream-processing]] - sketches as mergeable state in stream aggregations.
 - [[rate-limiting]] - finding heavy clients with frequency sketches.
+- [[design-leaderboard]] - rank queries over tens of millions of scores.
 
 ## References
 - Burton H. Bloom, "Space/time trade-offs in hash coding with allowable errors", *Communications of the ACM* 13(7), 1970: https://doi.org/10.1145/362686.362692
 - Graham Cormode and S. Muthukrishnan, "An improved data stream summary: the count-min sketch and its applications", *Journal of Algorithms* 55(1), 2005: https://doi.org/10.1016/j.jalgor.2003.12.001
 - Philippe Flajolet, Eric Fusy, Olivier Gandouet and Frederic Meunier, "HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm", AofA 2007: https://algo.inria.fr/flajolet/Publications/FlFuGaMe07.pdf
 - Stefan Heule, Marc Nunkesser and Alexander Hall, "HyperLogLog in Practice: Algorithmic Engineering of a State of The Art Cardinality Estimation Algorithm", EDBT 2013: https://research.google/pubs/hyperloglog-in-practice-algorithmic-engineering-of-a-state-of-the-art-cardinality-estimation-algorithm/
-- Bin Fan, David G. Andersen, Michael Kaminsky and Michael D. Mitzenmacher, "Cuckoo Filter: Practically Better Than Bloom", CoNEXT 2014: https://www.cs.cmu.edu/~dga/papers/cuckoo-conext2014.pdf
+- Bin Fan, David G. Andersen, Michael Kaminsky and Michael D. Mitzenmacher, "Cuckoo Filter: Practically Better Than Bloom", CoNEXT 2014: https://doi.org/10.1145/2674005.2674994
 - Adam Kirsch and Michael Mitzenmacher, "Less Hashing, Same Performance: Building a Better Bloom Filter", ESA 2006 (double hashing for the `k` indexes).
 - Redis documentation, probabilistic data types: https://redis.io/docs/latest/develop/data-types/probabilistic/

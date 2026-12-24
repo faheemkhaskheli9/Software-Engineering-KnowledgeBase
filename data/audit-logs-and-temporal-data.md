@@ -9,7 +9,7 @@ use_cases:
   - "keep an audit trail that admins cannot quietly edit, for compliance reviews"
   - "record a correction to past data without losing what we believed at the time"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/eaaDev/AuditLog.html
   - https://martinfowler.com/articles/bitemporal-history.html
@@ -17,7 +17,9 @@ sources:
   - https://www.postgresql.org/docs/current/plpgsql-trigger.html
   - https://www.sqlite.org/lang_createtrigger.html
   - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
-  - https://www.rfc-editor.org/rfc/rfc6962
+  - https://www.rfc-editor.org/rfc/rfc9162.html
+  - https://www.postgresql.org/docs/18/release-18.html
+  - https://www.postgresql.org/message-id/E1x6QRv-00000000QOT-0jWk@gemulon.postgresql.org
 ---
 
 # Audit logs, history tables and temporal data
@@ -43,7 +45,11 @@ so history does not keep personal data forever.
 - **System-versioned temporal table**: the database maintains the history table
   itself (SQL:2011 `PERIOD FOR SYSTEM_TIME`; SQL Server, MariaDB, Db2 and
   others) and supports `FOR SYSTEM_TIME AS OF` queries. PostgreSQL has no
-  built-in version; use triggers or an extension.
+  built-in system versioning; use triggers or an extension. PostgreSQL 18 does
+  add temporal constraints for valid time: `PRIMARY KEY (id, period WITHOUT
+  OVERLAPS)` and `PERIOD` foreign keys. `UPDATE`/`DELETE ... FOR PORTION OF`
+  was in the PostgreSQL 19 betas but was reverted before release, so split
+  periods yourself.
 - **Valid time vs transaction (system) time**: valid time is when the fact was
   true in the business world (a price effective from 1 March); transaction time
   is when the row was recorded. Storing both is **bitemporal** data.
@@ -54,7 +60,7 @@ so history does not keep personal data forever.
   then account for it.
 - **Tamper evidence**: each audit record stores a hash of its content plus the
   previous record's hash (a hash chain); editing or deleting one record breaks
-  every later hash. Merkle-tree logs (as in Certificate Transparency, RFC 6962)
+  every later hash. Merkle-tree logs (as in Certificate Transparency, RFC 9162)
   allow efficient proofs. Write-once (WORM) storage and a separate account make
   the log tamper-resistant, not just tamper-evident.
 - **Where changes are captured**: application code (knows the actor and
@@ -255,4 +261,5 @@ correctly said 10; both questions stay answerable.
 - Microsoft Learn, "Temporal tables" (SQL Server system-versioned tables).
 - PostgreSQL documentation, "Trigger Functions" (PL/pgSQL); SQLite documentation, "CREATE TRIGGER".
 - OWASP Logging Cheat Sheet (what to log, protection of logs).
-- RFC 6962, *Certificate Transparency* (Merkle-tree append-only logs).
+- RFC 9162, *Certificate Transparency Version 2.0* (Merkle-tree append-only logs; obsoletes RFC 6962).
+- PostgreSQL 18 release notes (`WITHOUT OVERLAPS`, `PERIOD`).

@@ -9,7 +9,7 @@ use_cases:
   - "support offline editing that merges cleanly when the user reconnects"
   - "show live cursors and presence of other editors"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Ellis and Gibbs, 'Concurrency Control in Groupware Systems', SIGMOD 1989"
   - "Shapiro, Preguica, Baquero, Zawirski, 'Conflict-free Replicated Data Types', SSS 2011"
@@ -188,6 +188,7 @@ instead of N.
 - [[design-file-sync]] - whole-file sync with conflicted copies, the coarse-grained alternative
 - [[system-design-interview-framework]] - the procedure this case follows
 - [[offline-first-and-service-workers]] - service workers, local storage and outbox sync for offline web clients
+- [[crdts-and-conflict-resolution]] - data types and rules that merge concurrent writes.
 
 ## References
 - Ellis and Gibbs, "Concurrency Control in Groupware Systems", SIGMOD 1989 (original OT)

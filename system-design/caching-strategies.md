@@ -7,10 +7,11 @@ use_cases:
   - "choose between cache-aside, write-through and write-back for a new service"
   - "prevent a cache stampede when a hot key expires"
   - "decide how to invalidate cached data when the source of truth changes"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
-  - https://redis.io/docs/latest/develop/use/patterns/
+  - https://redis.io/docs/latest/develop/clients/patterns/
+  - https://redis.io/legal/licenses/
   - "Nishtala et al., Scaling Memcache at Facebook, NSDI 2013"
   - "Vattani, Chierichetti, Lowenstein, Optimal Probabilistic Cache Stampede Prevention, VLDB 2015"
   - "Martin Kleppmann, Designing Data-Intensive Applications, ch. 11-12"
@@ -110,6 +111,7 @@ if __name__ == "__main__":
 - **Write-behind**: throughput win, durability loss window; only for data you can afford to lose or can replay.
 - **In-process vs distributed**: in-process is fastest and has no network hop but is per-instance and inconsistent between instances; distributed is shared but adds latency and a failure domain. Often use both (small L1 + Redis L2).
 - **Memcached vs Redis**: Memcached is a simple multi-threaded key-value cache; Redis adds data structures, persistence, replication, scripting. Choose Redis when you need those, Memcached for plain big-object caching.
+- **Redis vs Valkey**: Redis left the BSD license at 7.4; Redis 8 is offered under RSALv2, SSPLv1 or AGPLv3. Valkey is the BSD-licensed Linux Foundation fork of Redis 7.2.4. Core commands match, but newer features diverge, so check the one your provider runs.
 
 ## Gotchas
 - Caching errors or empty results with the same TTL as good data.
@@ -131,10 +133,13 @@ if __name__ == "__main__":
 - [[design-search-autocomplete]] - case study: caching precomputed prefix responses.
 - [[probabilistic-data-structures]] - Bloom filter in front of the cache to reject keys that never existed.
 - [[frontend-state-management]] - the browser-side query cache: stale-while-revalidate, dedupe and invalidation.
+- [[http-caching]] - Cache-Control, ETag and conditional request semantics.
+- [[design-leaderboard]] - rank queries over tens of millions of scores.
 - See also (AI KB): [Prompt caching and cost](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/llm-apps/prompt-caching-and-cost.md) and [Cost and latency](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/cost-and-latency.md) - provider prompt caching and semantic caching of LLM responses.
 
 ## References
-- Redis patterns docs: https://redis.io/docs/latest/develop/use/patterns/
+- Redis patterns docs: https://redis.io/docs/latest/develop/clients/patterns/
+- Redis licenses: https://redis.io/legal/licenses/
 - Nishtala et al., "Scaling Memcache at Facebook", NSDI 2013.
 - Vattani et al., "Optimal Probabilistic Cache Stampede Prevention", VLDB 2015.
 - Kleppmann, *Designing Data-Intensive Applications*.

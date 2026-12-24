@@ -8,7 +8,9 @@
 - [API versioning and evolution](apis/api-versioning-and-evolution.md): Once clients you do not control depend on your API, every change is a compatibility question.
 - [GraphQL](apis/graphql.md): GraphQL is a query language and runtime for APIs where the client sends a query describing the exact shape of data it wants, against a strongly typed schema, usually through one HTTP endpoint.
 - [gRPC and Protocol Buffers](apis/grpc-and-protobuf.md): Protocol Buffers (protobuf) is a compact, schema-first binary serialisation format with generated code; gRPC is an RPC framework that uses protobuf over HTTP/2 to give typed unary and streaming calls across languages.
+- [HTTP caching and conditional requests](apis/http-caching.md): HTTP has caching built in: a response says who may store it and for how long (`Cache-Control`), and carries a validator (`ETag` or `Last-Modified`) with which a client can ask "has this changed?" and get an empty `304`.
 - [Long-running operations and async request-reply](apis/long-running-operations.md): When work takes longer than a client, proxy or load balancer will wait, the API should accept the request, return `202 Accepted` at once with a link to an operation (job) resource, and let the client poll that resource, or receive a callback, until the work succeeds or fails.
+- [MCP servers and APIs for AI agents](apis/mcp-and-agent-facing-apis.md): The Model Context Protocol (MCP) is an open JSON-RPC protocol through which an AI application discovers and calls tools and reads data offered by a server, so one integration works with many agents.
 - [Pagination, filtering and sorting](apis/pagination-filtering-sorting.md): List endpoints must never return unbounded results.
 - [REST API design](apis/rest-api-design.md): REST-style HTTP APIs expose resources (nouns) at stable URLs and manipulate them with standard methods and status codes.
 - [Webhooks](apis/webhooks.md): A webhook is an HTTP callback: when something happens in system A, A sends an HTTP POST with an event payload to a URL registered by system B.
@@ -26,11 +28,13 @@
 
 ## case-studies
 
+- [Design an ad click aggregator](case-studies/design-ad-click-aggregator.md): Every ad click is redirected to the advertiser, recorded, and counted per ad and minute for dashboards and billing.
 - [Design a chat system](case-studies/design-chat-system.md): A chat system delivers messages between users in near real time over persistent connections, supports 1:1 and group conversations, stores history, and syncs across devices.
 - [Design a collaborative editor (Google Docs-like)](case-studies/design-collaborative-editor.md): Several users edit the same document at once, each seeing their own typing instantly and everyone else's within a fraction of a second, and all copies must converge to the same content without anyone's edits being lost.
 - [Design a file sync service (Dropbox-like)](case-studies/design-file-sync.md): Users drop files into a folder on one device and the same tree appears on their other devices and on the web, with sharing and version history.
 - [Design a distributed job scheduler](case-studies/design-job-scheduler.md): A job scheduler stores job definitions (one-off at a time, delayed, or recurring on a cron schedule), triggers each run when it is due, hands it to a worker, retries failures and records the outcome.
 - [Design a distributed key-value store](case-studies/design-key-value-store.md): A distributed key-value store exposes `put(key, value)` and `get(key)` over a cluster, partitioning data across nodes and replicating each key for durability and availability.
+- [Design a real-time leaderboard](case-studies/design-leaderboard.md): A leaderboard answers three questions: who is on top, what is my rank, and who is just around me.
 - [Design a metrics and logging pipeline](case-studies/design-metrics-logging-pipeline.md): An observability platform collects **metrics** (numeric time series), **logs** (timestamped events) and often traces from every host and service, ships them through a buffered pipeline, stores them in purpose-built stores, and serves dashboards, queries and alerts.
 - [Design a news feed](case-studies/design-news-feed.md): A news feed shows each user a reverse-chronological or ranked list of recent posts from accounts they follow.
 - [Design a notification system](case-studies/design-notification-system.md): A notification platform accepts "notify this user about X" requests from internal services and delivers them over push (APNs, FCM), SMS, email and in-app channels.
@@ -55,7 +59,9 @@
 - [Database connection pooling](data/database-connection-pooling.md): A connection pool keeps a bounded set of open database connections and lends them to requests, so each request skips the TCP, TLS and authentication handshake and the database sees a controlled number of sessions.
 - [Database indexing](data/database-indexing.md): An index is a separate, ordered (or hashed) structure that lets the database find rows without scanning the whole table.
 - [Graph databases](data/graph-databases.md): A graph database stores entities as nodes and relationships as first-class edges, and answers queries by walking edges (traversal) instead of joining tables.
+- [Data lakehouse and open table formats (Iceberg, Delta Lake, Hudi)](data/lakehouse-and-table-formats.md): A data lake is files in object storage: cheap and open, but a directory of Parquet files has no transactions, no safe schema changes and no cheap way to find the relevant files.
 - [ORMs and the N+1 query problem](data/orm-and-n-plus-one.md): An ORM maps rows to objects so code manipulates models instead of SQL strings.
+- [Query optimization and reading EXPLAIN plans](data/query-optimization-and-explain.md): A SQL query says what you want; the planner picks how to get it by estimating the cost of alternatives from table statistics.
 - [Schema evolution and serialization formats](data/schema-evolution-and-serialization.md): Data outlives the code that wrote it: messages sit in a topic, rows sit in files and object storage, and producers and consumers deploy at different times.
 - [Schema migrations](data/schema-migrations.md): A migration is a versioned, repeatable change to the database schema (and sometimes data), stored in source control and applied by tooling in order.
 - [SQL vs NoSQL](data/sql-vs-nosql.md): "SQL" databases are relational systems with a fixed schema, joins, and ACID transactions.
@@ -84,6 +90,7 @@
 - [Consensus (Raft and Paxos)](distributed-systems/consensus-raft-paxos.md): Consensus lets a group of nodes agree on a value (or an ordered log of values) even when some nodes crash and messages are delayed or lost, as long as a majority is alive and connected.
 - [Consistency models](distributed-systems/consistency-models.md): A consistency model is a contract about which values a read may return given the history of writes across replicas and clients.
 - [Consistent hashing](distributed-systems/consistent-hashing.md): Consistent hashing maps keys and nodes into the same hash space so that when a node is added or removed only about `1/N` of the keys move, instead of nearly all of them as with `hash(key) % N`.
+- [CRDTs and conflict resolution](distributed-systems/crdts-and-conflict-resolution.md): When more than one replica accepts writes (offline devices, several regions, leaderless stores), two of them can change the same data without knowing about each other.
 - [Distributed locks and leader election](distributed-systems/distributed-locks-and-leader-election.md): A distributed lock gives one process at a time the right to act on a shared resource; leader election is the same thing held for a long time by one replica of a service.
 - [Distributed transactions and sagas](distributed-systems/distributed-transactions-and-sagas.md): When one business operation spans several databases or services, you cannot rely on a single ACID transaction.
 - [Durable execution and workflow engines](distributed-systems/durable-execution-and-workflow-engines.md): Durable execution makes a multi-step function survive crashes: every step's result is recorded in a durable history, and after a failure the function is re-run from the top with recorded results replayed instead of re-executed, so it continues exactly where it stopped.
@@ -101,6 +108,7 @@
 - [Browser rendering and Core Web Vitals](frontend/browser-rendering-and-core-web-vitals.md): A browser turns HTML, CSS and JavaScript into pixels through the critical rendering path: parse HTML into the DOM, parse CSS into the CSSOM, combine them into a render tree, compute layout, paint and composite.
 - [Frontend state management (server state, client state, URL state)](frontend/frontend-state-management.md): UI state is not one thing.
 - [Internationalization and localization](frontend/internationalization-and-localization.md): Internationalization (i18n) is designing and building software so it can be adapted to different languages, regions and cultures without code changes; localization (l10n) is the adaptation itself for one target locale: translated text, local formats, and cultural fit.
+- [Micro-frontends](frontend/micro-frontends.md): Micro-frontends split one web product into parts that separate teams build, test and deploy on their own, then compose into one page or site.
 - [Offline-first web apps, service workers and sync](frontend/offline-first-and-service-workers.md): An offline-first app treats the network as an enhancement: it renders from local data, writes changes locally first, and syncs with the server when it can.
 - [Rendering strategies (CSR, SSR, SSG, ISR, streaming, islands)](frontend/rendering-strategies-csr-ssr-ssg.md): A rendering strategy decides where and when a page's HTML is produced: in the browser after JavaScript runs (client-side rendering, CSR), on a server per request (server-side rendering, SSR), once at build time (static site generation, SSG), or at build time with periodic or on-demand regeneration (incremental static regeneration, ISR).
 - [Web performance](frontend/web-performance.md): Front-end performance work is mostly about sending fewer bytes, sending them once, and asking for the important ones first.
@@ -113,6 +121,7 @@
 - [Core data structures and when to pick each](fundamentals/core-data-structures.md): Most performance and correctness problems at the code level reduce to picking the wrong container.
 - [CPU caches and the memory hierarchy](fundamentals/cpu-caches-and-memory-hierarchy.md): Storage is arranged in levels: registers, several levels of CPU cache, main memory, then SSD/disk and the network, each level larger and slower than the one above.
 - [Data compression for engineers](fundamentals/data-compression.md): Lossless compression replaces repeated patterns and predictable bytes with shorter codes, trading CPU time for fewer bytes stored or sent.
+- [DNS for engineers](fundamentals/dns.md): DNS is a distributed, cached database that maps names to records such as IP addresses.
 - [Floating point, decimals and money](fundamentals/floating-point-and-money.md): Binary floating point (IEEE 754 `float`/`double`) stores numbers as a binary fraction times a power of two, so most decimal fractions such as 0.1 cannot be represented exactly and every operation rounds.
 - [Graph algorithms](fundamentals/graph-algorithms.md): Many engineering problems are graphs in disguise: dependencies, networks, routes, social links, state transitions.
 - [Memory and performance engineering](fundamentals/memory-and-performance.md): Performance work is a measurement discipline: find the real bottleneck with a profiler, change one thing, re-measure.
@@ -127,12 +136,14 @@
 - [AI-assisted software development (Claude, ChatGPT, Copilot, coding agents)](practices/ai-assisted-software-development.md): Large language models (Anthropic Claude, OpenAI ChatGPT/Codex, Google Gemini, GitHub Copilot, Cursor and others) can draft code, tests, docs, reviews and migrations, and coding agents can edit a repository and run its commands on their own.
 - [Architecture decision records (ADRs)](practices/architecture-decision-records.md): An ADR is a short, immutable document capturing one significant architectural decision: the context, the options considered, the choice made, and its consequences.
 - [Code review](practices/code-review.md): Code review is a second engineer examining a change before it lands, to catch defects, keep the design coherent, spread knowledge and maintain shared standards.
+- [Systematic debugging](practices/debugging-methodology.md): Debugging is a search for the first place where the program's actual state differs from the expected one.
 - [Documentation practices](practices/documentation-practices.md): Good documentation lets someone other than the author use, operate and change the system without asking.
 - [Estimation and planning](practices/estimation-and-planning.md): Estimation predicts effort or duration under uncertainty; planning turns those predictions into a sequenced, adjustable commitment.
 - [Git workflows and branching](practices/git-workflows-and-branching.md): A branching workflow is the team agreement on where work happens, how it gets to the shared mainline, and how releases are cut.
 - [Monorepo vs polyrepo](practices/monorepo-vs-polyrepo.md): A monorepo keeps many projects (services, libraries, apps) in one version control repository with one history; a polyrepo gives each project its own repository and shares code through versioned packages.
 - [Platform engineering and internal developer platforms](practices/platform-engineering-and-developer-platforms.md): Platform engineering is building and running an internal product, the internal developer platform (IDP), that gives application teams self-service access to the capabilities every service needs: repositories and CI, environments, deployment, databases, secrets, observability and security defaults.
 - [Release versioning and changelogs](practices/release-versioning-and-changelogs.md): A version number is a message to users about what changed and whether upgrading is safe.
+- [Requirements and design docs](practices/requirements-and-design-docs.md): Requirements say what must be true when the work is done; a design doc says how you intend to get there, and why that way and not another.
 - [Technical debt management](practices/technical-debt-management.md): Technical debt is the future cost of past design and implementation shortcuts: extra effort every time you change the affected code.
 
 ## reliability
@@ -160,6 +171,7 @@
 
 - [Background jobs and queues - choosing an approach](scenarios/background-jobs-and-queues.md): Anything the user does not need to wait for should leave the request path: accept the request, record the work durably, return, and let a worker do it.
 - [Choosing a caching strategy](scenarios/choosing-a-caching-strategy.md): Decide three things in order: whether to cache at all (measure and fix the query first), at which layer (browser/HTTP, CDN, in-process, distributed cache, materialised view), and how staleness is bounded (TTL, explicit invalidation, versioned keys, or validation with ETags).
+- [Choosing a compute platform (VMs, containers, Kubernetes, serverless, PaaS)](scenarios/choosing-a-compute-platform.md): The choice is mostly about how much of the platform your team will operate, and only then about technology.
 - [Choosing a database](scenarios/choosing-a-database.md): Pick the database by access patterns, consistency needs, data shape and scale, in that order, then by team familiarity and operational cost.
 - [Choosing a multi-tenancy model](scenarios/choosing-a-multi-tenancy-model.md): Multi-tenancy serves many customers (tenants) from shared software.
 - [Choosing an auth approach](scenarios/choosing-an-auth-approach.md): Split the question in three: who is the caller (a person in a browser, a mobile app, another service, a third-party developer), who proves their identity (you, or an identity provider), and how the proof travels on each request (session cookie, access token, API key, client certificate).
@@ -172,22 +184,25 @@
 
 ## security
 
+- [API security (OWASP API Security Top 10)](security/api-security.md): APIs expose object ids and business actions directly, so their typical flaws are not injection but missing checks: the caller is logged in, yet nobody asked whether this object, field or action is theirs.
 - [Authentication and sessions](security/authentication-and-sessions.md): Authentication proves who a caller is; a session carries that proof across requests.
 - [Authorization models (RBAC, ABAC, ReBAC)](security/authorization-models.md): Authorization decides whether an authenticated principal may perform an action on a resource.
 - [Browser security - same-origin policy, CORS, CSP and security headers](security/browser-security-cors-csp-headers.md): Browsers run code from many sites side by side, so they enforce the same-origin policy: script from one origin cannot read responses or DOM from another.
 - [Cryptography and TLS](security/cryptography-and-tls.md): Applied cryptography for engineers is mostly about choosing the right primitive, using a vetted library with safe defaults, and managing keys.
 - [OAuth 2.0 and OpenID Connect](security/oauth2-and-oidc.md): OAuth 2.0 is a delegation framework: a user (resource owner) lets a client application obtain a limited access token for an API without sharing their password.
 - [OWASP Top 10 (2025 edition)](security/owasp-top-10.md): The OWASP Top 10 is a consensus awareness list of the most critical web application security risks.
+- [Passkeys and WebAuthn](security/passkeys-and-webauthn.md): A passkey is a public-key credential for one website, kept by the user's device or password manager and unlocked with a fingerprint, face or PIN.
 - [Privacy and PII handling](security/privacy-and-pii-handling.md): Personal data is any information about an identifiable person, and handling it well is mostly an engineering problem: collect less, know where it lives, restrict and encrypt it, keep it out of logs, delete it on schedule and on request.
 - [Secrets management](security/secrets-management.md): Secrets are credentials that grant access: API keys, DB passwords, signing keys, tokens, certificates.
 - [Software supply chain security](security/software-supply-chain-security.md): Your software is mostly other people's code, built by tools and pipelines you also did not write.
 - [Threat modeling](security/threat-modeling.md): Threat modeling is structured thinking about what can go wrong in a system before (and while) it is built, so security work targets real risks and is cheap to act on.
+- [Zero trust architecture](security/zero-trust-architecture.md): Zero trust means that network location grants nothing.
 
 ## system-design
 
 - [API gateway and service mesh](system-design/api-gateway-and-service-mesh.md): An **API gateway** is the single entry point for external (north-south) traffic: routing, authentication, rate limiting, TLS termination, request shaping.
 - [Back-of-envelope estimation](system-design/back-of-envelope-estimation.md): Quick order-of-magnitude arithmetic that turns "100M users" into QPS, storage and bandwidth so you can pick an architecture on evidence.
-- [Blob and object storage](system-design/blob-object-storage.md): Object storage (Amazon S3, Google Cloud Storage, Azure Blob, MinIO, Ceph) stores immutable-ish blobs addressed by key in flat buckets, accessed over HTTP.
+- [Blob and object storage](system-design/blob-object-storage.md): Object storage (Amazon S3, Google Cloud Storage, Azure Blob, Ceph) stores immutable-ish blobs addressed by key in flat buckets, accessed over HTTP.
 - [Caching strategies](system-design/caching-strategies.md): A cache stores the result of expensive work (DB query, computation, remote call) in faster memory to cut latency and backend load.
 - [CDN and edge](system-design/cdn-and-edge.md): A content delivery network is a globally distributed set of cache servers (points of presence, PoPs) that serve content from a location near the user and shield the origin.
 - [Geospatial indexing (geohash, quadtree, S2, H3, R-tree)](system-design/geospatial-indexing.md): A B-tree on latitude and a B-tree on longitude cannot answer "what is within 2 km of me" efficiently: each index alone returns a whole stripe of the planet.
@@ -202,6 +217,7 @@
 
 ## testing
 
+- [End-to-end and UI testing](testing/end-to-end-and-ui-testing.md): An end-to-end (E2E) test drives the deployed system the way a user does, usually through a real browser, and checks an outcome the user cares about.
 - [Flaky test handling](testing/flaky-tests.md): A flaky test passes and fails on the same code.
 - [Integration and contract testing](testing/integration-and-contract-testing.md): Integration tests check that your code works with real collaborators: database, message broker, filesystem, HTTP framework.
 - [Mutation testing](testing/mutation-testing.md): Mutation testing measures how good your tests are by deliberately introducing small bugs (mutants) into the code, such as flipping `<` to `<=` or replacing `+` with `-`, and running the suite against each one.

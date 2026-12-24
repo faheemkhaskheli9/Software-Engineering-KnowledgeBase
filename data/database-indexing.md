@@ -8,11 +8,12 @@ use_cases:
   - "understand why the database ignores my index"
   - "reduce write overhead caused by too many indexes"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://use-the-index-luke.com/
   - https://www.postgresql.org/docs/current/indexes.html
-  - https://dev.mysql.com/doc/refman/8.0/en/optimization-indexes.html
+  - https://www.postgresql.org/docs/current/release-18.html
+  - https://dev.mysql.com/doc/refman/8.4/en/mysql-indexes.html
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 3"
 ---
 
@@ -66,9 +67,13 @@ Leftmost-prefix rule for index `(a, b, c)`:
 WHERE a = 1                  -> uses index
 WHERE a = 1 AND b = 2        -> uses index
 WHERE a = 1 AND c = 3        -> uses a only, c filtered after
-WHERE b = 2                  -> cannot use efficiently
+WHERE b = 2                  -> cannot use efficiently (exception: skip scan, below)
 WHERE a > 1 AND b = 2        -> range on a stops use of b for seeking
 ```
+
+Skip scan (Postgres 18+, and MySQL for some query shapes) can use the index without a
+condition on `a` by probing each distinct value of `a`. It pays off only when
+`a` has few distinct values, so still put the filtered columns first.
 
 Partial and expression indexes:
 ```sql
@@ -94,7 +99,7 @@ Reading a plan: look for Seq Scan on big tables, big gaps between estimated and 
 - Duplicate or redundant indexes: `(a)` is redundant when `(a, b)` exists. Audit with `pg_stat_user_indexes` (unused indexes show `idx_scan = 0`).
 - The planner may legitimately choose a seq scan if it reads a large fraction of the table. Do not force it; check statistics first.
 - Indexes do not fix N+1 query patterns; reduce query count first (see [[orm-and-n-plus-one]]).
-- Random UUID primary keys on clustered engines cause page splits and cache misses; consider time-ordered IDs (see [[unique-id-generation]]).
+- Random UUID primary keys on clustered engines cause page splits and cache misses; consider time-ordered IDs such as UUIDv7 (`uuidv7()` is built into Postgres 18+; see [[unique-id-generation]]).
 
 ## Related
 - [[orm-and-n-plus-one]] - the other common cause of slow data access
@@ -104,9 +109,11 @@ Reading a plan: look for Seq Scan on big tables, big gaps between estimated and 
 - [[unique-id-generation]] - key choice affects index locality
 - [[storage-engines-btree-lsm]] - the B-tree and LSM engines underneath indexes, with WAL and compaction
 - [[geospatial-indexing]] - 2D indexes (GiST/R-tree, geohash) for location queries
+- [[query-optimization-and-explain]] - reading the plan to see whether and why an index is used.
 
 ## References
 - Markus Winand, Use The Index, Luke: https://use-the-index-luke.com/
 - PostgreSQL indexes chapter: https://www.postgresql.org/docs/current/indexes.html
-- MySQL optimization and indexes: https://dev.mysql.com/doc/refman/8.0/en/optimization-indexes.html
+- PostgreSQL 18 release notes (B-tree skip scan, `uuidv7()`): https://www.postgresql.org/docs/current/release-18.html
+- MySQL, How MySQL Uses Indexes: https://dev.mysql.com/doc/refman/8.4/en/mysql-indexes.html
 - Kleppmann, Designing Data-Intensive Applications, chapter 3.

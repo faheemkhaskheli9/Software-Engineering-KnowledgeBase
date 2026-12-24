@@ -9,7 +9,7 @@ use_cases:
   - "set team conventions for function size, parameters and formatting"
   - "review a PR where the logic is right but unreadable"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Clean Code, Robert C. Martin"
   - "A Philosophy of Software Design, John Ousterhout"
@@ -60,16 +60,17 @@ After: names, types, no magic numbers, no flag argument.
 
 ```python
 from dataclasses import dataclass
+from decimal import Decimal
 
-VAT_RATE = 0.20
+VAT_RATE = Decimal("0.20")             # exact decimals for money, not float
 ACTIVE = 1
 
 @dataclass(frozen=True)
 class Product:
-    price: float
+    price: Decimal
     status: int
 
-def prices_with_vat(products: list[Product]) -> list[float]:
+def prices_with_vat(products: list[Product]) -> list[Decimal]:
     return [p.price * (1 + VAT_RATE) for p in products if p.status == ACTIVE]
 ```
 

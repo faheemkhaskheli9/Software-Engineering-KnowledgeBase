@@ -9,7 +9,7 @@ use_cases:
   - "document trade-offs for a build-vs-buy or framework choice in the repo"
   - "audit why the system looks the way it does after the original authors left"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions
   - https://adr.github.io/
@@ -173,6 +173,7 @@ revisit it (a trigger such as "if write QPS exceeds one primary").
 - [[sql-vs-nosql]] - another high-cost-to-reverse choice commonly recorded
 - [[system-design-interview-framework]] - trade-off articulation uses the same context/options/decision shape
 - [[code-review]] - ADRs are proposed and debated as pull requests
+- [[requirements-and-design-docs]] - testable requirements and a proposal before building.
 
 ## References
 - Michael Nygard, "Documenting Architecture Decisions" (2011): https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions

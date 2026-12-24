@@ -8,7 +8,7 @@ use_cases:
   - "build denormalized read views fed from a write model"
   - "decide whether event sourcing is worth it for our domain"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/CQRS.html
   - https://martinfowler.com/eaaDev/EventSourcing.html
@@ -118,7 +118,7 @@ Operational notes: keep command-side reads on the event store (strong consistenc
 
 ## Gotchas
 - **Events are forever.** A badly named or modeled event persists; schema changes need upcasters and discipline ([[api-versioning-and-evolution]]).
-- **Do not put commands behind event handlers' side effects:** replaying a projection must not resend emails or charge cards. Separate pure projections from reactions.
+- **Keep side effects out of projections:** replaying a projection must not resend emails or charge cards. Separate pure projections from reactions.
 - **Eventual consistency leaks into UX** and into validation that spans aggregates; see [[distributed-transactions-and-sagas]].
 - **Projection bugs** are fixed by rebuild, which needs spare capacity and a swap strategy (build new, cut over).
 - **Using event sourcing as integration bus:** internal domain events differ from published integration events; map between them ([[event-driven-architecture]]).

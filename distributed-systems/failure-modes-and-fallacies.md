@@ -8,10 +8,10 @@ use_cases:
   - "choose timeouts and failure detectors that avoid both false alarms and long outages"
   - "write a failure-mode table for a design doc before building a multi-service feature"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Deutsch and Gosling, The Eight Fallacies of Distributed Computing https://nighthacks.com/jag/res/Fallacies.html"
-  - "Kleppmann, Designing Data-Intensive Applications, ch. 8 (The Trouble with Distributed Systems)"
+  - "Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 8 (The Trouble with Distributed Systems)"
   - "Huang et al., Gray Failure: The Achilles' Heel of Cloud-Scale Systems (HotOS 2017) https://www.microsoft.com/en-us/research/publication/gray-failure-achilles-heel-cloud-scale-systems/"
   - "Bailis and Kingsbury, The Network is Reliable (ACM Queue 2014) https://queue.acm.org/detail.cfm?id=2655736"
   - "Hayashibara et al., The Phi Accrual Failure Detector (2004)"
@@ -113,7 +113,7 @@ Checklist of defences:
 ## Gotchas
 - "The network is reliable": packet loss, partitions and delays happen in cloud networks regularly. Plan for them.
 - Timeout means "unknown outcome", not "failed". Treating it as failure causes double charges and lost updates.
-- Retries at several layers multiply (3 retries x 3 layers = 27 requests). Retry at one layer, or use budgets.
+- Retries at several layers multiply (3 attempts at each of 3 layers = up to 27 requests). Retry at one layer, or use budgets.
 - Health check says OK but the node is slow or its dependency is down (gray failure); load balancers keep sending traffic.
 - Clock assumptions: leases and "my timestamp is later" break under skew ([[time-clocks-and-ordering]]).
 - Testing only the happy path and clean crashes; real failures are slow, partial and intermittent.
@@ -132,6 +132,6 @@ Checklist of defences:
 
 ## References
 - Deutsch and Gosling, The Eight Fallacies of Distributed Computing.
-- Kleppmann, Designing Data-Intensive Applications, ch. 8.
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 8.
 - Huang et al., Gray Failure (HotOS 2017); Bailis and Kingsbury, The Network is Reliable (ACM Queue 2014).
 - Hayashibara et al., The Phi Accrual Failure Detector (2004).

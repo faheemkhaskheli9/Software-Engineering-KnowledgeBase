@@ -9,7 +9,7 @@ use_cases:
   - "merge or deduplicate large sorted datasets efficiently"
   - "decide whether a problem needs DP, greedy or brute force"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Introduction to Algorithms (CLRS), Cormen et al."
   - "The Algorithm Design Manual, Steven Skiena"
@@ -60,22 +60,25 @@ def longest_unique(s):
 assert longest_unique("abcabcbb") == 3
 ```
 
-Binary search on the answer: smallest worker count that finishes tasks by a deadline.
+Binary search on the answer: smallest daily capacity that ships packages, in order, by a deadline.
 
 ```python
-def min_workers(task_minutes, deadline):
-    def feasible(w):                      # monotonic: more workers never hurts
-        loads = [0] * w
-        for t in sorted(task_minutes, reverse=True):
-            i = loads.index(min(loads))   # greedy assignment
-            loads[i] += t
-        return max(loads) <= deadline
-    lo, hi = 1, len(task_minutes)
+def min_capacity(weights, days):
+    def feasible(cap):                    # monotonic: more capacity never hurts
+        used, load = 1, 0
+        for w in weights:
+            if load + w > cap:            # start a new day
+                used, load = used + 1, 0
+            load += w
+        return used <= days
+    lo, hi = max(weights), sum(weights)
     while lo < hi:
         mid = (lo + hi) // 2
         if feasible(mid): hi = mid
         else: lo = mid + 1
     return lo
+
+assert min_capacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days=5) == 15
 ```
 
 Dynamic programming: edit distance, O(m*n) time, O(n) space.
@@ -143,7 +146,7 @@ enumerate all?         -> backtracking + pruning
 - **Readability vs speed:** an O(n^2) solution on 1,000 items that is obvious usually beats an opaque O(n log n) one.
 
 ## Gotchas
-- Binary search off-by-one errors: fix the invariant (`lo` is infeasible/`hi` is feasible) and use `mid = lo + (hi - lo) // 2` in fixed-width languages. Python has `bisect`.
+- Binary search off-by-one errors: fix the invariant (`hi` is feasible, everything below `lo` is infeasible) and use `mid = lo + (hi - lo) // 2` in fixed-width languages. Python has `bisect`.
 - Sliding window needs the window state to be updatable in O(1); if you need a min/max of the window use a monotonic deque.
 - DP state that includes too much (e.g. whole lists) explodes; the state must be small and hashable.
 - Dijkstra fails with negative edges; use Bellman-Ford. BFS fails on weighted graphs.

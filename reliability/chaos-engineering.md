@@ -9,7 +9,7 @@ use_cases:
   - "run a fault-injection experiment in production with a small blast radius and an abort switch"
   - "verify that losing one availability zone or one node does not take the service down"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://principlesofchaos.org/
   - https://www.oreilly.com/library/view/chaos-engineering/9781492043850/

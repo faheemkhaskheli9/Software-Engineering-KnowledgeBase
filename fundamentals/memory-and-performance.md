@@ -9,11 +9,12 @@ use_cases:
   - "process a file larger than memory without crashing"
   - "explain p99 latency spikes that averages do not show"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Systems Performance, Brendan Gregg, 2nd ed."
   - "https://docs.python.org/3/library/profile.html"
   - "https://docs.python.org/3/library/tracemalloc.html"
+  - "https://peps.python.org/pep-0799/"
   - "What Every Programmer Should Know About Memory, Ulrich Drepper - https://people.freebsd.org/~lstewart/articles/cpumemory.pdf"
   - "The Tail at Scale, Dean and Barroso, CACM 2013"
 ---
@@ -26,7 +27,7 @@ Performance work is a measurement discipline: find the real bottleneck with a pr
 ## Key concepts
 - **Latency vs throughput:** time per operation vs operations per second. They trade off (batching raises throughput and latency).
 - **Percentiles, not averages:** report p50, p95, p99. Tail latency dominates user experience and compounds across fan-out calls (The Tail at Scale).
-- **Amdahl's law:** speeding up a fraction p of the work by factor s yields at most 1 / ((1 - p) + p/s) overall. Optimizing a 5% hot spot cannot give more than 5%.
+- **Amdahl's law:** speeding up a fraction p of the work by factor s yields at most 1 / ((1 - p) + p/s) overall. Optimizing a 5% hot spot cannot cut total time by more than 5%.
 - **Memory hierarchy:** each level is roughly an order of magnitude or more slower than the one above (CPU cache, RAM, SSD, network). The exact figures vary by hardware; the shape is what matters.
 - **Cache locality:** sequential access over contiguous memory is fast (prefetching, cache lines); pointer chasing is slow. Arrays and columnar layouts beat scattered objects.
 - **Allocation cost:** many small short-lived objects stress the allocator and garbage collector. Reuse buffers, avoid needless copies.
@@ -61,7 +62,8 @@ def work():
 
 cProfile.run("work()", "prof.out")
 pstats.Stats("prof.out").sort_stats("cumulative").print_stats(10)
-# For production sampling without code changes: py-spy (external tool)
+# Python 3.15 moves this to profiling.tracing (cProfile stays as an alias; `profile` is deprecated)
+# For production sampling without code changes: py-spy (external), or profiling.sampling in 3.15+
 ```
 
 Memory snapshot diff:

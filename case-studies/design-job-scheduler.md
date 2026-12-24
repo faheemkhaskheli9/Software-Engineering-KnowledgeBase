@@ -9,7 +9,7 @@ use_cases:
   - "build a task queue on Postgres with leases and SKIP LOCKED instead of adding a broker"
   - "practice the job scheduler system design interview question end to end"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/distributed-periodic-scheduling/
   - https://queue.acm.org/detail.cfm?id=2745840
@@ -78,10 +78,10 @@ worker API (internal): claim(n, lease_s) -> runs; heartbeat(run_id, token); comp
 ### 4. Data model
 ```
 jobs(job_id PK, tenant_id, schedule, tz, payload, policy..., next_fire_at, version)
-runs(run_id PK, job_id, scheduled_for, state, attempt, lease_owner, lease_until,
+runs(run_id PK, job_id, scheduled_for, next_attempt_at, state, attempt, lease_owner, lease_until,
      fence, result, error, created_at)
      UNIQUE (job_id, scheduled_for)           -- one run per firing, makes triggering idempotent
-     INDEX (state, scheduled_for)             -- the due-work query
+     INDEX (state, next_attempt_at)           -- the due-work query; starts equal to scheduled_for
 ```
 `UNIQUE(job_id, scheduled_for)` is the key trick: two schedulers that both try
 to create the same firing get a constraint violation instead of a duplicate run.
@@ -154,7 +154,7 @@ assert complete(1, c[1], "ok")
 - Use the DB or leader's clock, not each worker's, for due checks ([[time-clocks-and-ordering]]).
 
 ### 8. Deep dive C: retries, timeouts and dead letters
-- Retry with exponential backoff and jitter by writing a new `scheduled_for` for the next attempt; after `max_attempts` move the run to `dead` and alert ([[resilience-patterns]]).
+- Retry with exponential backoff and jitter by moving `next_attempt_at` (never `scheduled_for`, which identifies the firing in the unique key); after `max_attempts` move the run to `dead` and alert ([[resilience-patterns]]).
 - Timeout: lease length >= job timeout; long jobs heartbeat to extend the lease.
 - `concurrency=forbid`: before starting, check no other run of the job is `running`; with leases this is a soft guarantee, so jobs that must never overlap also take a fenced lock on the resource they modify.
 - Results and logs go to object storage for big outputs; the run row keeps a pointer ([[blob-object-storage]]).

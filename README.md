@@ -6,7 +6,8 @@ can look things up before they build.
 
 - **Start here:** [INDEX.md](INDEX.md) lists every topic by category with its tags, use cases and verified date.
 - **Terms:** [glossary.md](glossary.md) defines common terms and links each to its topic.
-- **For LLM tools:** [llms.txt](llms.txt) is a one-line-per-topic list.
+- **Search:** `python kb.py search "your question"` ranks topic sections offline, with no install.
+- **For LLM tools:** [llms.txt](llms.txt) is a one-line-per-topic list; `python kb.py export` writes every section as JSONL for retrieval systems.
 - **By problem:** [scenarios/](scenarios/) maps a requirement to the recommended approach.
 - **Design practice:** [case-studies/](case-studies/) holds worked system designs.
 - **For agents:** [AGENTS.md](AGENTS.md) explains how to consult and extend the base.
@@ -29,7 +30,7 @@ Key concepts, When to use, How it works, Trade-offs, Gotchas, Related, Reference
 Copy [_template.md](_template.md) to start a topic, then run
 `python build_index.py` to regenerate `INDEX.md` and `llms.txt` and check
 `[[links]]`, and `python check_code.py` to compile and run the Python
-examples. CI runs both on every push.
+examples. CI runs both on every push, the examples in an isolated container.
 
 ## Related knowledge base
 

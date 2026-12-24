@@ -9,10 +9,13 @@ use_cases:
   - "choose between a hand-written job table, a saga orchestrator and a workflow engine such as Temporal or Step Functions"
   - "deploy a new version of workflow code while old runs are still in flight"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://docs.temporal.io/workflows
   - https://docs.temporal.io/activities
+  - https://docs.temporal.io/workflow-execution/workflowid-runid
+  - https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html
+  - https://aws.amazon.com/about-aws/whats-new/2025/12/lambda-durable-multi-step-applications-ai-workflows
   - https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html
   - https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-code-constraints
   - "Hector Garcia-Molina and Kenneth Salem, Sagas, SIGMOD 1987"
@@ -25,7 +28,8 @@ Durable execution makes a multi-step function survive crashes: every step's
 result is recorded in a durable history, and after a failure the function is
 re-run from the top with recorded results replayed instead of re-executed, so
 it continues exactly where it stopped. Workflow engines (Temporal, Cadence,
-AWS Step Functions, Azure Durable Functions, Restate and similar) package this
+AWS Step Functions, AWS Lambda durable functions, Azure Durable Functions,
+Restate and similar) package this
 with retries, durable timers that can wait for days, signals from outside and
 visibility into every run. Use one when a business process spans many steps,
 services and long waits, and the alternative is a hand-built web of queues,
@@ -65,11 +69,12 @@ status columns and cron jobs.
 - **History size**: every event is kept, so very long or looping workflows
   periodically restart themselves with fresh history (Temporal's
   Continue-As-New) instead of growing forever.
-- **Code-first vs definition-first**: Temporal, Cadence, Durable Functions and
-  Restate let you write workflows as ordinary code; Step Functions uses a JSON
+- **Code-first vs definition-first**: Temporal, Cadence, Durable Functions,
+  Lambda durable functions and Restate let you write workflows as ordinary code; Step Functions uses a JSON
   state-machine definition (Amazon States Language) with Standard workflows
-  for long-running, exactly-once state transitions and Express workflows for
-  short, high-rate, at-least-once runs.
+  for long-running (up to a year), exactly-once state transitions and Express
+  workflows for short (up to five minutes), high-rate runs: at-least-once when
+  started asynchronously, at-most-once when synchronous.
 
 ## When to use / scenarios
 - A process with several steps across services that must finish or be
@@ -305,7 +310,9 @@ class Fulfil:
   per-step bookkeeping costs far more than a plain queue.
 - Workflow IDs chosen at random: starting the same business process twice
   creates two runs. Use a business key (order ID) as the workflow ID so
-  duplicate starts are rejected.
+  duplicate starts are rejected. In Temporal the default only blocks a start
+  while that ID is running; set the reuse policy to reject duplicates if a
+  closed run must also block it (checked only within the retention period).
 
 ## Related
 - [[distributed-transactions-and-sagas]] - compensation logic that workflow engines usually orchestrate.

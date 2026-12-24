@@ -8,7 +8,7 @@ use_cases:
   - "our app stores sessions and uploads on local disk and breaks when we add a second instance"
   - "checklist for making a service cloud-ready and horizontally scalable"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://12factor.net/
   - https://www.oreilly.com/library/view/beyond-the-twelve-factor/9781492042631/
@@ -36,6 +36,8 @@ The twelve factors, with the practical meaning:
 10. **Dev/prod parity**: keep gaps small in time (deploy often), people (developers deploy), and tools (same DB engine locally, not SQLite vs Postgres).
 11. **Logs**: write unbuffered event streams to stdout; the platform routes and stores them.
 12. **Admin processes**: run one-off tasks (migrations, consoles) as processes from the same release, not ad hoc on a server.
+
+The manifesto is now community-maintained and an updated text is being drafted in the open (github.com/twelve-factor/twelve-factor); the factors above are the published version.
 
 Commonly cited extensions ("beyond twelve-factor"): API-first, telemetry/observability, authentication and authorization as concerns, health endpoints.
 

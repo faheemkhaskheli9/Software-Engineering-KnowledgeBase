@@ -8,11 +8,15 @@ use_cases:
   - "decide whether Lambda-style functions or containers fit our API workload"
   - "reduce ops burden for a small team by using managed building blocks"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/serverless.html
   - https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
-  - https://cloud.google.com/functions/docs/concepts/overview
+  - https://docs.aws.amazon.com/lambda/latest/dg/lambda-managed-instances-runtimes.html
+  - https://docs.cloud.google.com/run/docs/about-concurrency
+  - https://aws.amazon.com/about-aws/whats-new/2025/12/lambda-durable-multi-step-applications-ai-workflows
+  - https://aws.amazon.com/blogs/compute/announcing-30-minute-timeout-for-on-demand-aws-lambda-event-functions/
+  - https://cloud.google.com/blog/products/serverless/google-cloud-functions-is-now-cloud-run-functions
   - https://learn.microsoft.com/en-us/azure/azure-functions/functions-overview
   - https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/welcome.html
 ---
@@ -20,14 +24,14 @@ sources:
 # Serverless architecture
 
 ## Summary
-Serverless means you run code and use managed services without provisioning or patching servers; the platform scales to demand, including to zero, and bills by use. Two flavors: Functions-as-a-Service (Lambda, Cloud Functions, Azure Functions) triggered by events, and Backend-as-a-Service (managed databases, auth, queues, storage). It trades control and predictability for operational simplicity and elastic cost.
+Serverless means you run code and use managed services without provisioning or patching servers; the platform scales to demand, including to zero, and bills by use. Two flavors: Functions-as-a-Service (AWS Lambda, Google Cloud Run functions, Azure Functions) triggered by events, and Backend-as-a-Service (managed databases, auth, queues, storage). It trades control and predictability for operational simplicity and elastic cost.
 
 ## Key concepts
 - **Function**: stateless handler invoked per event (HTTP via gateway, queue message, object upload, schedule, stream record). Each invocation may run on a fresh or reused instance.
 - **Cold start**: the extra latency when a new execution environment initializes (runtime start, code load, your init). Warm instances reuse state between invocations.
 - **Stateless compute, external state.** Anything durable lives in a database, object store, or queue; in-memory state is only a cache.
-- **Concurrency model**: typically one request per instance per time; platforms scale by adding instances, and have concurrency limits and per-account quotas (check provider docs; they change).
-- **Execution limits**: maximum duration, memory, payload size, and package size are bounded and provider-specific. Long jobs need other tools (containers, workflow services).
+- **Concurrency model**: classic FaaS runs one request per instance at a time; Cloud Run and Lambda Managed Instances can send several to one instance, so shared state must then be concurrency-safe. Platforms scale by adding instances, and have concurrency limits and per-account quotas (check provider docs; they change).
+- **Execution limits**: maximum duration, memory, payload size, and package size are bounded and provider-specific. Long jobs need other tools (containers, workflow services, or durable functions that checkpoint and suspend between steps). Limits change: in 2026 AWS raised the 15-minute Lambda timeout for some event-driven invocations, so read the current docs instead of assuming it.
 - **Event sources and retries**: async triggers retry on failure, so handlers must be idempotent ([[idempotency-and-exactly-once]]); failed events go to a dead-letter queue.
 - **Pay per use**: billed on invocations, duration times memory, plus the managed services around it. Cheap at low or bursty load; can exceed container cost at steady high load.
 - **Serverless containers** (Cloud Run, Fargate, Container Apps) bridge the gap: any container image, scale-to-zero or minimal, per-request or per-second billing.
@@ -113,8 +117,10 @@ Design heuristics: small, single-purpose functions; compose with managed workflo
 - [[capacity-planning-and-autoscaling]] - concurrency limits and cost modeling.
 - [[choosing-communication-style]] - how functions should talk to each other.
 - [[cloud-cost-optimization]] - unit economics and when pay-per-use stops being cheaper.
+- [[choosing-a-compute-platform]] - VMs, containers, Kubernetes, functions or PaaS.
 
 ## References
 - Mike Roberts, "Serverless Architectures" (martinfowler.com).
 - AWS Lambda Developer Guide and Serverless Applications Lens (AWS Well-Architected).
-- Google Cloud Functions / Cloud Run documentation; Azure Functions documentation.
+- AWS, "Lambda durable functions" (December 2025), "30-minute timeout for on-demand Lambda event functions" (2026) and Lambda Managed Instances documentation.
+- Google Cloud, "Cloud Functions is now Cloud Run functions" (2024); Azure Functions documentation.

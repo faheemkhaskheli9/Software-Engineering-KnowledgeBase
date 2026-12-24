@@ -8,9 +8,11 @@ use_cases:
   - "keep a search index in sync with the primary database"
   - "decide between Postgres full-text search and Elasticsearch/OpenSearch"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
-  - https://nlp.stanford.edu/IR-book/information-retrieval-book.html
+  - "Manning, Raghavan and Schuetze, Introduction to Information Retrieval, Cambridge University Press, 2008"
+  - https://www.elastic.co/docs/manage-data/data-store/near-real-time-search
+  - https://www.elastic.co/blog/elasticsearch-is-open-source-again
   - https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html
   - https://www.postgresql.org/docs/current/textsearch.html
   - https://lucene.apache.org/core/documentation.html
@@ -34,7 +36,7 @@ index is a **derived, eventually consistent copy** of your source of truth.
 - **Filters vs queries**: filters (exact, cached, no scoring) narrow results; queries score. Use filters for category, price, tenant.
 - **Facets/aggregations**: counts per attribute for UI filters.
 - **Sharding and replicas**: index split into primary shards; replicas for availability and read throughput. Shard count is fixed at index creation in Elasticsearch (reindex or split to change).
-- **Near-real-time**: documents become searchable after a refresh (default about 1s in Elasticsearch), not immediately.
+- **Near-real-time**: documents become searchable after a refresh (by default every second in Elasticsearch, but only on indices searched in the last 30 seconds), not immediately.
 - **Typeahead**: prefix lookups via edge n-grams, completion suggester (FST) or a trie with top-K per node.
 - **Vector / hybrid search**: embeddings with approximate nearest neighbours (HNSW), often combined with BM25; see the AI knowledge base for the model side.
 
@@ -118,7 +120,7 @@ Precompute top-K completions per prefix from query logs (offline job), store in 
 - **Relevance vs latency**: richer scoring, fuzziness and rescoring cost CPU; use two-phase retrieval (cheap candidate generation, expensive rerank on top N).
 - **Shard count**: too few limits scale; too many wastes memory and slows queries (per-shard overhead). Size shards by data volume, not by guess; time-based indices for logs.
 - **Freshness vs indexing throughput**: lower refresh interval increases segment churn; bulk loads benefit from disabling refresh temporarily.
-- **Self-managed vs hosted** (Elastic Cloud, OpenSearch Service, Algolia, Typesense Cloud): hosted trades cost for operations. Licence differences between Elasticsearch and OpenSearch matter for some organisations; check current terms.
+- **Self-managed vs hosted** (Elastic Cloud, OpenSearch Service, Algolia, Typesense Cloud): hosted trades cost for operations. Licences differ: OpenSearch is Apache 2.0; Elasticsearch source is offered under AGPLv3 (added in 2024), SSPL or the Elastic License 2.0, and its default distribution uses the Elastic License.
 
 ## Gotchas
 - Treating the search index as source of truth; always be able to rebuild it.
@@ -143,7 +145,9 @@ Precompute top-K completions per prefix from query logs (offline job), store in 
 - See also (AI KB): [RAG basics](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/llm-apps/rag-basics.md) and [Vector databases](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/llm-apps/vector-databases.md) - semantic and hybrid search feeding an LLM.
 
 ## References
-- Manning, Raghavan, Schutze, *Introduction to Information Retrieval*: https://nlp.stanford.edu/IR-book/information-retrieval-book.html
+- Manning, Raghavan, Schutze, *Introduction to Information Retrieval*, Cambridge University Press, 2008.
 - Elasticsearch reference: https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html
+- Elasticsearch near real-time search (refresh): https://www.elastic.co/docs/manage-data/data-store/near-real-time-search
+- Elastic, AGPL license option: https://www.elastic.co/blog/elasticsearch-is-open-source-again
 - PostgreSQL full text search: https://www.postgresql.org/docs/current/textsearch.html
 - Robertson and Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond" (2009).

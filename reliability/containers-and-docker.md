@@ -9,13 +9,14 @@ use_cases:
   - make containers run as non-root with proper signal handling and healthchecks
   - understand what a container actually is versus a virtual machine
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://docs.docker.com/build/building/best-practices/
   - https://docs.docker.com/build/building/multi-stage/
   - https://docs.docker.com/compose/
   - https://opencontainers.org/
   - https://docs.docker.com/engine/security/
+  - https://github.com/docker-library/postgres/pull/1259
 ---
 
 # Containers and Docker
@@ -47,13 +48,13 @@ Production-quality multi-stage Dockerfile for a Python app:
 
 ```dockerfile
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 ENV PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /build
 COPY requirements.txt .
 RUN python -m venv /opt/venv && /opt/venv/bin/pip install -r requirements.txt
 
-FROM python:3.12-slim AS runtime
+FROM python:3.14-slim AS runtime
 ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1
 RUN useradd --system --uid 10001 --no-create-home app
 WORKDIR /app
@@ -68,6 +69,7 @@ CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
 Notes on that file:
 - Dependencies copy and install before source code, so code edits do not invalidate the dependency layer.
 - Exec-form `CMD [...]` makes the app PID 1 so it receives SIGTERM; shell form wraps it in `sh -c` and swallows signals.
+- Kubernetes ignores `HEALTHCHECK`; define probes in the pod spec there (see [[health-checks-and-graceful-shutdown]]).
 - Non-root `USER` limits damage from a compromise.
 - Keep a `.dockerignore` (`.git`, `.venv`, `__pycache__`, `*.env`, tests data) so the build context is small and secrets stay out.
 
@@ -113,6 +115,7 @@ Hardening checklist: pin base images by version (digest for strict reproducibili
 - `localhost` inside a container is the container, not the host; services reach each other by Compose service name or cluster DNS.
 - `depends_on` without health conditions only orders start, not readiness.
 - Logs belong on stdout/stderr, not files inside the container (see [[twelve-factor-app]] and [[observability-logs-metrics-traces]]).
+- Bumping the `postgres` image to 18 or later: its data directory is now version-specific and the volume moved, so mount `/var/lib/postgresql`, not `/var/lib/postgresql/data`. A major-version bump also needs `pg_upgrade` or dump and restore.
 - Unbounded log drivers fill disks; configure rotation.
 - `COPY . .` before dependency install busts the cache on every edit.
 - Time zone, locale and CA certificates are often missing in minimal images, causing odd TLS or date bugs.
@@ -124,6 +127,7 @@ Hardening checklist: pin base images by version (digest for strict reproducibili
 - [[secrets-management]] - how to get secrets into containers without baking them in.
 - [[infrastructure-as-code]] - provisioning the hosts and registries containers run on.
 - [[memory-and-performance]] - understanding memory limits and process behavior inside cgroups.
+- [[choosing-a-compute-platform]] - VMs, containers, Kubernetes, functions or PaaS.
 
 ## References
 - Docker build best practices: https://docs.docker.com/build/building/best-practices/
@@ -131,3 +135,4 @@ Hardening checklist: pin base images by version (digest for strict reproducibili
 - Docker Compose documentation: https://docs.docker.com/compose/
 - Docker engine security: https://docs.docker.com/engine/security/
 - Open Container Initiative: https://opencontainers.org/
+- Docker `postgres` image, version-specific `PGDATA` from 18: https://github.com/docker-library/postgres/pull/1259

@@ -9,7 +9,7 @@ use_cases:
   - "show online/offline presence and typing indicators at scale"
   - "store and search years of message history cheaply"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 12 'Design a Chat System'"
   - "Designing Data-Intensive Applications (Martin Kleppmann), 2017"
@@ -120,7 +120,8 @@ See [[message-queues-and-streams]], [[load-balancing]], [[api-gateway-and-servic
 5. Receivers ack delivery; the server records `last_seq_delivered`. Offline
    devices simply pull `after_seq` when they reconnect (and get a push notification).
 6. Client detects gaps in `seq` and requests the missing range, so loss on the
-   push path heals itself.
+   push path heals itself. Heartbeats carry the latest `seq` too, otherwise a
+   lost last message goes unnoticed until the next one.
 
 ```python
 def handle_send(msg):

@@ -9,7 +9,7 @@ use_cases:
   - "review output changes in a pull request as a readable diff"
   - "stop a snapshot suite from becoming a rubber stamp that everyone regenerates"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Working Effectively with Legacy Code, Michael Feathers (characterization tests)"
   - "Jest snapshot testing docs - https://jestjs.io/docs/snapshot-testing"

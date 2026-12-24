@@ -9,7 +9,7 @@ use_cases:
   - "split the system into cells so one bad deploy or poison request cannot take down every customer"
   - "keep EU customer data in the EU while running one global product"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
   - https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html
@@ -229,6 +229,8 @@ Practical checklist for a regional failover plan:
 - [[partitioning-and-sharding]] - partitioning by home region or cell.
 - [[chaos-engineering]] - region evacuation and AZ-loss experiments.
 - [[choosing-a-multi-tenancy-model]] - tenant-to-cell placement and isolation.
+- [[crdts-and-conflict-resolution]] - data types and rules that merge concurrent writes.
+- [[dns]] - records, TTLs and moving a domain safely.
 
 ## References
 - AWS, *Disaster Recovery of Workloads on AWS*, "Disaster recovery options in the cloud": https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html

@@ -7,10 +7,10 @@ use_cases:
   - "choose a shard key for a multi-tenant SaaS or an orders table"
   - "one shard is overloaded by a celebrity user or hot key, fix the hot spot"
   - "add nodes to a sharded cluster without downtime or a massive data shuffle"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
-  - "Kleppmann, Designing Data-Intensive Applications, ch. 6 (Partitioning)"
+  - "Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 6 (Partitioning)"
   - "Vitess documentation https://vitess.io/docs/"
   - "MongoDB manual, Sharding https://www.mongodb.com/docs/manual/sharding/"
   - "Citus documentation, choosing a distribution column https://docs.citusdata.com/"
@@ -54,6 +54,7 @@ Fixed-slot hash partitioning with a rebalancing map (move slots, not keys):
 
 ```python
 import hashlib
+from collections import Counter
 
 SLOTS = 1024                      # many more slots than nodes -> small, even moves
 
@@ -65,19 +66,23 @@ class Cluster:
         self.owner = {s: nodes[s % len(nodes)] for s in range(SLOTS)}
     def node_for(self, key): return self.owner[slot(key)]
     def add_node(self, new):
-        # steal an equal share of slots from the most loaded nodes
-        target = SLOTS // (len(set(self.owner.values())) + 1)
-        moved = 0
-        for s in range(SLOTS):
-            if moved >= target: break
-            if self.owner[s] != new: self.owner[s] = new; moved += 1
-        return moved
+        # take an equal share of slots, one at a time, from whichever node owns the most
+        load = Counter(self.owner.values())
+        target = SLOTS // (len(load) + 1)
+        for _ in range(target):
+            donor = max(load, key=load.get)
+            s = next(s for s, n in self.owner.items() if n == donor)
+            self.owner[s] = new; load[donor] -= 1
+        return target
 
 c = Cluster(["a", "b", "c"])
 before = {k: c.node_for(k) for k in map(str, range(10000))}
 moved = c.add_node("d")
 changed = sum(before[k] != c.node_for(k) for k in before)
 assert changed < 10000 * 0.5      # only the moved slots' keys relocate (not ~75% as with hash % N)
+c.add_node("e")
+load = Counter(c.owner.values())
+assert max(load.values()) - min(load.values()) <= 1   # still balanced after a second join
 ```
 
 Choosing a shard key checklist:
@@ -114,6 +119,6 @@ Hot key mitigation: append a random suffix/bucket to the key for writes and fan-
 - [[unique-id-generation]] - IDs that remain unique and sortable across shards
 
 ## References
-- Kleppmann, Designing Data-Intensive Applications, ch. 6.
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 6.
 - Vitess, MongoDB and Citus documentation on shard keys and resharding.
 - Corbett et al., Spanner (OSDI 2012).

@@ -9,14 +9,19 @@ use_cases:
   - set up a safe review and apply workflow for infrastructure changes
   - manage Terraform state and secrets without leaking them
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://developer.hashicorp.com/terraform/docs
   - https://developer.hashicorp.com/terraform/language/state
+  - https://github.com/hashicorp/terraform/blob/v1.11/CHANGELOG.md
   - https://opentofu.org/docs/
+  - https://opentofu.org/docs/language/settings/backends/s3/
+  - https://www.cncf.io/projects/opentofu/
+  - https://github.com/hashicorp/terraform-cdk
+  - https://aquasecurity.github.io/tfsec/latest/guides/trivy
   - https://www.pulumi.com/docs/
   - https://opengitops.dev/
-  - Infrastructure as Code, 2nd ed. (Kief Morris), O'Reilly
+  - Infrastructure as Code, 3rd ed. (Kief Morris), O'Reilly 2025
 ---
 
 # Infrastructure as code
@@ -34,7 +39,7 @@ Infrastructure as code (IaC) defines servers, networks, databases, permissions a
 - **Immutable infrastructure**: replace machines/images instead of patching in place; pairs with containers and golden images (see [[containers-and-docker]]).
 - **Configuration management**: Ansible/Chef/Puppet configure the inside of machines; most modern setups shrink this role in favor of containers and managed services.
 - **GitOps**: Git is the source of truth; an in-cluster agent (Argo CD, Flux) pulls and reconciles continuously, and drift is auto-corrected.
-- **Policy as code**: automated checks (OPA/Conftest, Sentinel, tfsec/checkov-style scanners) block insecure or costly changes in CI.
+- **Policy as code**: automated checks (OPA/Conftest, Sentinel, Trivy/Checkov scanners; tfsec is deprecated in favor of Trivy) block insecure or costly changes in CI.
 
 ## When to use / scenarios
 - Anything beyond a single hand-built server: repeatable environments, disaster recovery (rebuild a region from code), multiple environments.
@@ -54,16 +59,16 @@ Terraform with remote state and a small module call:
 
 ```hcl
 terraform {
-  required_version = ">= 1.6"
+  required_version = ">= 1.11"
   required_providers {
-    aws = { source = "hashicorp/aws", version = "~> 5.0" }
+    aws = { source = "hashicorp/aws", version = "~> 6.0" }
   }
   backend "s3" {
-    bucket         = "acme-tfstate"
-    key            = "prod/network.tfstate"
-    region         = "eu-west-1"
-    dynamodb_table = "acme-tfstate-lock"
-    encrypt        = true
+    bucket       = "acme-tfstate"
+    key          = "prod/network.tfstate"
+    region       = "eu-west-1"
+    use_lockfile = true               # S3-native lock, no DynamoDB table
+    encrypt      = true
   }
 }
 
@@ -84,6 +89,8 @@ resource "aws_s3_bucket_public_access_block" "uploads" {
 
 output "uploads_bucket" { value = aws_s3_bucket.uploads.bucket }
 ```
+
+`use_lockfile` became generally available in Terraform 1.11, which deprecated `dynamodb_table`; set both while migrating an existing backend. OpenTofu supports either and does not plan to deprecate DynamoDB locking.
 
 The same idea in Pulumi with Python (a real language gives loops, functions and tests):
 
@@ -114,7 +121,8 @@ Workflow rules worth enforcing:
 6. Test: `validate`, policy scans, and for modules an ephemeral apply in a sandbox account.
 
 ## Trade-offs
-- **Terraform/OpenTofu vs Pulumi/CDK**: HCL is constrained and uniform, with a huge provider ecosystem; general-purpose languages offer abstraction and tests but can hide complexity and make diffs harder to reason about.
+- **Terraform vs OpenTofu**: Terraform has been under the Business Source License since 1.6; OpenTofu is the MPL-licensed fork (CNCF sandbox) and adds client-side state encryption. They share HCL and most providers but features now diverge, so pick one per codebase.
+- **Terraform/OpenTofu vs Pulumi/CDK**: HCL is constrained and uniform, with a huge provider ecosystem; general-purpose languages offer abstraction and tests but can hide complexity and make diffs harder to reason about. Do not start on CDK for Terraform: HashiCorp archived it in December 2025.
 - **Cloud-native (CloudFormation/Bicep) vs cloud-agnostic**: native tools support new services first and need no state backend; agnostic tools help with multi-cloud and non-cloud resources (DNS, SaaS) but you rarely get true portability.
 - **Monolithic state vs many small states**: one state is simple but slow, risky and contention-prone; many states limit blast radius but need explicit cross-state references.
 - **Push (pipeline apply) vs pull (GitOps)**: pull gives continuous drift correction and no cluster credentials in CI; push is simpler for non-Kubernetes resources.
@@ -126,7 +134,7 @@ Workflow rules worth enforcing:
 - A manual console fix during an incident causes drift; the next apply may revert it. Fold the change back into code afterwards.
 - Renaming a resource in code looks like destroy-and-create to the tool. Use `moved` blocks or state moves, and read the plan for any "destroy".
 - Destroying stateful resources (databases, buckets) by accident: enable deletion protection and `prevent_destroy` lifecycle rules on them.
-- Secrets passed as variables end up in state and plan output; fetch from a secrets manager at runtime where possible (see [[secrets-management]]).
+- Secrets passed as variables end up in state and plan output; have the workload fetch them from a secrets manager at runtime, or use ephemeral values with write-only arguments (Terraform 1.11+), which are not stored in state (see [[secrets-management]]).
 - Unpinned providers or modules change behavior under you on the next init.
 - Applying from several places concurrently without locking corrupts state.
 - Huge plans are not reviewed; split changes so humans can actually read them.
@@ -144,7 +152,10 @@ Workflow rules worth enforcing:
 
 ## References
 - Terraform documentation and state: https://developer.hashicorp.com/terraform/docs and https://developer.hashicorp.com/terraform/language/state
-- OpenTofu documentation: https://opentofu.org/docs/
+- Terraform 1.11 changelog (`use_lockfile` GA, DynamoDB arguments deprecated, write-only attributes): https://github.com/hashicorp/terraform/blob/v1.11/CHANGELOG.md
+- OpenTofu documentation: https://opentofu.org/docs/ , S3 backend: https://opentofu.org/docs/language/settings/backends/s3/ , CNCF status: https://www.cncf.io/projects/opentofu/
+- CDK for Terraform (archived): https://github.com/hashicorp/terraform-cdk
+- tfsec, migrating to Trivy: https://aquasecurity.github.io/tfsec/latest/guides/trivy
 - Pulumi documentation: https://www.pulumi.com/docs/
 - OpenGitOps principles: https://opengitops.dev/
-- Kief Morris, Infrastructure as Code, 2nd ed. (O'Reilly).
+- Kief Morris, Infrastructure as Code, 3rd ed. (O'Reilly, 2025).

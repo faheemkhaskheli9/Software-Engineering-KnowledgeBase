@@ -9,7 +9,7 @@ use_cases:
   - "understand why an array scan beats a linked list or tree for small n"
   - "reason about NUMA effects on a multi-socket database server"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Computer Systems: A Programmer's Perspective, Bryant and O'Hallaron (ch. 6, The Memory Hierarchy)"
   - "What Every Programmer Should Know About Memory, Ulrich Drepper, 2007 - https://people.freebsd.org/~lstewart/articles/cpumemory.pdf"

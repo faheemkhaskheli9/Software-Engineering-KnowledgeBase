@@ -9,7 +9,7 @@ use_cases:
   - "decide what to do with bad rows: fail the pipeline, quarantine them or publish with a warning"
   - "detect a stale or shrunken table before users notice"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://bitol-io.github.io/open-data-contract-standard/
   - https://docs.getdbt.com/docs/build/data-tests

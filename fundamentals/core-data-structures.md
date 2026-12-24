@@ -8,11 +8,11 @@ use_cases:
   - "check whether a username or URL was already seen without storing every key"
   - "build autocomplete suggestions over a few million strings"
   - "model dependencies between build steps and find a valid execution order"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - "Introduction to Algorithms (CLRS), Cormen et al."
-  - "Designing Data-Intensive Applications, Martin Kleppmann, chapter 3 (storage structures)"
+  - "Designing Data-Intensive Applications, Martin Kleppmann, chapter 3 (storage structures; chapter 4 in the 2nd ed.)"
   - "https://docs.python.org/3/library/collections.html"
   - "https://docs.python.org/3/library/heapq.html"
 ---
@@ -131,7 +131,7 @@ Trie sketch: each node is a `dict[char, node]` plus an `end` flag; insert and pr
 ## Gotchas
 - Mutable objects (lists) cannot be dict keys; convert to `tuple` or `frozenset`.
 - Modifying a dict or list while iterating it raises or skips elements; iterate over a copy.
-- `heapq` is a min-heap and compares whole tuples; ties fall through to the next element, which may be unorderable (use `(priority, counter, item)`).
+- `heapq` is a min-heap by default (Python 3.14 adds max-heap variants such as `heappush_max`; before that, negate the key) and compares whole tuples; ties fall through to the next element, which may be unorderable (use `(priority, counter, item)`).
 - Floating-point keys and NaN behave badly in hash tables.
 - Default-dict and `dict.get` patterns hide missing-key bugs; decide whether a missing key is an error.
 - A hash table with adversarial keys degrades to O(n); do not roll your own hash for untrusted input.
@@ -148,8 +148,9 @@ Trie sketch: each node is a `dict[char, node]` plus an `end` flag; insert and pr
 - [[strings-and-text-encoding]] - strings as bytes, code points and graphemes
 - [[design-search-autocomplete]] - case study: tries and top-k heaps in a typeahead service
 - [[probabilistic-data-structures]] - Bloom, cuckoo, Count-Min and HyperLogLog sized and merged in depth
+- [[design-leaderboard]] - rank queries over tens of millions of scores.
 
 ## References
 - CLRS, "Introduction to Algorithms", 4th ed.
-- Kleppmann, "Designing Data-Intensive Applications", ch. 3
+- Kleppmann, "Designing Data-Intensive Applications", ch. 3 (1st ed.) or ch. 4 (2nd ed.), "Storage and Retrieval"
 - Python docs: collections, heapq, bisect

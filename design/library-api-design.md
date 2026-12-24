@@ -9,7 +9,7 @@ use_cases:
   - "deprecate and remove an old function safely"
   - "review a library PR for API usability and compatibility risks"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "How to Design a Good API and Why it Matters, Joshua Bloch, 2006 (talk, Google Tech Talks / OOPSLA companion)"
   - "Effective Java, 3rd ed., Joshua Bloch"
@@ -34,7 +34,7 @@ A library's public API is a promise: once others depend on it, every name, param
 - **Principle of least astonishment:** names and behavior match what a reader of the call site expects; consistent with the language's conventions (Python: PEP 8 naming, context managers, iterators, exceptions).
 - **Explicit public/private boundary:** in Python, leading underscore for internals, `__all__` for exports, a documented list of supported modules (PEP 8 "Public and internal interfaces").
 - **Semantic versioning:** MAJOR for incompatible changes, MINOR for backwards-compatible additions, PATCH for backwards-compatible fixes (semver.org). Only meaningful if the public API is defined.
-- **Deprecation cycle:** announce (docs + `DeprecationWarning`), keep working for at least one release window, then remove in a major version. PEP 387 describes CPython's own policy.
+- **Deprecation cycle:** announce (docs + `DeprecationWarning`), keep working for at least one release window, then remove in a major version. Python 3.13+ has a `warnings.deprecated` decorator (PEP 702) that type checkers also report. PEP 387 describes CPython's own policy.
 - **Additive evolution:** new optional keyword parameters with safe defaults, new functions, new classes. Removing, renaming or reordering is breaking.
 - **Error contract:** documented exception types are part of the API; raise your own exception hierarchy rooted at one base class so callers can catch broadly or narrowly.
 

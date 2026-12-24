@@ -8,14 +8,15 @@ use_cases:
   - "choose between environment variables, a cloud secret manager and HashiCorp Vault"
   - "respond to a leaked credential in a public repository"
   - "give CI/CD jobs cloud access without long-lived keys"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
   - https://developer.hashicorp.com/vault/docs
   - https://12factor.net/config
   - https://docs.github.com/en/code-security/secret-scanning
-  - https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect
+  - https://docs.github.com/en/actions/concepts/security/openid-connect
+  - https://github.com/gitleaks/gitleaks
 ---
 
 # Secrets management
@@ -91,9 +92,12 @@ Prevent leaks before they land: run a scanner in a pre-commit hook and in CI
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.18.4          # example tag: pin the latest gitleaks release
+    rev: v8.30.1          # example tag: pin the latest gitleaks release
     hooks: [{id: gitleaks}]
 ```
+
+Gitleaks is feature complete and takes security patches only; its author now
+develops the successor [Betterleaks](https://github.com/betterleaks/betterleaks).
 
 Leak response runbook (in order):
 1. **Revoke/rotate first.** Assume the secret is already abused.
@@ -137,6 +141,7 @@ Leak response runbook (in order):
 - [[cryptography-and-tls]] - KMS, key hierarchies, certificate handling.
 - [[incident-response-and-postmortems]] - the leaked-credential runbook.
 - [[configuration-management]] - the non-secret rest of config: layering, validation and rollout.
+- [[zero-trust-architecture]] - access by identity and context instead of network location.
 
 ## References
 - OWASP Secrets Management Cheat Sheet.

@@ -9,7 +9,7 @@ use_cases:
   - "refactor safely by writing tests first"
   - "decide whether our team needs BDD tooling at all"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://www.oreilly.com/library/view/test-driven-development/0321146530/
   - https://dannorth.net/introducing-bdd/

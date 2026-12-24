@@ -9,13 +9,14 @@ use_cases:
   - "design the single-node storage engine behind a distributed database (LSM tree)"
   - "explain how a distributed store partitions data and detects failed nodes"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
   - https://www.cs.cornell.edu/projects/ladis2009/papers/lakshman-ladis2009.pdf
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 6 'Design a Key-Value Store'"
   - "Designing Data-Intensive Applications (Martin Kleppmann), 2017, ch. 3, 5, 6, 7"
   - https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/
+  - https://cassandra.apache.org/doc/latest/managing/configuration/cass_yaml_file.html
 ---
 
 # Design a distributed key-value store
@@ -97,7 +98,7 @@ Logical record: `(key, value, version_metadata, timestamp, ttl/tombstone flag)`.
 ```
 
 ### 6. Deep dive A: partitioning, replication and quorums
-Place nodes on a hash ring (many virtual nodes each, e.g. 100-256, to even out load and let heterogenous hardware take
+Place nodes on a hash ring (many virtual nodes each, around 100 with random placement; Cassandra has defaulted to 16 since 4.0; to even out load and let heterogenous hardware take
 proportional shares). `hash(key)` selects a position; the **preference list** is the next N distinct physical nodes. Adding a node
 claims virtual-node ranges from neighbours, moving only about 1/(number of nodes) of data.
 
@@ -119,7 +120,7 @@ class Ring:
     def _h(s): return int(hashlib.md5(s.encode()).hexdigest(), 16)
     def preference_list(self, key, n=3):
         i = bisect.bisect(self.keys, self._h(key)) % len(self.ring)
-        out = []
+        out, n = [], min(n, len({node for _, node in self.ring}))   # fewer nodes than replicas
         while len(out) < n:
             node = self.ring[i % len(self.ring)][1]
             if node not in out: out.append(node)
@@ -198,5 +199,6 @@ read path:   get -> memtable -> [bloom filter -> index -> SSTable block] per lev
 - DeCandia et al., "Dynamo: Amazon's Highly Available Key-value Store" (SOSP 2007): https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
 - Lakshman and Malik, "Cassandra: A Decentralized Structured Storage System": https://www.cs.cornell.edu/projects/ladis2009/papers/lakshman-ladis2009.pdf
 - Chang et al., "Bigtable": https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/
+- Cassandra configuration (`num_tokens`): https://cassandra.apache.org/doc/latest/managing/configuration/cass_yaml_file.html
 - Alex Xu, *System Design Interview Vol. 1*, ch. 6
 - Kleppmann, *Designing Data-Intensive Applications* (2017)

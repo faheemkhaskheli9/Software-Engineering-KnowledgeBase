@@ -9,13 +9,14 @@ use_cases:
   - "support right-to-left languages like Arabic and Urdu"
   - "catch hard-coded strings and truncated labels before translation starts"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://www.w3.org/International/questions/qa-i18n
   - https://cldr.unicode.org/
   - https://cldr.unicode.org/index/cldr-spec/plural-rules
   - https://unicode-org.github.io/icu/userguide/format_parse/messages/
   - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl
+  - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal
   - https://docs.python.org/3/library/zoneinfo.html
   - https://www.iana.org/time-zones
   - https://www.w3.org/International/questions/qa-html-dir
@@ -44,7 +45,7 @@ details are in [[strings-and-text-encoding]]; this topic covers the layer above.
 - **Locale-aware formatting:** decimal and grouping separators, digit systems, currency symbol position, date order, calendar and first day of week all vary. Use `Intl.NumberFormat`, `Intl.DateTimeFormat`, `Intl.RelativeTimeFormat` and `Intl.ListFormat` (browser) or ICU/Babel (server), never string templates like `f"{m}/{d}/{y}"`.
 - **Plural rules:** CLDR defines the categories `zero`, `one`, `two`, `few`, `many`, `other`; `other` is required. English uses `one` and `other`; other languages use more. `Intl.PluralRules` picks the category; messages carry one branch per category the locale uses.
 - **Message format:** ICU MessageFormat patterns hold placeholders, `plural` and `select` (e.g. gender) arguments in one string, so translators can reorder words. A message has to be written and translated as a single unit; never concatenate fragments.
-- **Time:** store instants in UTC (or with an explicit offset); store the user's IANA zone name (`America/New_York`, `Asia/Karachi`), not a fixed offset, because offsets change with daylight saving time and with law. Convert to local time only for display or for rules defined in local time (opening hours, "9 am every Monday").
+- **Time:** store instants in UTC (or with an explicit offset); store the user's IANA zone name (`America/New_York`, `Asia/Karachi`), not a fixed offset, because offsets change with daylight saving time and with law. Convert to local time only for display or for rules defined in local time (opening hours, "9 am every Monday"). In JavaScript, `Temporal.ZonedDateTime` carries the zone and does DST-safe arithmetic, which `Date` cannot; Temporal ships in Firefox 139, Chrome 144, Safari 27.3 and Node.js 26, so older browsers still need a polyfill.
 - **Right-to-left and bidi:** Arabic, Hebrew, Urdu and Persian run right to left, mixed with left-to-right numbers and names. Set `dir="rtl"` on the `<html>` element (W3C advises not to use CSS for base direction); use `dir="auto"` or `<bdi>` for user-supplied text of unknown direction; use CSS logical properties (`margin-inline-start`) so layouts mirror. The Unicode Bidirectional Algorithm (UAX #9) orders the characters.
 - **Collation:** alphabetical order is locale-specific (UTS #10, the Unicode Collation Algorithm); sorting by code point is wrong for most languages. Use `Intl.Collator` or ICU.
 - **Pseudo-localization:** an automated fake translation (accented letters, padding for expansion, delimiters) that exposes hard-coded strings, truncation, concatenation and font problems before any real translation exists.
@@ -169,6 +170,7 @@ note real translations of short strings can grow far more.
 - Unicode CLDR: https://cldr.unicode.org/ and Plural rules: https://cldr.unicode.org/index/cldr-spec/plural-rules
 - ICU User Guide, Formatting Messages: https://unicode-org.github.io/icu/userguide/format_parse/messages/
 - MDN, `Intl`: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl
+- MDN, `Temporal`: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal
 - Python docs, `zoneinfo` (PEP 615): https://docs.python.org/3/library/zoneinfo.html
 - IANA Time Zone Database: https://www.iana.org/time-zones
 - W3C Internationalization, Structural markup and right-to-left text in HTML: https://www.w3.org/International/questions/qa-html-dir

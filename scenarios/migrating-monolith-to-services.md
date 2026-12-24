@@ -9,7 +9,7 @@ use_cases:
   - "shift traffic gradually from the old code path to a new service and roll back if needed"
   - "should we split the monolith at all, or modularise it first"
 status: stable
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/StranglerFigApplication.html
   - https://martinfowler.com/bliki/BranchByAbstraction.html

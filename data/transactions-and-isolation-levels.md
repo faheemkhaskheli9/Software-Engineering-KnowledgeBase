@@ -8,11 +8,11 @@ use_cases:
   - "understand which anomalies read committed vs repeatable read allow"
   - "fix deadlocks or serialization failures in a busy service"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 7"
   - https://www.postgresql.org/docs/current/transaction-iso.html
-  - https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html
+  - https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html
   - https://jepsen.io/consistency
 ---
 
@@ -81,14 +81,14 @@ Retry loop for serializable work (Python, psycopg 3):
 import psycopg
 from psycopg import errors
 
-def run_tx(conn, fn, retries=5):
+def run_tx(conn, fn, retries=5):      # conn must not already be inside a transaction
     for _ in range(retries):
         try:
             with conn.transaction():
                 conn.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
                 return fn(conn)
         except (errors.SerializationFailure, errors.DeadlockDetected):
-            continue
+            continue                  # add jittered backoff under heavy contention
     raise RuntimeError("transaction kept conflicting")
 ```
 
@@ -100,7 +100,7 @@ def run_tx(conn, fn, retries=5):
 - **Single DB transaction vs saga**: ACID is simpler but bounded to one database.
 
 ## Gotchas
-- "ACID" claims vary: MongoDB, MySQL MyISAM, and some distributed stores offer weaker guarantees; read the docs.
+- "ACID" claims vary: MySQL MyISAM has no transactions, MongoDB's multi-document ones give snapshot isolation (write skew possible), and some distributed stores are weaker still; read the docs.
 - Checking existence then inserting is a race; use `UNIQUE` plus `INSERT ... ON CONFLICT`.
 - Deadlocks: two transactions lock rows in different order. Fix by consistent lock ordering and keeping transactions short; always retry on deadlock errors.
 - Autocommit means each statement is its own transaction; an ORM session may open a transaction you did not expect, or none at all.
@@ -118,7 +118,7 @@ def run_tx(conn, fn, retries=5):
 - [[design-ticket-booking]] - case study: avoiding double booking with atomic seat holds
 
 ## References
-- Kleppmann, Designing Data-Intensive Applications, chapter 7 (Transactions).
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), chapter 7 (Transactions).
 - PostgreSQL transaction isolation: https://www.postgresql.org/docs/current/transaction-iso.html
-- MySQL InnoDB isolation levels: https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html
+- MySQL InnoDB isolation levels: https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html
 - Jepsen consistency map: https://jepsen.io/consistency

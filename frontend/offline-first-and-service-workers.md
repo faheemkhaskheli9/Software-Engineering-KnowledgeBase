@@ -9,7 +9,7 @@ use_cases:
   - "users stuck on an old version after deploy because the service worker serves stale files"
   - "two devices edited the same record offline; decide how to merge or surface the conflict"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API
   - https://web.dev/articles/service-worker-lifecycle
@@ -63,8 +63,8 @@ conflicts and updating the app itself without stranding users on old code.
   and ask the user, or CRDTs that merge automatically
   ([[design-collaborative-editor]]).
 - **Background Sync API** lets a service worker retry sends after
-  connectivity returns even if the page is closed, but it is not available in
-  every browser; always also sync on app start and on the `online` event.
+  connectivity returns even if the page is closed, but it works only in
+  Chromium browsers (not Firefox or Safari); always also sync on app start and on the `online` event.
 - **`navigator.onLine` is a hint**: `true` only means a network interface is
   up, not that your API is reachable. Decide by whether requests succeed.
 - **Local-first software** (Ink and Switch): the stronger form, where the
@@ -275,6 +275,7 @@ self.addEventListener("fetch", (e) => {
 - [[replication]] - multi-leader replication is what offline clients are, with the same conflict issues.
 - [[unique-id-generation]] - client-generated IDs for records created offline.
 - [[browser-security-cors-csp-headers]] - secure-context and origin rules that service workers depend on.
+- [[crdts-and-conflict-resolution]] - data types and rules that merge concurrent writes.
 
 ## References
 - MDN Web Docs, "Service Worker API": https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API

@@ -8,6 +8,8 @@ status: draft            # draft | stable | needs-review
 last_verified: YYYY-MM-DD
 sources:
   - <book / paper / official doc URL>
+# Optional: applies_to: ["postgresql >=18"] if only right for some versions;
+# id: old-file-name after a rename. Quote values that contain ": " or " #".
 ---
 
 # <Topic name>

@@ -4,22 +4,24 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          python-version: "3.12"
+          persist-credentials: false  # topic code must never find a token in .git
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
       - name: build_index validation self-test (includes broken relative-link fixtures)
         run: python test_build_index.py
       - name: Build index (fails on bad frontmatter, thin or missing sections, broken [[links]] or relative .md links and anchors)
         run: python build_index.py
-      - name: Install packages topic code imports
-        run: pip install -r requirements-check.txt
-      - name: Python code blocks compile and run
-        run: python check_code.py
       - name: Generated files are committed and current
         run: |
           git diff --exit-code -- INDEX.md llms.txt
@@ -28,3 +30,12 @@ jobs:
             echo "Generated files are stale: run python build_index.py and commit the result."
             exit 1
           fi
+      - name: Search and export self-test
+        run: python test_kb.py
+      - name: Build the container for topic code
+        run: docker build -t kb-check -f .github/check.Dockerfile .
+      - name: Python code blocks compile and run (no network, read-only, unprivileged)
+        run: >
+          docker run --rm --network none --read-only --tmpfs /tmp:exec --cap-drop ALL
+          --security-opt no-new-privileges --memory 4g --pids-limit 1024 -v "$PWD:/repo:ro"
+          kb-check sh -c "python test_check_code.py && python check_code.py"

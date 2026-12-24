@@ -9,7 +9,7 @@ use_cases:
   - "validate that autoscaling and rate limits behave under a traffic spike"
   - "benchmark a function or query reliably"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://locust.io/
   - https://grafana.com/docs/k6/latest/

@@ -9,7 +9,7 @@ use_cases:
   - "add mutation testing to CI without making the pipeline take hours"
   - "explain to a team why coverage percentage is not a quality gate"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Hints on Test Data Selection: Help for the Practicing Programmer, DeMillo, Lipton, Sayward, IEEE Computer, 1978"
   - "An Analysis and Survey of the Development of Mutation Testing, Yue Jia and Mark Harman, IEEE TSE, 2011"
