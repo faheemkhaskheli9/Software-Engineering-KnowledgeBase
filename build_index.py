@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 GLOSSARY = "glossary.md"  # not a topic, but its [[links]] are checked
 SKIP = {"README.md", "AGENTS.md", "CLAUDE.md", "INDEX.md", "ROADMAP.md", "_template.md", GLOSSARY}
+SKIP_DIRS = ("webapp/", "docs/")  # tooling and its docs, not topics (their relative links are still checked)
 STALE_DAYS = {"reliability": 90, "security": 90}  # cite versions and limits that move fast
 DEFAULT_STALE_DAYS = 180
 STATUSES = ("draft", "stable", "needs-review")
@@ -139,6 +140,11 @@ def frontmatter(text):
     return meta
 
 
+def cell(text):
+    """Text safe inside a Markdown table cell: a literal '|' would start a new column."""
+    return text.replace("|", "\\|")
+
+
 def summary_line(text):
     """First sentence of the ## Summary section, for llms.txt."""
     m = re.search(r"^## Summary\n+(.+?)(?:\n\n|\n#|\Z)", text.replace("\r\n", "\n"), re.S | re.M)
@@ -218,7 +224,7 @@ def stale_days(category, verified, today):
 def topic_files(root=ROOT):
     """Every topic file, sorted: Markdown one folder deep in a non-hidden directory."""
     return [p for p in sorted(root.rglob("*.md"))
-            if p.name not in SKIP and not p.relative_to(root).as_posix().startswith(".")]
+            if p.name not in SKIP and not p.relative_to(root).as_posix().startswith((".", *SKIP_DIRS))]
 
 
 def name_clashes(topics):
@@ -247,8 +253,8 @@ def build(today=None):
         verified = meta.get("last_verified", "?")
         uses = meta.get("use_cases", [])
         groups.setdefault(cat, []).append(
-            f"| [{meta['title']}]({rel}) | {cat} "
-            f"| {', '.join(meta.get('tags', []))} | {'; '.join(uses[:3])} "
+            f"| [{cell(meta['title'])}]({rel}) | {cat} "
+            f"| {cell(', '.join(meta.get('tags', [])))} | {cell('; '.join(uses[:3]))} "
             f"| {meta.get('status', '?')} | {verified} |"
         )
         llms.setdefault(cat, []).append(f"- [{meta['title']}]({rel}): {summary_line(text)}".rstrip(": "))

@@ -111,6 +111,7 @@ Enrichment join: stream-table join (events joined against a compacted topic or C
 - [[data-quality-and-data-contracts]] - per-batch checks, quarantine and write-audit-publish
 - [[lakehouse-and-table-formats]] - open tables on object storage as an alternative to a warehouse.
 - [[design-ad-click-aggregator]] - event-time aggregation with duplicates and late events.
+- See also (AI KB): [Streaming ML pipelines](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/streaming-ml-pipelines.md) and [Feature stores](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/feature-stores.md) - windowed features and real-time scoring on top of these pipelines.
 
 ## References
 - Kleppmann, Designing Data-Intensive Applications (1st ed.), chapters 10 and 11.

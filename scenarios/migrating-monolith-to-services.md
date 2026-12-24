@@ -125,6 +125,7 @@ Data cutover for one table, while both sides run:
 - [[schema-migrations]] - expand/contract while two versions run.
 - [[choosing-communication-style]] - sync vs async across the new boundary.
 - [[scenario-chooser]] - other problem-to-topic mappings.
+- [[change-data-capture]] - streaming the monolith's row changes to the new service's store.
 
 ## References
 - Martin Fowler, "StranglerFigApplication" and "BranchByAbstraction" (martinfowler.com/bliki).

@@ -68,15 +68,15 @@ if __name__ == "__main__":
     unique = sorted({u for urls in by_file.values() for u in urls})
     with ThreadPoolExecutor(16) as pool:
         result = dict(zip(unique, pool.map(status, unique)))
-    errors = warnings = 0
     for rel, urls in by_file.items():
         bad = [(u, result[u]) for u in urls if not (isinstance(result[u], int) and result[u] < 300)]
         if bad:
             print(rel)
         for url, code in bad:
-            warn = code in WARN
-            warnings += warn
-            errors += not warn
-            print(f"  {'WARN' if warn else 'FAIL'} {code} {url}")
+            print(f"  {'WARN' if code in WARN else 'FAIL'} {code} {url}")
+    # Counted per unique URL, like the total: a URL cited by five topics is one failure, not five.
+    failed = [c for c in result.values() if not (isinstance(c, int) and c < 300)]
+    warnings = sum(c in WARN for c in failed)
+    errors = len(failed) - warnings
     print(f"{len(unique)} unique URLs: {errors} failed, {warnings} warnings")
     sys.exit(1 if errors else 0)

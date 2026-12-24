@@ -32,6 +32,8 @@ jobs:
           fi
       - name: Search and export self-test
         run: python test_kb.py
+      - name: Web app write path, backlinks and git routes
+        run: python webapp/test_server.py
       - name: Build the container for topic code
         run: docker build -t kb-check -f .github/check.Dockerfile .
       - name: Python code blocks compile and run (no network, read-only, unprivileged)

@@ -153,6 +153,7 @@ AI-specific angle: long-running LLM work (bulk summarisation, embedding backfill
 - [[design-job-scheduler]] - delayed and cron jobs at scale, case study.
 - [[scenario-chooser]] - other problem-to-topic mappings.
 - [[durable-execution-and-workflow-engines]] - multi-step workflows with retries, durable timers and replay.
+- See also (AI KB): [Batch inference and provider batch APIs](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/batch-inference-and-batch-apis.md) - when the background job is a large batch of LLM or ML requests.
 
 ## References
 - PostgreSQL documentation, `SELECT ... FOR UPDATE SKIP LOCKED` (The Locking Clause).

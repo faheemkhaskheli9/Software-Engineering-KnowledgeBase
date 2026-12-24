@@ -6,6 +6,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+import build_index
 from build_index import SECTIONS, frontmatter, md_link_errors, name_clashes, problems
 
 FILLER = "One sentence of filler text that is long enough to pass the minimum word count check."
@@ -94,3 +95,12 @@ applies_to: ["python >=3.10,<4", postgresql >=18]
         assert errs == ["data/bar.md (no such file)", "data/foo.md#nope (no such anchor)",
                         "#missing (no such anchor)"], errs
     print("build_index self-test: broken relative links and anchors rejected")
+
+    assert build_index.cell("read | write") == "read \\| write"  # a '|' must not split an INDEX.md row
+    with tempfile.TemporaryDirectory() as tmp:  # docs under webapp/ and docs/ are not topics
+        for folder in ("design", "webapp", "docs"):
+            (Path(tmp) / folder).mkdir()
+            (Path(tmp) / folder / "page.md").write_text("x", encoding="utf-8")
+        found = [p.relative_to(tmp).as_posix() for p in build_index.topic_files(Path(tmp))]
+        assert found == ["design/page.md"], found
+    print("build_index self-test: table cells escaped, webapp/ and docs/ skipped")

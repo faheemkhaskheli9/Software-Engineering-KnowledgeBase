@@ -50,6 +50,10 @@ def join(found):
     for fragment, code, line in found:
         if not fragment:
             script += "\n" * (line - 1 - script.count("\n")) + code
+    # Python wants `from __future__` imports first: move them to line 1, which is frontmatter in a topic.
+    future = re.findall(r"^from __future__ import (.+)$", script, re.M)
+    if future:
+        script = f"from __future__ import {', '.join(future)}" + re.sub(r"^from __future__ import .+$", "", script, flags=re.M)
     return script
 
 
