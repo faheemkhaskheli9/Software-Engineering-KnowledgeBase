@@ -1,15 +1,16 @@
 ---
 title: Browser security - same-origin policy, CORS, CSP and security headers
 category: security
-tags: [same-origin-policy, cors, csp, content-security-policy, hsts, security-headers, xss, clickjacking, samesite, frame-ancestors]
+tags: [same-origin-policy, cors, csp, dns-rebinding, localhost, content-security-policy, hsts, security-headers, xss, clickjacking, samesite, frame-ancestors]
 use_cases:
   - "configure CORS so a single-page app on another origin can call our API with cookies"
   - "browser says blocked by CORS policy: No Access-Control-Allow-Origin header"
   - "add a Content Security Policy to limit the damage of XSS"
   - "choose the baseline HTTP security headers for a web app"
   - "stop our pages being framed by other sites (clickjacking)"
+  - "protect a local dashboard or dev tool on localhost from requests made by other websites"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://fetch.spec.whatwg.org/
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
@@ -18,6 +19,7 @@ sources:
   - https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
   - https://www.rfc-editor.org/rfc/rfc6797
   - https://www.rfc-editor.org/rfc/rfc6454
+  - https://github.blog/security/application-security/localhost-dangers-cors-and-dns-rebinding/
 ---
 
 # Browser security - same-origin policy, CORS, CSP and security headers
@@ -54,6 +56,11 @@ complement, never replace, output encoding and server-side authorization.
   reports violations without blocking, for rollout.
 - **Clickjacking**: `frame-ancestors` in CSP (or the older
   `X-Frame-Options: DENY`) controls who may frame your pages.
+- **DNS rebinding**: a hostile page re-points its own domain at `127.0.0.1`,
+  so the browser treats a local server as that page's origin and lets it read
+  responses. Binding to localhost does not stop it. Local tools should reject
+  any `Host` not on an exact allowlist, and require a token on every endpoint
+  that reads data or acts; also check `Origin` when it is present.
 - **HSTS** (RFC 6797): `Strict-Transport-Security: max-age=...;
   includeSubDomains` makes the browser use HTTPS only for that host, so
   SSL-stripping downgrades fail after the first visit; the preload list
@@ -218,3 +225,4 @@ print(h1["Content-Security-Policy"])
 - OWASP HTTP Headers Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
 - RFC 6797, HTTP Strict Transport Security: https://www.rfc-editor.org/rfc/rfc6797
 - RFC 6454, The Web Origin Concept: https://www.rfc-editor.org/rfc/rfc6454
+- GitHub Blog, "Localhost dangers: CORS and DNS rebinding": https://github.blog/security/application-security/localhost-dangers-cors-and-dns-rebinding/
