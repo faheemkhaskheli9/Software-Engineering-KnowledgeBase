@@ -9,11 +9,15 @@ use_cases:
   - "keep playback smooth on varying networks with adaptive bitrate streaming"
   - "cut bandwidth cost for a video product using CDNs and caching tiers"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 14 'Design YouTube'"
   - https://www.rfc-editor.org/rfc/rfc8216.html
+  - https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/
+  - https://av2.aomedia.org/
+  - https://www.techpowerup.com/354107/youtube-sets-early-2027-target-for-av2-streams-on-the-web
   - https://dashif.org/guidelines/
+  - https://dashif.org/news/svta/
   - https://netflixtechblog.com/tagged/video-encoding
   - https://openconnect.netflix.com/en/
   - https://github.com/donnemartin/system-design-primer
@@ -29,9 +33,9 @@ transcoding pipeline on the write path, and bandwidth on the read path, which is
 why delivery leans on CDNs and edge caches.
 
 ## Key concepts
-- **Container and codec:** container (MP4, fMP4, MPEG-TS) holds codec streams (H.264/AVC, H.265/HEVC, VP9, AV1; audio AAC/Opus). Newer codecs save bandwidth at higher encode cost and varying device support.
+- **Container and codec:** container (MP4, fMP4, MPEG-TS) holds codec streams (H.264/AVC, H.265/HEVC, VP9, AV1; audio AAC/Opus). Newer codecs save bandwidth at higher encode cost and varying device support. AV2 (specification final since mid-2026) had no hardware decoders in consumer devices as of October 2026, so do not plan a ladder on it yet.
 - **Transcoding:** convert the source into a ladder of resolutions/bitrates (e.g. 240p to 4K) and formats.
-- **Segmenting + adaptive bitrate (ABR):** split into short segments (a few seconds). HLS (RFC 8216) and MPEG-DASH publish a manifest listing renditions; the player picks the best rendition per segment based on measured throughput and buffer.
+- **Segmenting + adaptive bitrate (ABR):** split into short segments (a few seconds). HLS (RFC 8216; a revision is still an Internet-Draft) and MPEG-DASH publish a manifest listing renditions; the player picks the best rendition per segment based on measured throughput and buffer.
 - **DAG pipeline:** split, encode, thumbnail, audio, watermark, subtitle tasks form a directed acyclic graph.
 - **Origin + CDN:** object storage as origin, CDN edge caches deliver ([[cdn-and-edge]]).
 - **Pre-signed uploads:** clients upload straight to object storage, not through app servers.
@@ -69,7 +73,7 @@ POST /v1/videos                  { title, description } -> { video_id, upload_ur
 PUT  <upload_url parts>          (client to object storage, resumable multipart)
 POST /v1/videos/{id}/complete    -> 202 (starts processing)
 GET  /v1/videos/{id}             -> metadata + status (processing|ready|failed) + manifest_url
-GET  <cdn>/vod/{id}/master.m3u8  -> HLS master manifest; variant playlists; .m4s/.ts segments
+GET  <cdn>/vod/{id}/master.m3u8  -> HLS multivariant playlist; media playlists; .m4s/.ts segments
 POST /v1/videos/{id}/progress    { position_s }            (watch history, resume)
 ```
 Authorization on manifests/segments with signed URLs or cookies ([[authorization-models]]).
@@ -100,7 +104,7 @@ UPLOAD
 PLAYBACK
  player --> API (metadata, signed manifest URL) 
  player --> CDN edge --miss--> regional cache --miss--> origin (object store)
- player fetches master manifest, picks rendition, requests segments, switches with ABR logic
+ player fetches multivariant playlist, picks rendition, requests segments, switches with ABR logic
 ```
 See [[cdn-and-edge]], [[api-gateway-and-service-mesh]], [[load-balancing]].
 
@@ -128,7 +132,7 @@ def plan(video):
 ```
 
 ### 7. Deep dive B: adaptive streaming and delivery
-HLS master playlist lists variants (resolution, bandwidth). The player starts conservatively, measures
+The HLS multivariant playlist (called master playlist in RFC 8216) lists variants (resolution, bandwidth). The player starts conservatively, measures
 download throughput and buffer level, then upgrades or downgrades per segment (e.g. 2-6 s segments). Short segments
 adapt faster but add request overhead; long ones are efficient but slow to adapt. Delivery optimisation:
 - CDN with tiered caching (edge -> regional -> origin shield) so origin sees few requests. Large streamers deploy
@@ -183,6 +187,8 @@ Store deterministic paths: `/{video_id}/{profile}/seg_{n}.m4s`.
 ## References
 - Alex Xu, *System Design Interview Vol. 1*, ch. 14 (Design YouTube)
 - RFC 8216 HTTP Live Streaming: https://www.rfc-editor.org/rfc/rfc8216.html
-- DASH Industry Forum guidelines: https://dashif.org/guidelines/
+- HLS second edition, Internet-Draft: https://datatracker.ietf.org/doc/draft-pantos-hls-rfc8216bis/
+- AV2 specification: https://av2.aomedia.org/ and decoder status (October 2026): https://www.techpowerup.com/354107/youtube-sets-early-2027-target-for-av2-streams-on-the-web
+- DASH-IF guidelines: https://dashif.org/guidelines/ (DASH-IF became part of the SVTA in July 2024: https://dashif.org/news/svta/)
 - Netflix Tech Blog, video encoding posts: https://netflixtechblog.com/tagged/video-encoding
 - Netflix Open Connect: https://openconnect.netflix.com/en/

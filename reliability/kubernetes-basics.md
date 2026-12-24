@@ -9,13 +9,15 @@ use_cases:
   - configure autoscaling and zero-downtime rollouts on Kubernetes
   - decide whether a small project really needs Kubernetes
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://kubernetes.io/docs/concepts/overview/
   - https://kubernetes.io/docs/concepts/workloads/
   - https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
   - https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
   - https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
+  - https://www.kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/
+  - https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/
   - Kubernetes Up and Running (Burns, Beda, Hightower, Evenson), O'Reilly
 ---
 
@@ -29,7 +31,7 @@ Kubernetes is a declarative container orchestrator: you describe desired state (
 - **Deployment / ReplicaSet**: keeps N identical stateless pods running and performs rolling updates and rollbacks.
 - **StatefulSet**: stable identity and storage per replica, for databases and clustered systems. **DaemonSet**: one pod per node (log agents). **Job / CronJob**: run-to-completion and scheduled work.
 - **Service**: stable virtual IP and DNS name load balancing across matching pods (selected by labels). Types: ClusterIP (internal), NodePort, LoadBalancer.
-- **Ingress / Gateway API**: HTTP routing from outside the cluster to Services; needs an ingress controller.
+- **Ingress / Gateway API**: HTTP routing from outside the cluster to Services; each needs a controller installed. The Ingress API still works but is frozen, and the project recommends Gateway API for new work. The community `ingress-nginx` controller was retired in March 2026 and gets no security fixes; migrate off it.
 - **ConfigMap and Secret**: inject configuration and credentials as env vars or files. Secrets are base64-encoded, not encrypted by default (see [[secrets-management]]).
 - **Requests and limits**: requests drive scheduling (guaranteed minimum); limits cap usage (CPU throttled, memory over limit gets OOM-killed).
 - **Probes**: startup, liveness (restart if stuck), readiness (receive traffic or not).
@@ -59,7 +61,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: {name: orders-api, labels: {app: orders-api}}
 spec:
-  replicas: 3
+  replicas: 3                  # drop this line once the HPA below manages the scale
   selector: {matchLabels: {app: orders-api}}
   strategy:
     type: RollingUpdate
@@ -105,7 +107,7 @@ Debugging flow that solves most problems:
 1. `kubectl get pods` - status? Pending (scheduling: insufficient resources, taints, unbound PVC), ImagePullBackOff (image name, registry auth), CrashLoopBackOff (app crashes on start), OOMKilled (memory limit).
 2. `kubectl describe pod <p>` - events at the bottom explain scheduling, probe and pull failures.
 3. `kubectl logs <p> [--previous]` - the crashed container's last output.
-4. `kubectl get endpoints <svc>` - empty means the selector matches no ready pods.
+4. `kubectl get endpointslices -l kubernetes.io/service-name=<svc>` (the older `kubectl get endpoints` API is deprecated since 1.33) - empty means the selector matches no ready pods.
 5. `kubectl exec -it <p> -- sh` or an ephemeral debug container for in-pod checks.
 
 Other essentials: keep manifests in Git and apply via a pipeline or GitOps controller (see [[infrastructure-as-code]]); use `PodDisruptionBudget` to keep minimum replicas during node drains; spread replicas across zones with topology spread constraints; set NetworkPolicies and RBAC least privilege.
@@ -121,6 +123,7 @@ Other essentials: keep manifests in Git and apply via a pipeline or GitOps contr
 ## Gotchas
 - No readiness probe means traffic hits pods before they are ready; a liveness probe that checks dependencies can restart the whole fleet when the database blips.
 - No resource requests means the scheduler overpacks nodes and HPA CPU percentages are meaningless (they are relative to requests).
+- With an HPA, leave `spec.replicas` out of the Deployment manifest you re-apply; otherwise every `kubectl apply` resets the scale the HPA chose.
 - `latest` tag plus default pull policy gives unpredictable versions; pin tags or digests.
 - Secrets in Git are secrets leaked; use sealed/external secret mechanisms.
 - Pods get SIGTERM then SIGKILL after `terminationGracePeriodSeconds`; handle shutdown, and note that endpoint removal races with SIGTERM (a short preStop sleep helps).
@@ -138,10 +141,13 @@ Other essentials: keep manifests in Git and apply via a pipeline or GitOps contr
 - [[twelve-factor-app]] - app conventions that fit the platform.
 - [[health-checks-and-graceful-shutdown]] - designing liveness, readiness and startup probes and draining on SIGTERM.
 - [[platform-engineering-and-developer-platforms]] - hiding cluster complexity from application teams behind golden paths.
+- [[choosing-a-compute-platform]] - VMs, containers, Kubernetes, functions or PaaS.
 
 ## References
 - Kubernetes concepts: https://kubernetes.io/docs/concepts/overview/
 - Probes configuration: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 - Resource management for containers: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
 - Horizontal Pod Autoscaling: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
+- Kubernetes blog, Ingress NGINX retirement: https://www.kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/
+- Kubernetes blog, Endpoints deprecation: https://kubernetes.io/blog/2025/04/24/endpoints-deprecation/
 - Burns, Beda, Hightower, Evenson, Kubernetes Up and Running (O'Reilly).

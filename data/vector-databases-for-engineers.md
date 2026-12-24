@@ -8,9 +8,10 @@ use_cases:
   - "vector search returns fewer than k results once we filter by tenant or permission"
   - "keep a vector index consistent with the source documents through updates and deletes"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://github.com/pgvector/pgvector
+  - https://www.postgresql.org/about/news/pgvector-082-released-3245
   - "Malkov and Yashunin, 'Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs': https://arxiv.org/abs/1603.09320"
   - https://github.com/facebookresearch/faiss/wiki/Faster-search
   - https://qdrant.tech/documentation/guides/multiple-partitions/
@@ -30,8 +31,8 @@ side, covered in the AI knowledge base (links below).
 - **Exact vs approximate (ANN)**: exact search compares the query with every vector, perfect recall at linear cost; pgvector does this by default. An ANN index trades some recall for much less work per query.
 - **HNSW**: a multi-layer hierarchy of proximity graphs; search starts at the sparse top layer and descends (Malkov and Yashunin). In pgvector it has a better speed-recall trade-off than IVFFlat, but builds slower and uses more memory.
 - **IVF**: k-means centroids split space into `nlist` cells; a query scans only the `nprobe` nearest cells. `nprobe = nlist` equals brute force (Faiss wiki). pgvector's IVFFlat must be built after the table has data, because the lists are trained on it.
-- **Recall vs latency knob**: `hnsw.ef_search` (pgvector default 40) and `ivfflat.probes` (default 1) / Faiss `nprobe`. Higher means better recall, slower queries. Tune against exact results on a sample, not by feel.
-- **Filtering + ANN**: in pgvector, "filtering is applied after the index is scanned", so a selective filter can return fewer than k rows. Fixes: iterative index scans (pgvector 0.8.0+), partial indexes for a few filter values, partitioning for many, or an engine with filter-aware search.
+- **Recall vs latency knob**: `hnsw.ef_search` (pgvector default 40) and `ivfflat.probes` (default `sqrt(lists)` since pgvector 1.0, 1 before that) / Faiss `nprobe`. Higher means better recall, slower queries. Tune against exact results on a sample, not by feel.
+- **Filtering + ANN**: pgvector applies filters after the index scan, so a selective filter can return fewer than k rows. Fixes: iterative index scans (added in 0.8.0; on by default for HNSW since 1.0, opt-in for IVFFlat via `ivfflat.iterative_scan`), partial indexes for a few filter values, partitioning for many, or an engine with filter-aware search.
 
 ## When to use / scenarios
 - **pgvector first** when you already run Postgres: vectors live next to rows, so filters, joins, transactions, row-level security and backups come for free.
@@ -82,6 +83,7 @@ assert post_filtered == ["a1"]                              # asked for 3, got 1
 - Deletes and updates are not free: an update is a delete plus an insert into the graph or list, and pgvector notes vacuuming HNSW indexes "can take a while" (reindexing first speeds it up). Plan rebuild windows for churn-heavy tables.
 - The vector index is a derived store. Write the source of truth first and feed the index from it (outbox or CDC, [[event-driven-architecture]]), with deterministic ids so re-ingestion is idempotent; a deleted source document must delete its vectors.
 - Backups: a dedicated store needs its own snapshot and restore drill, and restoring it to a different point in time than the source database leaves orphans or gaps. Treat it as rebuildable and keep a re-embed or re-index path ([[schema-migrations]]).
+- Upgrading pgvector: 1.0 (December 2026) drops Postgres 13 and 14, and its default iterative scans can slow queries that filter on distance (move that filter outside a `MATERIALIZED` CTE). Do not stay on old 0.8.x releases: 0.8.2 fixed a buffer overflow in parallel HNSW builds (CVE-2026-3172), 0.8.3 a possible HNSW index corruption during vacuum, 0.8.7 an overflow in IVFFlat builds.
 - Changing the embedding model or dimension means a full re-embed into a new index and a switchover, never mixing vectors from two models.
 - Recall regressions are silent: monitor ANN results against exact search on a sample after each data or parameter change.
 
@@ -97,6 +99,7 @@ assert post_filtered == ["a1"]                              # asked for 3, got 1
 
 ## References
 - pgvector README (exact default, HNSW vs IVFFlat, `ef_search`, `probes`, filtering, iterative scans, vacuum): https://github.com/pgvector/pgvector
+- pgvector 0.8.2 security release (CVE-2026-3172): https://www.postgresql.org/about/news/pgvector-082-released-3245
 - Malkov and Yashunin, HNSW paper: https://arxiv.org/abs/1603.09320
 - Faiss wiki, "Faster search" (IVF, `nlist`, `nprobe`): https://github.com/facebookresearch/faiss/wiki/Faster-search
 - Qdrant, multitenancy and partitions: https://qdrant.tech/documentation/guides/multiple-partitions/

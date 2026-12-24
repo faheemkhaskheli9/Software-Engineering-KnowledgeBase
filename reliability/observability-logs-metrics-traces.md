@@ -9,11 +9,14 @@ use_cases:
   - instrument a Python service with OpenTelemetry and export to a collector
   - stop a metrics bill or Prometheus server from blowing up because of label cardinality
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/monitoring-distributed-systems/
   - https://opentelemetry.io/docs/concepts/signals/
+  - https://opentelemetry.io/blog/2026/profiles-alpha
+  - https://github.com/open-telemetry/semantic-conventions/blob/main/docs/http/http-metrics.md
   - https://prometheus.io/docs/practices/naming/
+  - https://prometheus.io/docs/specs/native_histograms/
   - https://prometheus.io/docs/practices/instrumentation/
   - https://www.w3.org/TR/trace-context/
   - Observability Engineering (Majors, Fong-Jones, Miranda), O'Reilly
@@ -32,7 +35,7 @@ Observability is the ability to ask new questions about a running system from th
 - **Cardinality**: the number of distinct label/attribute value combinations. Metrics systems store one series per combination; high cardinality is the main cost and outage driver.
 - **Golden signals** (Google SRE): latency, traffic, errors, saturation. **RED** (rate, errors, duration) for request-driven services, **USE** (utilization, saturation, errors) for resources.
 - **Monitoring vs observability**: monitoring checks known failure modes; observability lets you debug unknown ones using high-dimensional events.
-- **OpenTelemetry (OTel)**: vendor-neutral API/SDK/protocol (OTLP) and Collector for all three signals. Instrument once, choose the backend later.
+- **OpenTelemetry (OTel)**: vendor-neutral API/SDK/protocol (OTLP) and Collector for all three signals. Instrument once, choose the backend later. A fourth signal, continuous **profiles**, entered public alpha in March 2026 and is not yet meant for critical production use.
 
 ## When to use / scenarios
 - Any service in production. The minimum viable set is structured logs with a request ID, RED metrics per endpoint, and a health check.
@@ -54,19 +57,27 @@ Minimal Python instrumentation (Flask-style service, OTLP export to a Collector 
 ```python fragment
 import logging, json, time
 from opentelemetry import trace, metrics
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
 
-resource = Resource.create({"service.name": "orders-api", "deployment.environment": "prod"})
+resource = Resource.create({"service.name": "orders-api", "deployment.environment.name": "production"})
 provider = TracerProvider(resource=resource)
 provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint="localhost:4317", insecure=True)))
 trace.set_tracer_provider(provider)
+# without a MeterProvider the metrics API is a silent no-op
+metrics.set_meter_provider(MeterProvider(resource=resource, metric_readers=[
+    PeriodicExportingMetricReader(OTLPMetricExporter(endpoint="localhost:4317", insecure=True))]))
 
 tracer = trace.get_tracer("orders")
 meter = metrics.get_meter("orders")
-request_duration = meter.create_histogram("http.server.duration", unit="s")
+request_duration = meter.create_histogram(
+    "http.server.request.duration", unit="s",            # stable semantic-convention name
+    explicit_bucket_boundaries_advisory=[0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10])  # SDK default suits ms
 
 class JsonFormatter(logging.Formatter):
     def format(self, record):
@@ -86,7 +97,8 @@ def handle_order(order_id: str):
         span.set_attribute("order.id", order_id)       # fine on a span, NOT as a metric label
         log.info("processing order")                     # carries trace_id for correlation
         ...
-    request_duration.record(time.perf_counter() - start, {"route": "/orders", "status": "200"})
+    request_duration.record(time.perf_counter() - start,
+                            {"http.request.method": "POST", "http.route": "/orders", "http.response.status_code": 200})
 ```
 
 Practices that matter more than the tooling:
@@ -114,7 +126,7 @@ Prometheus-style alert on a symptom, not a cause:
 - **Trace sampling**: head sampling (decide at the start) is cheap but may drop the interesting slow/error traces; tail sampling (decide after the trace completes, in the Collector) keeps errors and outliers but needs memory and sticky routing.
 - **Self-hosted vs SaaS**: self-hosting Prometheus/Loki/Tempo costs engineering time; SaaS costs money that scales with volume and cardinality. Budget either way.
 - **Auto-instrumentation vs manual spans**: auto gets you HTTP/DB spans in minutes; add manual spans around business operations where the interesting time is spent.
-- **Histogram buckets**: more buckets give better percentile accuracy but more series; choose buckets around your SLO threshold.
+- **Histogram buckets**: more buckets give better percentile accuracy but more series; choose buckets around your SLO threshold. Prometheus native histograms (stable since 3.8, opt in with `scrape_native_histograms`) avoid fixed buckets.
 
 ## Gotchas
 - Putting user IDs, request IDs, emails or full URLs in metric labels creates unbounded series and takes Prometheus down. Put high-cardinality values in spans and logs only.
@@ -136,11 +148,15 @@ Prometheus-style alert on a symptom, not a cause:
 - [[capacity-planning-and-autoscaling]] - utilization and saturation metrics drive scaling decisions.
 - [[design-metrics-logging-pipeline]] - case study: the backend that ingests, stores and alerts on this telemetry.
 - [[privacy-and-pii-handling]] - which data must stay out of logs and how to redact it.
+- [[debugging-methodology]] - a systematic way to find a root cause.
 - See also (AI KB): [LLM observability](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/llm-observability.md) - tracing prompts, tokens, cost and quality of LLM calls.
 
 ## References
 - Google SRE Book, ch. 6 "Monitoring Distributed Systems": https://sre.google/sre-book/monitoring-distributed-systems/
 - OpenTelemetry signals and concepts: https://opentelemetry.io/docs/concepts/signals/
+- OpenTelemetry profiles public alpha: https://opentelemetry.io/blog/2026/profiles-alpha
+- OpenTelemetry HTTP metric conventions: https://github.com/open-telemetry/semantic-conventions/blob/main/docs/http/http-metrics.md
+- Prometheus native histograms: https://prometheus.io/docs/specs/native_histograms/
 - Prometheus naming and instrumentation practices: https://prometheus.io/docs/practices/naming/
 - W3C Trace Context: https://www.w3.org/TR/trace-context/
 - Majors, Fong-Jones, Miranda, Observability Engineering (O'Reilly).

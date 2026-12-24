@@ -9,7 +9,7 @@ use_cases:
   - define severity levels and escalation rules
   - reduce time to detect and time to restore for outages
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://sre.google/sre-book/managing-incidents/
   - https://sre.google/sre-book/postmortem-culture/
@@ -84,7 +84,7 @@ Postmortem template:
 Writing guidance: describe systems and decisions, never "X forgot to"; ask "why did the system allow this"; five whys is a prompt for questions, not a formula. Prefer action items that change the system (automated check, guardrail, safer default, better alert) over "be more careful" or "add documentation". Review the draft in a meeting, publish widely, and track the items.
 
 On-call health basics:
-- Rotation of enough people (a common guideline is at least 5-8 for sustainable 24x7), follow-the-sun if multi-region, clear handoff notes.
+- Rotation of enough people (the Google SRE book asks for at least eight for a single-site team with primary and secondary, or six per site across two sites; smaller teams should narrow what pages at night), follow-the-sun if multi-region, clear handoff notes.
 - Pages must be actionable and urgent; everything else is a ticket. Review pages per shift and delete or tune noise.
 - Compensate and protect time off after rough shifts.
 - Game days / chaos experiments rehearse the process and validate runbooks before real incidents.
@@ -119,6 +119,7 @@ On-call health basics:
 - [[feature-flags]] - kill switches as a first mitigation that needs no deploy.
 - [[backup-and-disaster-recovery]] - restore and regional failover runbooks when mitigation means recovery.
 - [[chaos-engineering]] - game days rehearse the incident process and test runbooks.
+- [[debugging-methodology]] - a systematic way to find a root cause.
 
 ## References
 - Google SRE Book, ch. 14 "Managing Incidents", ch. 15 "Postmortem Culture", ch. 11 "Being On-Call": https://sre.google/sre-book/managing-incidents/ and https://sre.google/sre-book/postmortem-culture/ and https://sre.google/sre-book/being-on-call/

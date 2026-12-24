@@ -9,7 +9,7 @@ use_cases:
   - "make tests independent so they can run in parallel and in any order"
   - "choose between fixtures files, factories and builders for test setup"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "xUnit Test Patterns, Gerard Meszaros (Fresh Fixture, Shared Fixture, Test Data patterns) - http://xunitpatterns.com/"
   - "Growing Object-Oriented Software, Guided by Tests, Freeman and Pryce (Test Data Builders)"
@@ -155,6 +155,7 @@ Keyed hashing is pseudonymization, not anonymization: anyone with the key, or wi
 - [[schema-migrations]] - versioned seed data and schema changes
 - [[snapshot-and-golden-testing]] - stable inputs make outputs reproducible
 - [[threat-modeling]] - deciding how much production data may leave production
+- [[end-to-end-and-ui-testing]] - browser tests for critical journeys.
 
 ## References
 - Meszaros, "xUnit Test Patterns" (Fresh Fixture, Shared Fixture, Transaction Rollback Teardown)

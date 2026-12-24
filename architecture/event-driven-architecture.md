@@ -8,7 +8,7 @@ use_cases:
   - "publish database changes reliably to a message broker without losing or duplicating them"
   - "decide between choreography and orchestration for a multi-step workflow"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/201701-event-driven.html
   - https://microservices.io/patterns/data/transactional-outbox.html
@@ -71,19 +71,17 @@ def place_order(order_id: str, total: int) -> None:
                    (str(uuid.uuid4()), "orders", json.dumps(evt)))
 
 def relay(publish) -> None:                            # run in a loop / CDC in prod
-    rows = db.execute("select id, topic, payload from outbox where sent=0").fetchall()
+    rows = db.execute("select id, topic, payload from outbox where sent=0 order by rowid").fetchall()
     for event_id, topic, payload in rows:
         publish(topic, event_id, payload)              # may be retried => duplicates
         with db:
             db.execute("update outbox set sent=1 where id=?", (event_id,))
 
 def consume(event_id: str, payload: str, handler) -> None:
-    try:
-        with db:                                       # dedup + effect atomically
-            db.execute("insert into processed values (?)", (event_id,))
-            handler(json.loads(payload))
-    except sqlite3.IntegrityError:
-        pass                                           # already processed
+    with db:                                           # dedup row + handler's DB writes commit together
+        cur = db.execute("insert into processed values (?) on conflict do nothing", (event_id,))
+        if cur.rowcount == 1:                          # 0 = already processed
+            handler(json.loads(payload))               # an exception here rolls the dedup row back
 
 if __name__ == "__main__":
     seen = []
@@ -128,5 +126,5 @@ Choreography vs orchestration quick guide: two or three steps with simple compen
 - Martin Fowler, "What do you mean by Event-Driven?" (martinfowler.com).
 - Chris Richardson, "Transactional outbox" (microservices.io).
 - Gregor Hohpe and Bobby Woolf, *Enterprise Integration Patterns*.
-- Martin Kleppmann, *Designing Data-Intensive Applications*, ch. 11.
+- Martin Kleppmann, *Designing Data-Intensive Applications* (1st ed.), ch. 11.
 - Adam Bellemare, *Building Event-Driven Microservices*.

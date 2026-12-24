@@ -20,6 +20,7 @@ sources:
   - https://www.rfc-editor.org/rfc/rfc6797
   - https://www.rfc-editor.org/rfc/rfc6454
   - https://github.blog/security/application-security/localhost-dangers-cors-and-dns-rebinding/
+  - https://developer.chrome.com/blog/local-network-access
 ---
 
 # Browser security - same-origin policy, CORS, CSP and security headers
@@ -61,6 +62,8 @@ complement, never replace, output encoding and server-side authorization.
   responses. Binding to localhost does not stop it. Local tools should reject
   any `Host` not on an exact allowlist, and require a token on every endpoint
   that reads data or acts; also check `Origin` when it is present.
+  Chrome 142+ asks the user before a public site may reach local addresses
+  (Local Network Access); treat that as a backstop, not as your control.
 - **HSTS** (RFC 6797): `Strict-Transport-Security: max-age=...;
   includeSubDomains` makes the browser use HTTPS only for that host, so
   SSL-stripping downgrades fail after the first visit; the preload list

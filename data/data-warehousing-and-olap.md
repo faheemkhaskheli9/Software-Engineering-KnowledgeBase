@@ -8,11 +8,12 @@ use_cases:
   - "choose between BigQuery, Snowflake, Redshift, ClickHouse or Postgres for analytics"
   - "load operational data into a warehouse and keep history of changes"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Ralph Kimball, Margy Ross, The Data Warehouse Toolkit, 3rd ed. (Wiley, 2013)"
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 3"
   - https://docs.getdbt.com/
+  - https://docs.snowflake.com/en/release-notes/2026/other/2026-05-07-iceberg-v3-ga
   - https://clickhouse.com/docs
 ---
 
@@ -29,7 +30,7 @@ OLTP databases serve many small transactional reads and writes; OLAP systems ser
 - **Slowly changing dimensions (SCD)**: Type 1 overwrite, Type 2 new row with validity dates (keeps history), Type 3 previous-value column.
 - **ETL vs ELT**: transform before loading vs load raw and transform inside the warehouse (dbt, SQL). ELT is the modern default.
 - **Layers**: raw/bronze, cleaned/silver, modelled marts/gold.
-- **Lake / lakehouse**: files in object storage (see [[blob-object-storage]]) with table formats (Iceberg, Delta, Hudi) giving ACID and schema over cheap storage.
+- **Lake / lakehouse**: files in object storage (see [[blob-object-storage]]) with table formats (Iceberg, Delta, Hudi) giving ACID and schema over cheap storage. Engines adopt table-format versions at different times (Snowflake made Iceberg v3 generally available in May 2026), so check that every reader and writer supports a version before upgrading tables.
 - **Cubes, materialised views, pre-aggregates**: trade storage for query speed.
 
 ## When to use / scenarios
@@ -114,9 +115,11 @@ A dbt model is just a SELECT in a file (`models/marts/fct_sales.sql`) with tests
 - [[partitioning-and-sharding]] - warehouse tables are partitioned and clustered for scan pruning
 - [[probabilistic-data-structures]] - HyperLogLog behind approximate distinct counts.
 - [[data-quality-and-data-contracts]] - checks and contracts that keep wrong numbers out of published tables.
+- [[lakehouse-and-table-formats]] - open tables on object storage as an alternative to a warehouse.
 
 ## References
 - Kimball and Ross, The Data Warehouse Toolkit, 3rd ed.
 - Kleppmann, Designing Data-Intensive Applications, chapter 3 (column-oriented storage).
 - dbt documentation: https://docs.getdbt.com/
+- Snowflake release note, Iceberg v3 general availability: https://docs.snowflake.com/en/release-notes/2026/other/2026-05-07-iceberg-v3-ga
 - ClickHouse documentation: https://clickhouse.com/docs

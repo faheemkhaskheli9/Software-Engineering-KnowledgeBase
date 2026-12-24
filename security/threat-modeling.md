@@ -9,7 +9,7 @@ use_cases:
   - "document trust boundaries and data flows for a compliance audit"
   - "add a lightweight threat-model step to our design docs"
 status: stable
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://owasp.org/www-community/Threat_Modeling
   - https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html
@@ -132,6 +132,7 @@ password-reset link" becomes an acceptance test.
 - [[system-design-interview-framework]] - add a security pass to any design.
 - [[failure-modes-and-fallacies]] - the availability side of "what can go wrong".
 - [[incident-response-and-postmortems]] - incidents feed the next model.
+- [[zero-trust-architecture]] - access by identity and context instead of network location.
 - See also (AI KB): [AI security, privacy and compliance](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/ai-security-privacy-compliance.md) - threats specific to LLM features (prompt injection, data leakage, model supply chain).
 
 ## References

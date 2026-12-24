@@ -9,13 +9,14 @@ use_cases:
   - "decide which static checks run in pre-commit, which in CI and which block a merge"
   - "add security static analysis (SAST) to the pipeline without drowning the team in false positives"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://abseil.io/resources/swe-book/html/ch20.html
   - https://doi.org/10.1145/3188720
   - https://doi.org/10.1145/1646353.1646374
   - https://peps.python.org/pep-0484/
   - https://mypy.readthedocs.io/en/stable/
+  - https://pyrefly.org/blog/v1.0/
   - https://docs.astral.sh/ruff/
   - https://docs.python.org/3/library/ast.html
   - https://semgrep.dev/docs/
@@ -43,7 +44,8 @@ including code no test executes.
 - **Type checker**: verifies that values flow only into places that accept
   them. Python uses *gradual typing* (PEP 484): annotations are optional and
   unannotated code is treated as `Any`, so strictness can be raised module by
-  module. mypy and pyright are the common checkers.
+  module. mypy and pyright are the common checkers; the Rust-based
+  Pyrefly (1.0 in May 2026) and ty (still pre-1.0) are faster newcomers.
 - **SAST and dataflow analysis**: rules that follow data from a source
   (request parameter) to a sink (SQL string, shell command, template) through
   assignments and calls. Semgrep (pattern rules, optional taint mode) and CodeQL
@@ -226,6 +228,7 @@ CI on every PR   : linter, type checker (whole project), SAST, dependency audit
 - Al Bessey et al., "A Few Billion Lines of Code Later: Using Static Analysis to Find Bugs in the Real World", *Communications of the ACM* 53(2), 2010: https://doi.org/10.1145/1646353.1646374
 - PEP 484, Type Hints: https://peps.python.org/pep-0484/
 - mypy documentation: https://mypy.readthedocs.io/en/stable/
+- Pyrefly 1.0 announcement: https://pyrefly.org/blog/v1.0/
 - Ruff documentation: https://docs.astral.sh/ruff/
 - Python `ast` module: https://docs.python.org/3/library/ast.html
 - Semgrep documentation: https://semgrep.dev/docs/

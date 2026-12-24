@@ -8,11 +8,13 @@ use_cases:
   - "set up versioned migrations in CI for a Python or JVM service"
   - "roll out a schema change across several service versions safely"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://alembic.sqlalchemy.org/en/latest/
   - https://documentation.red-gate.com/flyway
   - https://www.postgresql.org/docs/current/sql-altertable.html
+  - https://www.postgresql.org/docs/current/release-18.html
+  - https://www.postgresql.org/docs/19/release-19.html
   - "Jez Humble, David Farley, Continuous Delivery (Addison-Wesley, 2010), ch. 12"
 ---
 
@@ -27,7 +29,7 @@ A migration is a versioned, repeatable change to the database schema (and someti
 - **Expand/contract (parallel change)**: expand schema to support both old and new, migrate data and code, then contract by removing the old.
 - **Lock level of DDL**: some `ALTER TABLE` forms take `ACCESS EXCLUSIVE` and block all reads and writes while waiting for the lock and while running.
 - **Backfill**: populating new columns for existing rows, done in batches outside the DDL transaction.
-- **Online schema change tools**: gh-ost, pt-online-schema-change (MySQL), pg_repack, pgroll (Postgres).
+- **Online schema change tools**: gh-ost, pt-online-schema-change (MySQL), pg_repack, pgroll (Postgres). Postgres 19 has a built-in `REPACK (CONCURRENTLY)` for rebuilding bloated tables without holding an `ACCESS EXCLUSIVE` lock during the copy.
 - **Compatibility window**: during deploys, version N and N+1 of the app run simultaneously (rolling, blue/green, see [[deployment-strategies]]).
 
 ## When to use / scenarios
@@ -66,6 +68,10 @@ WHERE id IN (SELECT id FROM orders WHERE currency IS NULL ORDER BY id LIMIT 1000
 -- 4. Add constraint without a full-table blocking scan
 ALTER TABLE orders ADD CONSTRAINT currency_nn CHECK (currency IS NOT NULL) NOT VALID;
 ALTER TABLE orders VALIDATE CONSTRAINT currency_nn;   -- scans, but only a SHARE UPDATE EXCLUSIVE lock
+ALTER TABLE orders ALTER COLUMN currency SET NOT NULL;   -- no scan: the valid CHECK proves it
+ALTER TABLE orders DROP CONSTRAINT currency_nn;
+-- Postgres 18+: skip the CHECK detour
+--   ALTER TABLE orders ADD CONSTRAINT currency_nn NOT NULL currency NOT VALID;  then VALIDATE
 
 -- 5. Indexes concurrently (cannot run inside a transaction block)
 CREATE INDEX CONCURRENTLY orders_currency_idx ON orders (currency);

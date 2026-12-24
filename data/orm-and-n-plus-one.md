@@ -8,10 +8,11 @@ use_cases:
   - "detect N+1 queries in tests before they reach production"
   - "load related objects efficiently with joins or batched queries"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://docs.sqlalchemy.org/en/20/orm/queryguide/relationships.html
   - https://docs.djangoproject.com/en/stable/ref/models/querysets/#select-related
+  - https://docs.djangoproject.com/en/6.1/topics/db/fetch-modes/
   - https://vladmihalcea.com/n-plus-1-query-problem/
   - "Martin Fowler, Patterns of Enterprise Application Architecture (Addison-Wesley, 2002)"
 ---
@@ -63,7 +64,9 @@ books = session.scalars(
 
 # Need only a count: aggregate in SQL, do not load objects
 rows = session.execute(
-    select(Author.name, func.count(Book.id)).join(Book).group_by(Author.id)
+    select(Author.name, func.count(Book.id))
+    .outerjoin(Author.books)          # outer join keeps authors with zero books
+    .group_by(Author.id, Author.name)
 ).all()
 ```
 
@@ -72,6 +75,7 @@ Django equivalents:
 Book.objects.select_related("author")            # JOIN for FK / one-to-one
 Author.objects.prefetch_related("books")          # separate IN query for collections
 Author.objects.annotate(n=Count("books")).values("name", "n")   # aggregate in SQL
+Book.objects.fetch_mode(models.FETCH_PEERS)       # Django 6.1+: first lazy access loads the field for all peers
 ```
 
 Detecting it in tests: count queries and assert a ceiling.
@@ -98,7 +102,7 @@ JOIN vs IN-batch for collections: a JOIN of authors with 20 books each returns 2
 ## Trade-offs
 - **JOIN vs separate query**: JOIN is one round trip but duplicates parent data and cannot paginate collections cleanly; batch `IN` is two round trips and usually cleaner for one-to-many.
 - **ORM vs raw SQL**: ORM speeds up routine work and keeps schema in sync; raw SQL gives control and clarity for complex queries. Mixing both is normal.
-- **Lazy by default vs explicit loading**: lazy is forgiving but hides cost; many teams disable lazy loading (`raiseload`) to force explicit decisions.
+- **Lazy by default vs explicit loading**: lazy is forgiving but hides cost; many teams disable lazy loading (SQLAlchemy `raiseload`, Django 6.1+ `FETCH_RAISE`) to force explicit decisions.
 - **Entity loading vs projections**: DTO or column projections are lighter than full entities and avoid accidental lazy access.
 - **Caching**: a second-level or query cache can mask N+1 but adds invalidation burden; fix the query first.
 
@@ -120,6 +124,7 @@ JOIN vs IN-batch for collections: a JOIN of authors with 20 books each returns 2
 - [[caching-strategies]] - caching as a second line of defence, not the fix
 - [[rest-api-design]] - endpoint shapes (embedding, expansion) decide what must be loaded together
 - [[database-connection-pooling]] - session lifetime decides how long each request holds a pooled connection
+- [[query-optimization-and-explain]] - reading the plan to see whether and why an index is used.
 
 ## References
 - SQLAlchemy relationship loading techniques: https://docs.sqlalchemy.org/en/20/orm/queryguide/relationships.html

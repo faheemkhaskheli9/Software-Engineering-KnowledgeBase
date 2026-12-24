@@ -8,14 +8,16 @@ use_cases:
   - "decide whether Postgres with recursive queries is enough or we need Neo4j"
   - "model an org chart, bill of materials or permission hierarchy of unknown depth"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - "Ian Robinson, Jim Webber, Emil Eifrem, Graph Databases, 2nd ed. (O'Reilly, 2015), ch. 6 'Graph Database Internals'"
   - https://neo4j.com/docs/getting-started/graph-database/
+  - https://neo4j.com/docs/cypher-manual/current/patterns/reference/variable-length-paths/
   - https://tinkerpop.apache.org/gremlin.html
   - https://www.w3.org/TR/rdf11-concepts/
   - https://www.gqlstandards.org/
   - https://www.postgresql.org/docs/current/queries-with.html
+  - https://www.postgresql.org/message-id/E1x3f62-00000003sxD-0vdk@gemulon.postgresql.org
   - https://www.sqlite.org/lang_with.html
 ---
 
@@ -33,7 +35,7 @@ recursive CTEs does the same job without a second system.
 - **Property graph**: nodes with labels and key-value properties, relationships with a type, a direction, a start and an end node, and their own properties (Neo4j's model; also the model of the ISO GQL standard, ISO/IEC 39075:2024).
 - **RDF**: data as a set of triples, "each consisting of a subject, a predicate and an object" (W3C RDF 1.1), identified by IRIs and queried with SPARQL. Suits linked data, shared vocabularies and inference across sources; property graphs suit application data with attributes on edges.
 - **Index-free adjacency**: in a native graph store each node record points directly at its relationships, so following an edge costs a pointer hop rather than an index lookup; traversal cost depends on the part of the graph touched, not total graph size (Robinson et al., ch. 6). Non-native graph layers on top of other stores use index lookups per hop instead.
-- **Traversal languages**: Cypher / GQL are declarative pattern matching (`MATCH (a)-[:KNOWS*1..2]->(b)`); Gremlin (Apache TinkerPop) is a step-by-step traversal language that runs as an OLTP query or a batch OLAP job; SPARQL for RDF.
+- **Traversal languages**: Cypher / GQL are declarative pattern matching (`MATCH (a)-[:KNOWS]->{1,2}(b)`; Cypher's older `[:KNOWS*1..2]` form still works in Neo4j but is not GQL conformant); Gremlin (Apache TinkerPop) is a step-by-step traversal language that runs as an OLTP query or a batch OLAP job; SPARQL for RDF.
 - **Recursive CTE**: `WITH RECURSIVE` in Postgres, SQLite, MySQL 8 and others expresses the same reachability in SQL; it iterates a working table until no new rows appear.
 - **Supernode**: a node with a huge number of edges (a celebrity account, a default category, a shared office IP). Any traversal that passes through it fans out to everything it touches.
 - **Partitioning difficulty**: a graph has no natural shard key; any cut leaves edges crossing shards, and multi-hop queries then become network round trips per hop.
@@ -49,7 +51,7 @@ The same question in Cypher, Gremlin and SQL:
 
 ```
 // Cypher: people within two hops of Ann, not Ann herself
-MATCH (a:Person {name: 'ann'})-[:KNOWS*1..2]-(p:Person)
+MATCH (a:Person {name: 'ann'})-[:KNOWS]-{1,2}(p:Person)
 WHERE p <> a
 RETURN DISTINCT p.name
 
@@ -130,10 +132,11 @@ Postgres's `CYCLE` clause) is mandatory.
 - **Single node vs distributed graph**: one large node keeps traversals local and fast; sharding gives capacity but turns hops into network calls, so partition along communities (tenant, region) when the data allows it ([[partitioning-and-sharding]]).
 
 ## Gotchas
-- Unbounded variable-length patterns (`[:KNOWS*]`) on a connected graph can touch most of the database. Always bound depth and `LIMIT` results.
+- Unbounded variable-length patterns (`-[:KNOWS]->+` or `[:KNOWS*]`) on a connected graph can touch most of the database. Always bound depth and `LIMIT` results.
 - Supernodes dominate latency and lock contention. Model around them: split by time or type, skip them in traversals, or turn "everyone follows X" into a property rather than millions of edges.
 - Recursive CTEs without a depth bound or cycle check loop until they run out of rows or memory when the graph has a cycle; SQLite also notes its default FIFO (breadth-first) queue order is not guaranteed.
 - `UNION` vs `UNION ALL` matters: with a depth column, rows are never exact duplicates, so `UNION` alone does not stop cycles (PostgreSQL docs).
+- Planning around SQL/PGQ (`GRAPH_TABLE`, `CREATE PROPERTY GRAPH`) in Postgres 19: it was in the betas but was reverted in September 2026 and is not in the release, although some documentation pages still describe it. Use recursive CTEs or an extension.
 - Picking a graph database because the domain diagram looks like a graph. Most domains do; what matters is whether the queries are multi-hop.
 - Graph stores are usually poor at large scans and aggregations ("revenue by month"); keep those in the relational or analytics store.
 
@@ -155,4 +158,5 @@ Postgres's `CYCLE` clause) is mandatory.
 - W3C, RDF 1.1 Concepts and Abstract Syntax: https://www.w3.org/TR/rdf11-concepts/
 - GQL standard (ISO/IEC 39075:2024): https://www.gqlstandards.org/
 - PostgreSQL, WITH queries (recursive evaluation, SEARCH and CYCLE): https://www.postgresql.org/docs/current/queries-with.html
+- PostgreSQL commit reverting SQL/PGQ (September 2026): https://www.postgresql.org/message-id/E1x3f62-00000003sxD-0vdk@gemulon.postgresql.org
 - SQLite, WITH clause (recursive CTE queue order): https://www.sqlite.org/lang_with.html

@@ -9,7 +9,7 @@ use_cases:
   - "separate retryable transient failures from permanent ones"
   - "make a batch job report partial failures instead of aborting or hiding them"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "https://docs.python.org/3/tutorial/errors.html"
   - "https://docs.python.org/3/library/exceptions.html"
@@ -109,7 +109,7 @@ class Result:
     def ok(self): return self.error is None
 
 def parse_age(s):
-    if not s.isdigit():
+    if not s.isdecimal():                       # isdigit() accepts "\u00b2", which int() rejects
         return Result(error="not a number")
     return Result(value=int(s))
 ```
@@ -144,7 +144,7 @@ Else                                   -> translate, log once with context, repo
 - **Verbose errors vs security:** detail helps debugging but leaks internals; return stable codes outward and keep traces in logs ([[owasp-top-10]]).
 
 ## Gotchas
-- `except:` or `except Exception: pass` hides bugs and breaks Ctrl-C/shutdown handling; never silently swallow.
+- `except Exception: pass` hides bugs, and a bare `except:` also swallows `KeyboardInterrupt` and `SystemExit`, breaking Ctrl-C and shutdown; never silently swallow.
 - Logging and re-raising at every layer duplicates logs; log where handled.
 - Losing the cause: use `raise NewError(...) from e`, not a bare new exception.
 - Returning `None` for both "not found" and "error" makes them indistinguishable.
@@ -163,6 +163,7 @@ Else                                   -> translate, log once with context, repo
 - [[observability-logs-metrics-traces]] - logging and alerting on errors usefully
 - [[failure-modes-and-fallacies]] - the failures you are guarding against in distributed systems
 - [[input-validation-and-parsing]] - rejecting bad input at the boundary with all field errors at once
+- [[debugging-methodology]] - a systematic way to find a root cause.
 
 ## References
 - Python docs: errors and exceptions tutorial; built-in exceptions

@@ -9,7 +9,7 @@ use_cases:
   - "plan a test strategy for a new microservice"
   - "choose what to test manually versus automate"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/articles/practical-test-pyramid.html
   - https://martinfowler.com/bliki/TestPyramid.html
@@ -145,6 +145,7 @@ Test design rules of thumb:
 - [[snapshot-and-golden-testing]] - output-level regression tests and their review discipline.
 - [[accessibility-basics]] - automated plus manual accessibility checks in the test mix.
 - [[static-analysis-and-type-checking]] - the static layer below unit tests: linters, type checkers, SAST.
+- [[end-to-end-and-ui-testing]] - browser tests for critical journeys.
 - See also (AI KB): [LLM evaluation](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/llm-apps/llm-evaluation.md) - testing non-deterministic LLM output with eval sets instead of exact asserts.
 
 ## References

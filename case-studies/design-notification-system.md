@@ -9,10 +9,13 @@ use_cases:
   - "send a marketing or breaking-news blast to millions without overloading providers"
   - "avoid sending the same notification twice when a job is retried"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 10 'Design a Notification System'"
   - https://firebase.google.com/docs/cloud-messaging
+  - https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages
+  - https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types
+  - https://aws.amazon.com/blogs/messaging-and-targeting/an-overview-of-bulk-sender-changes-at-yahoo-gmail/
   - https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns
   - https://docs.aws.amazon.com/sns/latest/dg/welcome.html
   - "Designing Data-Intensive Applications (Martin Kleppmann), 2017"
@@ -28,7 +31,7 @@ reliable delivery with retries. The hard parts are reliability without duplicate
 bursty fan-out, and dependence on slow, rate-limited third-party providers.
 
 ## Key concepts
-- **Channels and providers:** iOS push via APNs, Android via FCM, SMS via
+- **Channels and providers:** iOS push via APNs, Android via FCM (HTTP v1 API; the legacy send APIs are shut down), SMS via
   aggregators (Twilio-like), email via SMTP/ESP, plus web push and in-app inbox.
 - **Notification types:** transactional (receipt, 2FA, must arrive), social/product
   (someone liked your post), marketing/broadcast (low priority, consent-gated).
@@ -82,7 +85,7 @@ Return 202 and process asynchronously. Authenticate producers (service tokens),
 ### 4. Data model
 ```
 notification(id, idempotency_key UNIQUE, user_id, type, template, params, priority, created_at, send_at)
-delivery(notification_id, channel, status[queued|sent|failed|delivered|opened], provider, attempts, last_error, ts)
+delivery(notification_id, channel, status[queued|sending|sent|failed|delivered|opened], provider, attempts, last_error, ts)
 user_prefs(user_id, locale, tz, quiet_hours, channel_optins{type -> channels})
 device(user_id, platform, token, last_seen)         -- remove on provider "unregistered" feedback
 template(id, version, channel, locale, body)
@@ -116,8 +119,10 @@ at-least-once with idempotent sends ([[idempotency-and-exactly-once]]).
 1. Ingest dedupes on `idempotency_key` (unique constraint). Retried producer calls return the original ID.
 2. Orchestrator writes a `delivery` row per channel *before* enqueuing (outbox pattern: DB write and
    message publish tied together so neither is lost, see [[distributed-transactions-and-sagas]]).
-3. Worker marks `sending`, calls the provider with the notification ID as the provider-side
-   dedupe/collapse key where supported (e.g. APNs `apns-collapse-id`, FCM collapse keys, email `Message-ID`).
+3. Worker marks `sending`, calls the provider with a stable key derived from the notification ID where supported
+   (APNs `apns-collapse-id`, max 64 bytes; the notification `tag` on Android; email `Message-ID`). These replace
+   an earlier copy on the device, they do not guarantee a single send. Do not use the notification ID as an FCM
+   `collapse_key`: FCM stores at most four keys per device, so other pending messages are dropped.
 4. On transient error: retry with exponential backoff and jitter, up to a cap, then move to a dead-letter queue and alert.
 5. On permanent error (invalid token, hard-bounced email): mark failed, deactivate the device/address.
 
@@ -126,6 +131,7 @@ def deliver(job, provider, db):
     row = db.get_delivery(job.notification_id, job.channel)
     if row.status in ("sent", "delivered"):
         return                                    # duplicate job, skip
+    db.mark(row, "sending")                       # a crash after this leaves an "unknown", not a "queued"
     try:
         provider.send(job.payload, dedupe_key=job.notification_id)
         db.mark(row, "sent")
@@ -174,9 +180,9 @@ Templates: render per locale, version them, validate params, and never put secre
 ## Gotchas
 - Retrying a non-idempotent provider call after a timeout sends duplicates; use dedupe keys and record state first.
 - Stale device tokens: ignore provider "unregistered" feedback and the token table fills with dead entries and wastes quota.
-- Time zones and daylight-saving changes in scheduled sends; store the user's zone and schedule in UTC.
+- Time zones and daylight-saving changes in scheduled sends; for "9am local" store the local time and IANA zone and compute the UTC instant close to sending; a UTC time fixed far ahead is wrong if the offset changes.
 - Marketing blasts sharing a queue with OTP codes.
-- Unsubscribe links and consent records are legal obligations in many jurisdictions; treat them as hard constraints.
+- Unsubscribe links and consent records are legal obligations in many jurisdictions; treat them as hard constraints. Gmail and Yahoo also require bulk senders to authenticate mail (SPF, DKIM, DMARC) and support one-click unsubscribe (RFC 8058).
 - Treating "accepted by provider" as "delivered to the user"; use receipts where available and treat the rest as unknown.
 - Template changes without versioning break in-flight messages.
 
@@ -192,6 +198,9 @@ Templates: render per locale, version them, validate params, and never put secre
 ## References
 - Alex Xu, *System Design Interview Vol. 1*, ch. 10
 - Firebase Cloud Messaging docs: https://firebase.google.com/docs/cloud-messaging
+- FCM HTTP v1 API reference, `projects.messages`: https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages
+- FCM collapsible messages: https://firebase.google.com/docs/cloud-messaging/customize-messages/collapsible-message-types
+- AWS, bulk sender changes at Yahoo and Gmail: https://aws.amazon.com/blogs/messaging-and-targeting/an-overview-of-bulk-sender-changes-at-yahoo-gmail/
 - Apple, sending notification requests to APNs: https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns
 - Amazon SNS developer guide: https://docs.aws.amazon.com/sns/latest/dg/welcome.html
 - Kleppmann, *Designing Data-Intensive Applications* (2017)

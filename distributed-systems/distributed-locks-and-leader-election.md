@@ -9,12 +9,13 @@ use_cases:
   - "stop a paused or partitioned old lock holder from corrupting data after its lease expired"
   - "use a Postgres advisory lock instead of adding a coordination service"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
   - http://antirez.com/news/101
   - https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/
-  - https://zookeeper.apache.org/doc/current/recipes.html
+  - https://redis.io/docs/latest/commands/delex/
+  - https://github.com/apache/zookeeper/blob/release-3.9.4/zookeeper-docs/src/main/resources/markdown/recipes.md
   - https://etcd.io/docs/v3.5/dev-guide/api_concurrency_reference_v3/
   - https://www.postgresql.org/docs/current/explicit-locking.html
   - https://www.postgresql.org/docs/current/functions-admin.html
@@ -157,7 +158,7 @@ else: watch only the next-lower node; on its deletion, re-check (avoids the herd
 ## Gotchas
 - Checking "do I still hold the lock?" right before writing does not help: the pause can happen between the check and the write.
 - Releasing with a plain `DEL` can delete a lock that has since been granted to someone else; release only if the stored value is
-  yours.
+  yours, atomically: `DELEX key IFEQ value` on Redis 8.4+ (Valkey: `DELIFEQ`), a compare-and-delete Lua script on older versions.
 - Failover of a single Redis primary to an asynchronously replicated replica can hand the same lock to two clients.
 - A fencing token is useless unless the resource actually rejects lower tokens; most storage APIs need a conditional write to do it.
 - Session-level Postgres advisory locks survive `ROLLBACK` and stay held until unlocked or the session ends; behind a transaction
@@ -181,7 +182,8 @@ else: watch only the next-lower node; on its deletion, re-check (avoids the herd
 - Martin Kleppmann, "How to do distributed locking" (2016): https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
 - Salvatore Sanfilippo (antirez), "Is Redlock safe?": http://antirez.com/news/101
 - Redis, Distributed Locks with Redis: https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/
-- Apache ZooKeeper, Recipes (Locks, Leader Election): https://zookeeper.apache.org/doc/current/recipes.html
+- Redis, DELEX command: https://redis.io/docs/latest/commands/delex/
+- Apache ZooKeeper, Recipes (Locks, Leader Election): https://github.com/apache/zookeeper/blob/release-3.9.4/zookeeper-docs/src/main/resources/markdown/recipes.md
 - etcd v3 concurrency API reference: https://etcd.io/docs/v3.5/dev-guide/api_concurrency_reference_v3/
 - PostgreSQL, Advisory Locks: https://www.postgresql.org/docs/current/explicit-locking.html
 - PostgreSQL, Advisory Lock Functions: https://www.postgresql.org/docs/current/functions-admin.html

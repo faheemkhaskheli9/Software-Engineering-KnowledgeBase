@@ -8,7 +8,7 @@ use_cases:
   - "store high-volume time series or event data without a single-node bottleneck"
   - "add a cache or session store next to the main relational database"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 2-3"
   - https://www.postgresql.org/docs/current/
@@ -69,7 +69,7 @@ Document (MongoDB):
 db.orders.insert_one({
     "_id": 1001,
     "customer_id": 42,
-    "placed_at": datetime.utcnow(),
+    "placed_at": datetime.now(timezone.utc),
     "items": [{"sku": "A1", "qty": 2, "unit_price": 9.5}],
 })
 # fast: fetch whole order by id. awkward: "top SKUs last week" needs an aggregation pipeline
@@ -97,7 +97,7 @@ multi-hop relationships?                    -> graph
 ## Gotchas
 - Migrating off a document store later is painful because there is no enforced schema to map from; budget for data cleansing.
 - Multi-document transactions in document stores exist but are slower and often a sign the model should be reshaped.
-- DynamoDB hot partitions: a low-cardinality partition key throttles regardless of provisioned capacity.
+- DynamoDB hot partitions: a low-cardinality partition key throttles regardless of table capacity, because each partition has its own limit.
 - Cassandra deletes create tombstones; delete-heavy or queue-like workloads degrade reads.
 - "We need to scale" is often an indexing or N+1 problem (see [[database-indexing]], [[orm-and-n-plus-one]]) rather than an engine problem.
 - JSONB columns are a good escape hatch, but indexing and constraining them takes explicit work (GIN indexes, CHECK constraints).
@@ -115,7 +115,7 @@ multi-hop relationships?                    -> graph
 - [[vector-databases-for-engineers]] - similarity search as a Postgres extension or a dedicated store
 
 ## References
-- Kleppmann, Designing Data-Intensive Applications, chapters 2 (data models) and 3 (storage).
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), chapters 2 (data models) and 3 (storage).
 - PostgreSQL documentation (JSONB, partitioning): https://www.postgresql.org/docs/current/
 - DynamoDB NoSQL design best practices: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-general-nosql-design.html
 - MongoDB data modeling: https://www.mongodb.com/docs/manual/data-modeling/

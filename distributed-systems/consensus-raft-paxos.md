@@ -8,7 +8,7 @@ use_cases:
   - "understand why our 2-node database cluster cannot fail over safely and needs a third voter"
   - "build a replicated state machine or a strongly consistent metadata service"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Ongaro and Ousterhout, In Search of an Understandable Consensus Algorithm (Raft, USENIX ATC 2014) https://raft.github.io/raft.pdf"
   - "Lamport, Paxos Made Simple (2001) https://lamport.azurewebsites.net/pubs/paxos-simple.pdf"
@@ -25,8 +25,8 @@ Consensus lets a group of nodes agree on a value (or an ordered log of values) e
 ## Key concepts
 - **Replicated state machine**: all nodes apply the same commands in the same order from a replicated log, so they end in the same state. Consensus agrees on the log order.
 - **Quorum (majority)**: decisions need `floor(N/2)+1` nodes. Any two majorities overlap, so a decided value cannot be lost or contradicted. A cluster of `2f+1` tolerates `f` failures: 3 tolerates 1, 5 tolerates 2.
-- **Safety vs liveness**: safety (never two different decisions) always holds; liveness (progress) needs a majority reachable and some timing assumptions (FLP says no deterministic algorithm guarantees both in a fully asynchronous system).
-- **Raft** roles: leader, follower, candidate. Time is split into **terms**. Followers time out and start an election; a candidate needs a majority of votes and an up-to-date log. The leader appends entries, replicates via `AppendEntries`, and an entry is **committed** once a majority stores it.
+- **Safety vs liveness**: safety (never two different decisions) always holds; liveness (progress) needs a majority reachable and some timing assumptions (FLP says no deterministic algorithm guarantees both in a fully asynchronous system if even one node may crash).
+- **Raft** roles: leader, follower, candidate. Time is split into **terms**. Followers time out and start an election; a candidate needs a majority of votes and an up-to-date log. The leader appends entries, replicates via `AppendEntries`, and an entry is **committed** once a majority stores it (a leader counts replicas only for entries of its own term; earlier-term entries commit indirectly with them).
 - **Multi-Paxos**: the same idea expressed as repeated Paxos instances (prepare/promise, accept/accepted) with a stable leader skipping the prepare phase. Harder to implement correctly from the paper.
 - **Leases and fencing tokens**: a leader that believes it is leader after being replaced is dangerous; monotonically increasing tokens let resources reject stale leaders.
 - **Membership changes**: add or remove nodes through the log itself (joint consensus or single-server change in Raft), never by editing configs in place.
@@ -105,7 +105,7 @@ Using it in practice:
 - Slow disks hurt the whole cluster because leaders must fsync before acking; use fast, dedicated disks for the log.
 - Reading from a follower or an old leader returns stale data unless you use linearizable read protocols (ReadIndex/lease reads).
 - Two-node "clusters" and even-sized clusters give a false sense of safety; you need an odd quorum or a witness.
-- Membership and config changes done by hand are the leading cause of lost quorum and data loss.
+- Membership and config changes done by hand are a common cause of lost quorum and data loss.
 - Consensus does not make your application logic idempotent; retries after leader change still duplicate side effects ([[idempotency-and-exactly-once]]).
 
 ## Related
@@ -121,4 +121,4 @@ Using it in practice:
 - Ongaro and Ousterhout, Raft (USENIX ATC 2014); Lamport, Paxos Made Simple (2001).
 - Fischer, Lynch, Paterson (1985), FLP impossibility.
 - Hunt et al., ZooKeeper (USENIX ATC 2010); etcd documentation.
-- Kleppmann, Designing Data-Intensive Applications, ch. 8-9.
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 8-9.

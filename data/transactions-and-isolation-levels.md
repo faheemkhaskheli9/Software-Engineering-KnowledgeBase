@@ -8,11 +8,11 @@ use_cases:
   - "understand which anomalies read committed vs repeatable read allow"
   - "fix deadlocks or serialization failures in a busy service"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 7"
   - https://www.postgresql.org/docs/current/transaction-iso.html
-  - https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html
+  - https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html
   - https://jepsen.io/consistency
 ---
 
@@ -34,7 +34,7 @@ A transaction groups several operations so they succeed or fail together (atomic
 ## When to use / scenarios
 - Any multi-statement change that must be all-or-nothing: always wrap in one transaction.
 - Read-modify-write of a counter, balance or inventory: needs an atomic update, a row lock, or optimistic version check; Read Committed alone loses updates.
-- Invariants spanning multiple rows ("at least one doctor on call", "no overlapping bookings"): write skew; use Serializable, a constraint (exclusion constraint), or lock a parent row.
+- Invariants spanning multiple rows ("at least one doctor on call", "no overlapping bookings"): write skew; use Serializable, a constraint (exclusion constraint), or lock a parent row at Read Committed. At Postgres Repeatable Read, `SELECT ... FOR UPDATE` on a parent row does not help: the snapshot is older than the lock wait, so the check reads stale rows. Update the parent row or lock the rows you counted instead, and retry on SQLSTATE `40001`.
 - Reports needing a consistent view of many tables: Repeatable Read or a read-only snapshot transaction.
 - Do NOT hold transactions open across user think time or remote calls: they pin old row versions and locks. Do NOT use distributed transactions when a saga plus idempotency suffices.
 - Crossing service or database boundaries: transactions end at the database; use the outbox pattern and [[idempotency-and-exactly-once]].
@@ -81,14 +81,14 @@ Retry loop for serializable work (Python, psycopg 3):
 import psycopg
 from psycopg import errors
 
-def run_tx(conn, fn, retries=5):
+def run_tx(conn, fn, retries=5):      # conn must not already be inside a transaction
     for _ in range(retries):
         try:
             with conn.transaction():
                 conn.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
                 return fn(conn)
         except (errors.SerializationFailure, errors.DeadlockDetected):
-            continue
+            continue                  # add jittered backoff under heavy contention
     raise RuntimeError("transaction kept conflicting")
 ```
 
@@ -100,7 +100,7 @@ def run_tx(conn, fn, retries=5):
 - **Single DB transaction vs saga**: ACID is simpler but bounded to one database.
 
 ## Gotchas
-- "ACID" claims vary: MongoDB, MySQL MyISAM, and some distributed stores offer weaker guarantees; read the docs.
+- "ACID" claims vary: MySQL MyISAM has no transactions, MongoDB's multi-document ones give snapshot isolation (write skew possible), and some distributed stores are weaker still; read the docs.
 - Checking existence then inserting is a race; use `UNIQUE` plus `INSERT ... ON CONFLICT`.
 - Deadlocks: two transactions lock rows in different order. Fix by consistent lock ordering and keeping transactions short; always retry on deadlock errors.
 - Autocommit means each statement is its own transaction; an ORM session may open a transaction you did not expect, or none at all.
@@ -118,7 +118,7 @@ def run_tx(conn, fn, retries=5):
 - [[design-ticket-booking]] - case study: avoiding double booking with atomic seat holds
 
 ## References
-- Kleppmann, Designing Data-Intensive Applications, chapter 7 (Transactions).
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), chapter 7 (Transactions).
 - PostgreSQL transaction isolation: https://www.postgresql.org/docs/current/transaction-iso.html
-- MySQL InnoDB isolation levels: https://dev.mysql.com/doc/refman/8.0/en/innodb-transaction-isolation-levels.html
+- MySQL InnoDB isolation levels: https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html
 - Jepsen consistency map: https://jepsen.io/consistency

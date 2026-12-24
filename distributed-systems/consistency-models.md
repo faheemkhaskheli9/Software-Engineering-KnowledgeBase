@@ -8,10 +8,10 @@ use_cases:
   - "explain the difference between serializable and linearizable to the team"
   - "make comments appear in a sensible order (replies after the thing they reply to) across regions"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Jepsen consistency models map https://jepsen.io/consistency"
-  - "Kleppmann, Designing Data-Intensive Applications, ch. 5 and 9"
+  - "Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 5 and 9"
   - "Terry et al., Session Guarantees for Weakly Consistent Replicated Data (1994) https://www.cs.cornell.edu/courses/cs734/2000FA/cached%20papers/SessionGuaranteesPDIS_1.html"
   - "Herlihy and Wing, Linearizability: A Correctness Condition for Concurrent Objects (1990) https://dl.acm.org/doi/10.1145/78969.78972"
   - "Bailis, Highly Available Transactions (2013) http://www.bailis.org/papers/hat-vldb2014.pdf"
@@ -54,10 +54,12 @@ Strict serializable
                                  |
                               Causal   <- best you can do and stay available in a partition
                                  |
-        read-your-writes / monotonic reads / writes-follow-reads
+        read-your-writes / monotonic reads / monotonic writes / writes-follow-reads
                                  |
                              Eventual
 ```
+
+Eventual consistency is placed last by convention; strictly it is a liveness promise (replicas converge), not a weaker ordering rule.
 
 Read-your-writes with a version token (leader writes, replicas lag):
 
@@ -80,11 +82,13 @@ class Cluster:
 
 c = Cluster()
 token = c.write("name", "Ada")
-assert c.read("name") is None or True        # plain follower read may be stale
+assert c.read("name") is None                     # plain follower read is stale
 assert c.read("name", min_token=token) == "Ada"   # session guarantee holds
+c.replicate()
+assert c.read("name") == "Ada"                    # converged once the follower catches up
 ```
 
-Real systems expose this as knobs: Postgres `synchronous_commit` and read-from-primary after write, MongoDB read/write concern (`majority`, causal sessions), Cassandra consistency levels (`ONE`, `QUORUM`, `LOCAL_QUORUM`), DynamoDB `ConsistentRead`, Spanner's external consistency / stale reads with bounded staleness (check each product's docs for current names).
+Real systems expose this as knobs: Postgres `synchronous_commit`, read-from-primary after write, or from Postgres 19 `WAIT FOR LSN` on a standby, MongoDB read/write concern (`majority`, causal sessions), Cassandra consistency levels (`ONE`, `QUORUM`, `LOCAL_QUORUM`), DynamoDB `ConsistentRead`, Spanner's external consistency / stale reads with bounded staleness (check each product's docs for current names).
 
 ## Trade-offs
 - **Strength vs latency/availability**: linearizable reads/writes need a quorum or leader round trip; across regions that is tens to hundreds of ms. Weaker models can answer from the nearest replica.
@@ -106,8 +110,9 @@ Real systems expose this as knobs: Postgres `synchronous_commit` and read-from-p
 - [[transactions-and-isolation-levels]] - the multi-object (serializability) side of the story
 - [[time-clocks-and-ordering]] - causality, vector clocks and the ordering behind causal consistency
 - [[caching-strategies]] - caches are a common, silent source of stale reads
+- [[crdts-and-conflict-resolution]] - data types and rules that merge concurrent writes.
 
 ## References
 - Jepsen, "Consistency Models" map (jepsen.io/consistency).
-- Kleppmann, Designing Data-Intensive Applications, ch. 5 (replication lag) and ch. 9 (consistency and consensus).
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 5 (replication lag) and ch. 9 (consistency and consensus).
 - Terry et al. 1994 (session guarantees); Herlihy and Wing 1990 (linearizability).

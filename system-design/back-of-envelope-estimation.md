@@ -7,8 +7,8 @@ use_cases:
   - "decide whether one database is enough or we need sharding and caching"
   - "sanity check a proposed design against expected traffic"
   - "size a cache or a queue for a given request rate"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - "Jeff Dean, Numbers Everyone Should Know, LADIS 2009 keynote (Designs, Lessons and Advice from Building Large Distributed Systems)"
   - https://gist.github.com/jboner/2841832
@@ -35,7 +35,7 @@ whether data fits in RAM, and where the bottleneck sits.
 ## When to use / scenarios
 - First 5 minutes of any design: decide whether sharding, a cache or a CDN is justified at all.
 - Capacity planning for a new feature: how many bytes per row times rows per year.
-- Cost sketching: storage and egress dominate cloud bills; estimate them early.
+- Cost sketching: compute is usually the largest line, but storage and egress dominate for media-heavy products; estimate all three early.
 - Do not use for: precision SLAs or contracts. Load test instead (see [[performance-and-load-testing]]).
 
 ## How it works / example

@@ -9,11 +9,11 @@ use_cases:
   - "review a PR where a subclass breaks callers that expect the base type"
   - "decide when to introduce an interface and when it is over-engineering"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - http://butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod
   - https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html
-  - https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf
+  - https://doi.org/10.1145/197320.197383
   - "Agile Software Development, Principles, Patterns, and Practices, Robert C. Martin, chapters 8-12"
   - "Clean Architecture, Robert C. Martin, part III, chapters 7-11"
   - "Object-Oriented Software Construction, 2nd ed., Bertrand Meyer, chapter 3"
@@ -125,5 +125,5 @@ ISP with protocols: a function that only reads should take `Reader`, not the ful
 - Robert C. Martin, "The Single Responsibility Principle" (2014): https://blog.cleancoder.com/uncle-bob/2014/05/08/SingleReponsibilityPrinciple.html
 - Martin, "Agile Software Development: Principles, Patterns, and Practices" (2002), chapters 8 (SRP), 9 (OCP), 10 (LSP), 11 (DIP), 12 (ISP).
 - Martin, "Clean Architecture" (2017), part III "Design Principles", chapters 7-11.
-- Liskov and Wing, "A Behavioral Notion of Subtyping", ACM TOPLAS 16(6), 1994: https://www.cs.cmu.edu/~wing/publications/LiskovWing94.pdf
+- Liskov and Wing, "A Behavioral Notion of Subtyping", ACM TOPLAS 16(6), 1994: https://doi.org/10.1145/197320.197383
 - Meyer, "Object-Oriented Software Construction", 2nd ed. (1997), chapter 3 "Modularity" (the open-closed principle).

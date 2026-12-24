@@ -9,7 +9,7 @@ use_cases:
   - "survive a flash sale where demand is many times the inventory with a virtual waiting room"
   - "practice the ticket or hotel reservation system design interview question end to end"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 2 (Alex Xu, Sahn Lam), 'Hotel Reservation System' chapter"
   - "Designing Data-Intensive Applications (Martin Kleppmann), 2017, ch. 7 (write skew, double booking)"
@@ -176,6 +176,7 @@ each step safe ([[idempotency-and-exactly-once]]).
 - Capturing payment before the sale is confirmed, then failing to sell: refunds and angry users.
 - Retry storms at on-sale time from clients hammering a 409 or 503; tell them to back off or queue them.
 - Caching the seat map too long: users repeatedly pick seats that are already gone.
+- Overlapping multi-seat claims can deadlock on row locks in Postgres; lock seats in a fixed order (`SELECT ... ORDER BY seat_id FOR UPDATE`) or retry the aborted transaction.
 - Multi-seat holds claimed one row at a time without all-or-nothing semantics leave partial holds behind.
 
 ## Related

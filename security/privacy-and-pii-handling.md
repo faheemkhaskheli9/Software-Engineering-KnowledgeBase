@@ -9,7 +9,7 @@ use_cases:
   - "decide how long to keep customer records and enforce it automatically"
   - "map where personal data lives before a privacy review"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://gdpr-info.eu/art-4-gdpr/
   - https://gdpr-info.eu/art-5-gdpr/
@@ -20,6 +20,7 @@ sources:
   - https://gdpr-info.eu/art-32-gdpr/
   - https://gdpr-info.eu/recitals/no-26/
   - https://eur-lex.europa.eu/eli/reg/2016/679/oj
+  - https://eur-lex.europa.eu/case/EN/C_413_23_P
   - https://csrc.nist.gov/pubs/sp/800/122/final
   - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
 ---
@@ -55,8 +56,11 @@ your privacy or legal team.
   exceptions), among others. Systems must be able to find and act on all data
   for one person.
 - **Pseudonymisation vs anonymisation**: pseudonymised data (Art. 4(5)) can
-  only be linked back with additional information kept separately, and is
-  still personal data (Recital 26). Truly anonymous data is outside GDPR, but
+  only be linked back with additional information kept separately. It stays
+  personal data for whoever can re-identify it (Recital 26); after the EU
+  Court of Justice ruling in EDPS v SRB (C-413/23 P, September 2025) it is not
+  automatically personal data for a recipient who cannot. Assess that per
+  recipient with legal, and treat it as personal by default. Truly anonymous data is outside GDPR, but
   real anonymisation is hard: combinations of quasi-identifiers (postcode,
   birth date, gender) often re-identify people.
 - **Data protection by design and by default** (Art. 25) and **security of
@@ -202,6 +206,7 @@ later restore from backup re-applies the deletion.
 ## References
 - Regulation (EU) 2016/679 (GDPR), EUR-Lex: https://eur-lex.europa.eu/eli/reg/2016/679/oj
 - GDPR Art. 4 (definitions), Art. 5 (principles), Art. 6 (lawfulness), Art. 15 (access), Art. 17 (erasure), Art. 25 (by design and default), Art. 32 (security), Recital 26: https://gdpr-info.eu/
+- CJEU, EDPS v SRB, C-413/23 P (4 September 2025): https://eur-lex.europa.eu/case/EN/C_413_23_P
 - NIST SP 800-122, Guide to Protecting the Confidentiality of Personally Identifiable Information (PII), 2010: https://csrc.nist.gov/pubs/sp/800/122/final
 - OWASP Logging Cheat Sheet (data to exclude from logs): https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
 - Python documentation, hmac: https://docs.python.org/3/library/hmac.html

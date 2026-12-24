@@ -8,13 +8,13 @@ use_cases:
   - "design a POST endpoint that clients can safely retry after a timeout"
   - "explain whether Kafka exactly-once means our side effects happen once"
 status: stable
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Stripe API docs, Idempotent requests https://docs.stripe.com/api/idempotent_requests"
   - "IETF draft, The Idempotency-Key HTTP Header Field https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/"
   - "RFC 9110, HTTP Semantics, section 9.2.2 Idempotent Methods https://www.rfc-editor.org/rfc/rfc9110#name-idempotent-methods"
   - "Kafka documentation, Message delivery semantics https://kafka.apache.org/documentation/#semantics"
-  - "Kleppmann, Designing Data-Intensive Applications, ch. 11 and 12"
+  - "Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 11 and 12"
 ---
 
 # Idempotency and exactly-once processing
@@ -121,9 +121,10 @@ Rules of thumb:
 - [[design-job-scheduler]] - at-least-once job runs made safe by idempotent jobs
 - [[design-ticket-booking]] - idempotent holds and checkout under retries
 - [[distributed-locks-and-leader-election]] - when to lock instead, and fencing tokens for the stale-holder case
+- [[design-ad-click-aggregator]] - event-time aggregation with duplicates and late events.
 
 ## References
 - Stripe API documentation on idempotent requests; IETF HTTPAPI Idempotency-Key draft.
 - RFC 9110 section 9.2.2 (idempotent methods).
 - Kafka documentation, message delivery semantics and transactions.
-- Kleppmann, Designing Data-Intensive Applications, ch. 11-12 (end-to-end argument, exactly-once).
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 11-12 (end-to-end argument, exactly-once).

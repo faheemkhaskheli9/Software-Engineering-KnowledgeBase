@@ -9,7 +9,7 @@ use_cases:
   - "untangle a codebase where every class creates its own database connection"
   - "wire different implementations per environment (dev, staging, prod)"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Inversion of Control Containers and the Dependency Injection pattern, Martin Fowler, 2004 - https://martinfowler.com/articles/injection.html"
   - "Dependency Injection Principles, Practices, and Patterns, Steven van Deursen and Mark Seemann"

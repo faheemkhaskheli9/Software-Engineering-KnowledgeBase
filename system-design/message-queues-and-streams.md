@@ -7,11 +7,14 @@ use_cases:
   - "fan out one event to several independent consumers"
   - "choose between RabbitMQ, SQS and Kafka for a new workload"
   - "handle poison messages, retries and duplicates in consumers"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://kafka.apache.org/documentation/
+  - https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/
+  - https://kafka.apache.org/42/getting-started/upgrade/
   - https://www.rabbitmq.com/docs
+  - https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html
   - https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/
   - "Martin Kleppmann, Designing Data-Intensive Applications, ch. 11 Stream Processing"
   - "Gregor Hohpe, Bobby Woolf, Enterprise Integration Patterns, 2003"
@@ -30,8 +33,9 @@ independently. Pick by the access pattern: task distribution vs event history.
 - **Producer / broker / consumer**; **topic** (stream name) and **queue** (single-consumer buffer).
 - **Delivery semantics**: at-most-once (may lose), at-least-once (may duplicate; the practical default), exactly-once (only within a closed system, e.g. Kafka transactions; end-to-end needs idempotent consumers, see [[idempotency-and-exactly-once]]).
 - **Acknowledgement**: consumer acks after processing; unacked messages are redelivered after a visibility timeout (SQS) or on channel close (RabbitMQ).
-- **Partitions** (Kafka): a topic is split into ordered logs; ordering is guaranteed only within a partition; the message key chooses the partition. Parallelism = number of partitions per consumer group.
+- **Partitions** (Kafka): a topic is split into ordered logs; ordering is guaranteed only within a partition; the message key chooses the partition. Adding partitions changes which partition a key maps to, so per-key order can break across the change. Parallelism = number of partitions per consumer group.
 - **Consumer group**: consumers sharing a group split partitions; different groups each get all messages (pub/sub).
+- **Share group** (Kafka 4.2+, production-ready): queue semantics on a topic. Consumers share partitions and acknowledge records individually, so workers can outnumber partitions, at the cost of ordering.
 - **Offset**: position of a consumer in a log; replay by rewinding it.
 - **Retention**: queues delete on ack; logs keep by time/size, enabling replay and reprocessing.
 - **Dead-letter queue (DLQ)**: destination for messages failing after N attempts, for inspection.
@@ -111,7 +115,7 @@ retry topics, then DLQ. Do not retry forever in place; it blocks a partition.
 - **Ordering vs parallelism**: global order means one consumer; per-key order with partitions is the practical compromise. Choose the key carefully (hot key = hot partition).
 - **At-least-once + idempotency vs exactly-once**: the former is portable and cheap; the latter is narrow in scope.
 - **Sync vs async**: async improves resilience and throughput but adds eventual consistency, harder debugging and operational surface.
-- **Managed vs self-hosted**: Kafka self-hosting is operationally heavy; managed offerings trade control for time.
+- **Managed vs self-hosted**: Kafka self-hosting is operationally heavy, though Kafka 4 runs without ZooKeeper (KRaft only; migrate older clusters to KRaft before upgrading); managed offerings trade control for time.
 - **Push vs pull**: pull (Kafka, SQS) lets consumers control rate; push (RabbitMQ with prefetch) lowers latency but needs a prefetch limit for backpressure.
 
 ## Gotchas
@@ -120,7 +124,7 @@ retry topics, then DLQ. Do not retry forever in place; it blocks a partition.
 - Visibility timeout shorter than processing time causes duplicate parallel processing; extend it or heartbeat.
 - Rebalancing storms in consumer groups when consumers are slow (long poll intervals); tune session/poll timeouts.
 - Consumer lag unnoticed; alert on lag and oldest-message age, not only queue depth.
-- Large payloads in the broker; store blobs in [[blob-object-storage]] and pass a reference.
+- Large payloads in the broker (SQS caps a message at 1 MiB); store blobs in [[blob-object-storage]] and pass a reference.
 - Schema evolution breaking old consumers; use a schema registry or versioned envelopes and additive changes ([[api-versioning-and-evolution]]).
 - Assuming FIFO and exactly-once from a "FIFO" queue; read its actual guarantees and throughput caps.
 
@@ -136,10 +140,13 @@ retry topics, then DLQ. Do not retry forever in place; it blocks a partition.
 - [[backpressure-and-load-shedding]] - bounded buffers and pull-based consumption when consumers fall behind.
 - [[schema-evolution-and-serialization]] - Avro/Protobuf schemas, registry compatibility modes and deploy order.
 - [[data-compression]] - producer-side batch compression codecs and dictionaries for small messages.
+- [[design-ad-click-aggregator]] - event-time aggregation with duplicates and late events.
 - See also (AI KB): [Cost and latency](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/cost-and-latency.md) - batching and async processing for LLM workloads behind a queue.
 
 ## References
 - Apache Kafka docs: https://kafka.apache.org/documentation/
+- Apache Kafka 4.2 release (share groups): https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/ and upgrade notes (KRaft only): https://kafka.apache.org/42/getting-started/upgrade/
+- Amazon SQS message quotas: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html
 - RabbitMQ docs: https://www.rabbitmq.com/docs
 - Amazon SQS developer guide: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/
 - Kleppmann, *Designing Data-Intensive Applications*, ch. 11.

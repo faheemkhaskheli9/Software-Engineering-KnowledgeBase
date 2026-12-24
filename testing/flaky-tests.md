@@ -9,7 +9,7 @@ use_cases:
   - "fix tests that fail only when run in parallel or in a different order"
   - "replace sleep-based waits in async or end-to-end tests"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "An Empirical Analysis of Flaky Tests, Luo, Hariri, Eloussi, Marinov, FSE 2014"
   - "Flaky Tests at Google and How We Mitigate Them, John Micco, Google Testing Blog, 2016 - https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html"
@@ -136,6 +136,7 @@ for i in $(seq 200); do pytest -x -q tests/test_x.py || break; done   # no-plugi
 - [[integration-and-contract-testing]] - ephemeral environments instead of shared staging
 - [[concurrency-and-parallelism]] - races that surface as flaky tests
 - [[ci-cd-pipelines]] - rerun, quarantine and reporting in the pipeline
+- [[end-to-end-and-ui-testing]] - browser tests for critical journeys.
 
 ## References
 - Luo, Hariri, Eloussi, Marinov, "An Empirical Analysis of Flaky Tests" (FSE 2014)

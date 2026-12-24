@@ -9,7 +9,7 @@ use_cases:
   - "serve a personalised, paginated feed in under 200 ms"
   - "add a ranked activity feed to our product"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 11 'Design a News Feed System'"
   - "Designing Data-Intensive Applications (Martin Kleppmann), 2017, ch. 1 (Twitter timelines)"
@@ -60,7 +60,7 @@ See [[back-of-envelope-estimation]].
 - 300 M DAU, each opens the feed 10 times/day -> 3 B feed reads/day -> about 35k reads/s average, peak 3x.
 - Assume 10% post daily, 1 post each -> 30 M posts/day, about 350 writes/s.
 - Average 200 followers -> push fan-out of 30 M x 200 = 6 B timeline inserts/day, about 70k inserts/s average. Celebrities with 50 M followers make single posts cost tens of millions of inserts.
-- Timeline cache: keep newest ~800 post IDs (8 bytes each) per active user: about 6.4 KB x 300 M users = about 1.9 TB (shardable in memory across a cluster; cache only active users to cut it down).
+- Timeline cache: keep newest ~800 post IDs (8 bytes each) per active user: about 6.4 KB x 300 M users = about 1.9 TB of raw IDs, more with sorted-set overhead (shardable in memory across a cluster; cache only active users to cut it down).
 
 ### 3. API
 ```
@@ -120,7 +120,7 @@ def home_feed(user, cursor, limit=20):
     ids = redis.zrevrangebyscore(f"timeline:{user}", cursor_ts(cursor), "-inf", limit=limit)
     celebs = graph.followed_celebrities(user)            # small list, cached
     for c in celebs:
-        ids += recent_posts(c, since=cursor_ts(cursor), limit=limit)
+        ids += recent_posts(c, before=cursor_ts(cursor), limit=limit)   # older than the cursor
     ids = top_n_by_time_or_rank(ids, limit)
     return hydrate(ids)                                  # batch multi-get from post cache
 ```

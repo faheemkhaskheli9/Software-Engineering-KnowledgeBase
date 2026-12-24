@@ -8,11 +8,12 @@ use_cases:
   - "model many-to-many relationships, hierarchies and audit history"
   - "choose primary keys and constraints that keep data correct"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 2"
   - "C. J. Date, Database Design and Relational Theory (O'Reilly, 2012)"
   - https://www.postgresql.org/docs/current/ddl-constraints.html
+  - https://www.postgresql.org/docs/current/release-18.html
   - https://www.sqlstyle.guide/
 ---
 
@@ -94,7 +95,7 @@ CREATE POLICY tenant_isolation ON invoices
 ## Trade-offs
 - **Normalised vs denormalised**: normalised gives one place to update and fewer anomalies; denormalised gives faster reads at the price of sync logic.
 - **Natural vs surrogate keys**: natural keys change (emails, names); surrogate keys are stable but need extra unique constraints.
-- **UUID vs bigint**: UUIDs are safe to generate anywhere and hard to guess but larger and unordered; bigint identities are compact and ordered (see [[unique-id-generation]]).
+- **UUID vs bigint**: UUIDs are safe to generate anywhere and hard to guess but larger, and random ones (v4) are unordered; UUIDv7 is time-ordered (`uuidv7()` in Postgres 18+) but reveals creation time; bigint identities are compact and ordered (see [[unique-id-generation]]).
 - **Soft delete vs hard delete**: soft delete preserves history but pollutes every query and unique constraint; consider an archive table or event log instead.
 - **JSONB vs columns**: JSONB is flexible but weaker on constraints, statistics and migrations.
 - **Shared schema vs per-tenant**: shared is cheap to operate; per-tenant isolates noisy neighbours and simplifies per-customer export or deletion.

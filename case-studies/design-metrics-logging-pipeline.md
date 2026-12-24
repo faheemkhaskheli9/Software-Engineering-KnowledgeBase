@@ -9,12 +9,13 @@ use_cases:
   - "store time series cheaply with downsampling and tiered retention"
   - "practice the metrics monitoring and alerting system design interview question end to end"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 2 (Alex Xu, Sahn Lam), 'Metrics Monitoring and Alerting System' chapter"
   - "Pelkonen et al., 'Gorilla: A Fast, Scalable, In-Memory Time Series Database', VLDB 2015"
   - https://prometheus.io/docs/introduction/overview/
   - https://prometheus.io/docs/practices/naming/
+  - https://prometheus.io/docs/guides/opentelemetry/
   - https://opentelemetry.io/docs/collector/
   - https://grafana.com/docs/loki/latest/
   - https://sre.google/sre-book/monitoring-distributed-systems/
@@ -34,7 +35,7 @@ and keeping alerting alive when the pipeline itself is struggling.
 
 ## Key concepts
 - **Series** = metric name + a set of labels (`http_requests_total{service="api",status="500"}`). Every distinct label combination is a new series; **cardinality** (number of series) drives memory and cost, not sample count. Prometheus' naming guidance warns against unbounded label values like user IDs.
-- **Push vs pull**: Prometheus scrapes targets (pull); agents like the OpenTelemetry Collector or StatsD receive pushes. Pull makes "is the target up" free; push suits short-lived jobs and firewalled hosts.
+- **Push vs pull**: Prometheus scrapes targets (pull); agents like the OpenTelemetry Collector or StatsD receive pushes. Pull makes "is the target up" free; push suits short-lived jobs and firewalled hosts. Prometheus can also accept OTLP pushes, but that receiver is off by default because the server may run without authentication.
 - **Time-series compression**: delta-of-delta timestamps and XOR-encoded float values (Gorilla paper) shrink samples to a few bytes each.
 - **Downsampling / rollups**: keep raw resolution for days, 1-minute and 1-hour aggregates for months.
 - **Logs**: index only labels/metadata and keep the bodies compressed in object storage (Loki's approach), or index full text (Elasticsearch/OpenSearch) at higher cost.
@@ -191,12 +192,14 @@ merges; percentiles cannot be merged from averages, so ship histograms
 - [[blob-object-storage]] - long-term block and chunk storage
 - [[time-series-databases]] - TSDB internals: chunks, Gorilla compression, retention
 - [[system-design-interview-framework]] - the procedure this case follows
+- [[design-ad-click-aggregator]] - event-time aggregation with duplicates and late events.
 
 ## References
 - Alex Xu and Sahn Lam, *System Design Interview Vol. 2*, "Metrics Monitoring and Alerting System"
 - Pelkonen et al., "Gorilla: A Fast, Scalable, In-Memory Time Series Database", VLDB 2015: https://www.vldb.org/pvldb/vol8/p1816-teller.pdf
 - Prometheus overview: https://prometheus.io/docs/introduction/overview/
 - Prometheus metric and label naming: https://prometheus.io/docs/practices/naming/
+- Prometheus as an OpenTelemetry backend (OTLP receiver): https://prometheus.io/docs/guides/opentelemetry/
 - OpenTelemetry Collector: https://opentelemetry.io/docs/collector/
 - Grafana Loki documentation: https://grafana.com/docs/loki/latest/
 - Google SRE book, "Monitoring Distributed Systems": https://sre.google/sre-book/monitoring-distributed-systems/

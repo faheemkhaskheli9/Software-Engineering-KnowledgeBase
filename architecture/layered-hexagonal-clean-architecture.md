@@ -8,7 +8,7 @@ use_cases:
   - "our controllers contain business rules and tests need a running database"
   - "explain how to organize packages in a Python or Java service"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://alistair.cockburn.us/hexagonal-architecture/
   - https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html

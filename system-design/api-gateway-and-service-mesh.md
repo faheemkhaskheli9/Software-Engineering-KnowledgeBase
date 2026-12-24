@@ -8,11 +8,12 @@ use_cases:
   - "decide whether we need a service mesh or whether a gateway and libraries are enough"
   - "build a backend-for-frontend that aggregates calls for a mobile client"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://microservices.io/patterns/apigateway.html
   - https://www.envoyproxy.io/docs/envoy/latest/
   - https://istio.io/latest/docs/
+  - https://www.kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/
   - https://linkerd.io/2/overview/
   - "Sam Newman, Building Microservices, 2nd ed., O'Reilly 2021"
 ---
@@ -30,7 +31,7 @@ splitting and telemetry uniformly. They overlap but solve different edges.
 ## Key concepts
 - **Gateway responsibilities**: request routing, protocol translation (REST to gRPC), authN/Z (JWT validation, API keys), rate limiting ([[rate-limiting]]), caching, request/response transformation, WAF, API analytics.
 - **Backend for Frontend (BFF)**: a gateway-like service per client type (web, mobile) that aggregates and shapes data for that client.
-- **Ingress controller**: Kubernetes component exposing services via HTTP routing; the Gateway API is its successor spec ([[kubernetes-basics]]).
+- **Ingress controller**: Kubernetes component exposing services via HTTP routing; the Gateway API is its successor spec, and the Ingress API is frozen. The community `ingress-nginx` controller was retired in March 2026 (no more security fixes) ([[kubernetes-basics]]).
 - **Data plane**: proxies (Envoy, Linkerd2-proxy) handling the actual traffic.
 - **Control plane**: pushes policy/config and certificates to proxies (Istio's istiod, Linkerd control plane).
 - **Sidecar vs ambient/node proxy**: sidecar per pod gives isolation but costs memory/CPU and latency; Istio ambient mode and eBPF approaches (Cilium) reduce that.
@@ -73,7 +74,7 @@ spec:
         - { name: orders-v2, port: 80, weight: 10 }   # canary
 ```
 
-Istio-style mesh policy requiring mTLS and limiting callers (illustrative):
+Istio-style mesh policy requiring mTLS (illustrative); restricting which service may call which needs an `AuthorizationPolicy` on top:
 
 ```yaml
 apiVersion: security.istio.io/v1
@@ -131,11 +132,14 @@ if __name__ == "__main__":
 - [[kubernetes-basics]] - ingress, Gateway API and sidecar deployment context.
 - [[oauth2-and-oidc]] - token validation at the gateway.
 - [[design-rate-limiter]] - case study: the quota service a gateway calls per request.
+- [[api-security]] - the API-specific risk list, object-level checks first.
+- [[zero-trust-architecture]] - access by identity and context instead of network location.
 - See also (AI KB): [LLM gateways and routing](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/llm-gateways-and-routing.md) - a gateway in front of LLM providers: routing, fallback, keys and spend limits.
 
 ## References
 - microservices.io API gateway pattern: https://microservices.io/patterns/apigateway.html
 - Envoy docs: https://www.envoyproxy.io/docs/envoy/latest/
 - Istio docs: https://istio.io/latest/docs/
+- Kubernetes blog, Ingress NGINX retirement: https://www.kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/
 - Linkerd overview: https://linkerd.io/2/overview/
 - Sam Newman, *Building Microservices* (2nd ed.).

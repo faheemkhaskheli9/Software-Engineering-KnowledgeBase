@@ -9,7 +9,7 @@ use_cases:
   - "stop our sprints from constantly overcommitting"
   - "forecast release dates using our actual throughput instead of guesses"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Software Estimation: Demystifying the Black Art (Steve McConnell), 2006"
   - "Actionable Agile Metrics for Predictability (Daniel Vacanti), 2015"
@@ -153,6 +153,7 @@ unlikely before January. Largest risks: third-party API access, data migration."
 - [[capacity-planning-and-autoscaling]] - resource (not people) capacity planning
 - [[architecture-decision-records]] - record decisions that bound scope and risk
 - [[incident-response-and-postmortems]] - unplanned work that eats planned capacity
+- [[requirements-and-design-docs]] - testable requirements and a proposal before building.
 
 ## References
 - Steve McConnell, *Software Estimation: Demystifying the Black Art* (2006)

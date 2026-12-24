@@ -9,12 +9,13 @@ use_cases:
   - "reconcile our records against the payment provider's settlement files"
   - "handle payment-provider timeouts and webhooks that arrive late or out of order"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 2 (Alex Xu and Sahn Lam), ch. 'Payment System'"
   - https://stripe.com/blog/idempotency
   - https://docs.stripe.com/payments/payment-intents
   - https://www.pcisecuritystandards.org/
+  - https://www.stibbe.com/publications-and-insights/what-changes-now-that-the-european-parliament-has-adopted-psd3-and-the
   - https://martinfowler.com/eaaDev/AccountingTransaction.html
   - "Designing Data-Intensive Applications (Martin Kleppmann), 2017"
 ---
@@ -35,7 +36,7 @@ recovery from partial failures.
 - **Authorise then capture:** authorisation reserves funds; capture settles them (often at shipment). Refunds and chargebacks reverse flows.
 - **Idempotency keys** make retried requests safe ([[idempotency-and-exactly-once]]).
 - **Double-entry ledger:** every movement is two entries (debit and credit) that sum to zero; append-only, never update or delete.
-- **Payment state machine:** created -> requires_action -> processing -> succeeded | failed | cancelled; refunds separate.
+- **Payment state machine:** created -> requires_action -> processing -> authorised -> succeeded (captured) | failed | cancelled; immediate capture skips `authorised`; refunds separate.
 - **Reconciliation:** compare internal ledger to the PSP's settlement reports to catch mismatches.
 - **PCI DSS scope:** never touch raw card numbers if you can avoid it; use hosted fields/tokenisation so card data goes straight to the PSP.
 - **Eventual consistency with external systems:** PSP responses and webhooks are asynchronous.
@@ -53,8 +54,9 @@ Functional: create payment for an order; authorise/capture; support multiple met
 refunds and partial refunds; webhooks from PSP; payouts to sellers; payment history, receipts; reconciliation reports.
 
 Non-functional: **exactly-once effect** on money; strong consistency for the ledger; high availability on checkout; full
-auditability; security and compliance (PCI DSS, strong customer authentication such as 3-D Secure, encryption,
-fraud screening); tolerance of PSP outages; traceability of every state change.
+auditability; security and compliance (PCI DSS, currently v4.0.1; strong customer authentication such as 3-D Secure,
+mandatory in the EU under PSD2, whose successor rules (PSD3 and the PSR) Parliament adopted in December 2026 and which
+apply only after a transition period; encryption, fraud screening); tolerance of PSP outages; traceability of every state change.
 
 ### 2. Back-of-envelope (assumptions)
 See [[back-of-envelope-estimation]].
@@ -66,7 +68,7 @@ See [[back-of-envelope-estimation]].
 ```
 POST /v1/payments                 Idempotency-Key: <uuid>
   { order_id, amount: 4999, currency: "USD", payment_method_token, capture: false }
-  -> 201 { payment_id, status: "processing" | "requires_action" | "succeeded" }
+  -> 201 { payment_id, status: "processing" | "requires_action" | "authorised" | "succeeded" }
 GET  /v1/payments/{id}
 POST /v1/payments/{id}/capture    { amount }
 POST /v1/payments/{id}/refund     { amount, reason }   Idempotency-Key
@@ -106,7 +108,7 @@ See [[api-gateway-and-service-mesh]], [[message-queues-and-streams]], [[distribu
 ### 6. Deep dive A: idempotency and exactly-once effect
 Networks fail after the PSP charged but before we recorded the result; clients retry. Defence in layers:
 1. **Client idempotency key** (UUID per user intent). Server stores `(merchant, key) -> request hash, response`. On replay with the
-   same key and same body return the stored response; with a different body return a 422/409.
+   same key and same body return the stored response, or 409 while the first attempt is still running; with a different body return 422.
 2. **PSP idempotency key** derived from our payment ID so a retried PSP call cannot create a second charge (Stripe documents this pattern).
 3. **Write intent first**: persist the payment as `processing` with its PSP idempotency key *before* calling the PSP. If we crash mid-call,
    a recovery job asks the PSP for the status by key/reference and completes the record, rather than blindly retrying.
@@ -116,18 +118,21 @@ Networks fail after the PSP charged but before we recorded the result; clients r
 def create_payment(req, key, db, psp):
     with db.tx():
         rec = db.get_idempotency(req.merchant, key)
-        if rec: return rec.response if rec.request_hash == hash(req) else Conflict()
+        if rec:
+            if rec.request_hash != digest(req): return Unprocessable()   # 422: key reused, other body
+            return rec.response or Conflict()                            # 409: first attempt running
         pay = db.insert_payment(req, status="processing", psp_key=f"pay-{uuid4()}")
-        db.insert_idempotency(req.merchant, key, hash(req), pending=True)
+        db.insert_idempotency(req.merchant, key, digest(req), response=None)
     try:
         r = psp.authorize(pay.amount, pay.currency, req.token, idempotency_key=pay.psp_key, timeout=10)
     except Timeout:
-        return Accepted(pay.id)            # status unknown: resolved by webhook / poller, never re-charge
+        # status unknown: resolved by webhook / poller, never re-charge
+        return db.save_response(req.merchant, key, Accepted(pay.id))
     with db.tx():
         db.update_payment(pay.id, status=r.status, psp_ref=r.id, expected_version=pay.version)
-        db.post_ledger(pay, r)             # balanced entries
+        if r.captured: db.post_ledger(pay, r)   # balanced entries; an authorisation alone moves no money
         db.outbox("payment.updated", pay.id)
-    return Created(pay.id, r.status)
+        return db.save_response(req.merchant, key, Created(pay.id, r.status))
 ```
 Treat timeouts as "unknown", never as "failed". Resolve unknowns by querying the PSP or waiting for the webhook.
 
@@ -202,3 +207,4 @@ write hot spots on platform accounts appear (batch posting for high-volume accou
 - Stripe PaymentIntents docs: https://docs.stripe.com/payments/payment-intents
 - Martin Fowler, "Accounting Transaction": https://martinfowler.com/eaaDev/AccountingTransaction.html
 - PCI Security Standards Council: https://www.pcisecuritystandards.org/
+- Stibbe, European Parliament adoption of PSD3 and the PSR: https://www.stibbe.com/publications-and-insights/what-changes-now-that-the-european-parliament-has-adopted-psd3-and-the

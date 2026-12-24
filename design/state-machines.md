@@ -9,7 +9,7 @@ use_cases:
   - "persist workflow state in a database and transition it safely under concurrency"
   - "draw and review the allowed transitions of a feature with product owners"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Statecharts: A Visual Formalism for Complex Systems, David Harel, Science of Computer Programming, 1987"
   - "Introduction to Automata Theory, Languages, and Computation, Hopcroft, Motwani, Ullman"
@@ -56,7 +56,7 @@ PENDING -------> PAID ---------> SHIPPED --------> DELIVERED
 CANCELLED <--------+
 ```
 
-Table-driven machine with guards, actions and illegal-transition rejection:
+Table-driven machine with an action and illegal-transition rejection (the table itself enforces "not yet shipped"):
 
 ```python
 from enum import Enum, auto

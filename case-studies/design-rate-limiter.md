@@ -9,7 +9,7 @@ use_cases:
   - "protect a fragile downstream from bursts while keeping limiter latency to a few milliseconds"
   - "practice the rate limiter system design interview question end to end"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "System Design Interview, Vol. 1 (Alex Xu), ch. 4 'Design a Rate Limiter'"
   - https://stripe.com/blog/rate-limiters
@@ -17,6 +17,8 @@ sources:
   - https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/other_features/global_rate_limiting
   - https://brandur.org/rate-limiting
   - https://www.rfc-editor.org/rfc/rfc6585.html
+  - https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/
+  - https://redis.io/docs/latest/commands/increx/
 ---
 
 # Design a rate limiter service
@@ -32,7 +34,7 @@ itself is slow or down.
 
 ## Key concepts
 - **Rule** = (match on key dimensions, limit, period, algorithm, action). Example: `api_key=*, route=/v1/search, 100 req/min, token bucket, reject`.
-- **Decision must be atomic** per key: read-modify-write of a counter from many servers needs a single atomic operation (Redis `INCR`, a Lua script, or a compare-and-set), otherwise concurrent requests all pass.
+- **Decision must be atomic** per key: read-modify-write of a counter from many servers needs a single atomic operation (Redis `INCR`, a Lua script, or a compare-and-set; Redis 8.8+ adds `INCREX`, a window counter with cap and expiry in one command), otherwise concurrent requests all pass.
 - **GCRA / token bucket** store one or two numbers per key, which keeps memory per key tiny compared with a sliding-window log.
 - **Local vs global**: a per-process limiter is free but each of N servers lets the full limit through; a global limiter costs a network hop per decision.
 - **Fail open vs fail closed** when the counter store is unavailable.
@@ -77,9 +79,11 @@ response on rejection:
 ```
 HTTP/1.1 429 Too Many Requests
 Retry-After: 12
-RateLimit-Limit: 100
-RateLimit-Remaining: 0
+RateLimit: default;a=0;w=12
 ```
+`RateLimit` follows the IETF draft (revision 12, not yet an RFC): policy name, `a` available quota, `w` effective window
+in seconds. Revisions 10 and 11 used `r` and `t`, older ones separate `RateLimit-Limit/Remaining/Reset` headers, so
+document the exact format you send; `Retry-After` is the part clients can rely on ([[rate-limiting]]).
 
 ### 4. Data model
 ```
@@ -188,3 +192,5 @@ assert not ok and retry > 0
 - Envoy global rate limiting: https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/other_features/global_rate_limiting
 - Brandur Leach, "Rate limiting, cells, and GCRA": https://brandur.org/rate-limiting
 - RFC 6585 (429 Too Many Requests): https://www.rfc-editor.org/rfc/rfc6585.html
+- IETF RateLimit header fields draft: https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/
+- Redis `INCREX`: https://redis.io/docs/latest/commands/increx/

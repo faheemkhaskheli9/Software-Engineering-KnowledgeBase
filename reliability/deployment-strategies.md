@@ -9,9 +9,10 @@ use_cases:
   - decouple deploying code from releasing a feature to users
   - choose between blue-green and canary for a customer-facing API
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+  - https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/
   - https://martinfowler.com/bliki/BlueGreenDeployment.html
   - https://martinfowler.com/bliki/CanaryRelease.html
   - https://martinfowler.com/articles/feature-toggles.html
@@ -75,7 +76,7 @@ spec:
             periodSeconds: 5
           lifecycle:
             preStop:
-              exec: {command: ["sleep", "5"]}   # let endpoints drain before SIGTERM handling
+              sleep: {seconds: 5}   # let endpoints drain before SIGTERM; stable since 1.34, needs no shell in the image
 ```
 
 Roll back with `kubectl rollout undo deployment/orders-api`.
@@ -138,6 +139,7 @@ Release checklist: automated tests and image scan pass (see [[ci-cd-pipelines]])
 
 ## References
 - Kubernetes Deployments (rolling update, rollback): https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+- Kubernetes container lifecycle hooks (`preStop`, `sleep`): https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/
 - Martin Fowler, BlueGreenDeployment and CanaryRelease: https://martinfowler.com/bliki/BlueGreenDeployment.html and https://martinfowler.com/bliki/CanaryRelease.html
 - Pete Hodgson, Feature Toggles: https://martinfowler.com/articles/feature-toggles.html
 - Google SRE Workbook, "Canarying Releases": https://sre.google/workbook/canarying-releases/

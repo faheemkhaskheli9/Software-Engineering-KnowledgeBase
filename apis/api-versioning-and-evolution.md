@@ -7,12 +7,12 @@ use_cases:
   - "decide between URL, header or date-based API versioning"
   - "deprecate and retire an old API version with notice to clients"
   - "detect breaking changes automatically in CI"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc8594
   - https://datatracker.ietf.org/doc/rfc9745/
-  - https://cloud.google.com/apis/design/compatibility
+  - https://google.aip.dev/180
   - https://stripe.com/blog/api-versioning
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 4"
 ---
@@ -26,7 +26,7 @@ Once clients you do not control depend on your API, every change is a compatibil
 - **Backward compatible (non-breaking)**: new optional request fields, new response fields, new endpoints, new optional query params, new enum values *if clients are told to tolerate unknown values*.
 - **Breaking**: removing or renaming fields, changing types or meaning, making an optional field required, tightening validation, changing error codes, changing default behaviour or pagination order.
 - **Robustness principle for clients**: ignore unknown fields (tolerant reader); for servers: accept only what you define, but do not break old requests.
-- **Versioning schemes**: URL path (`/v2/orders`), header/media type (`Accept: application/vnd.example.v2+json`), date-pinned versions (`Stripe-Version: 2024-06-20`), query param, or no versions with strict additive evolution (GraphQL, protobuf).
+- **Versioning schemes**: URL path (`/v2/orders`), header/media type (`Accept: application/vnd.example.v2+json`), date-pinned versions (`Stripe-Version: 2026-11-18.endive`), query param, or no versions with strict additive evolution (GraphQL, protobuf).
 - **Deprecation signals**: `Deprecation` header (RFC 9745), `Sunset` header (RFC 8594), `Link` to migration docs, changelog, emails.
 - **Expand/contract** applies to APIs: add new alongside old, migrate clients, remove old (same idea as [[schema-migrations]]).
 - **Contract testing and diffing**: tools compare OpenAPI or proto schemas to flag breaking changes.
@@ -54,7 +54,7 @@ GET /v1/customers/42 HTTP/1.1
 
 HTTP/1.1 200 OK
 Deprecation: @1760000000
-Sunset: Wed, 31 Dec 2026 23:59:59 GMT
+Sunset: Thu, 31 Dec 2026 23:59:59 GMT
 Link: <https://docs.example.com/migrate-customer-name>; rel="deprecation"
 
 {"id": 42, "name": "Ada Lovelace",          // deprecated: use display_name
@@ -109,6 +109,6 @@ Retirement process: announce, add Deprecation/Sunset headers, log which clients 
 ## References
 - RFC 8594 The Sunset HTTP Header Field: https://www.rfc-editor.org/rfc/rfc8594
 - RFC 9745 The Deprecation HTTP Response Header Field: https://datatracker.ietf.org/doc/rfc9745/
-- Google API compatibility guidance: https://cloud.google.com/apis/design/compatibility
+- Google API compatibility guidance (AIP-180): https://google.aip.dev/180
 - Stripe on API versioning: https://stripe.com/blog/api-versioning
 - Kleppmann, Designing Data-Intensive Applications, chapter 4 (encoding and evolution).

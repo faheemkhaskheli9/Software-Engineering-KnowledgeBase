@@ -8,7 +8,7 @@ use_cases:
   - "decide what belongs in one transaction and what can be eventually consistent"
   - "different teams use the word customer to mean different things and the shared model keeps breaking"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://www.domainlanguage.com/ddd/
   - https://www.oreilly.com/library/view/domain-driven-design-tackling/0321125215/
@@ -92,6 +92,8 @@ class Order:                      # aggregate root
         self.lines.append((sku, price))
 
     def place(self) -> None:
+        if self.status != "draft":
+            raise ValueError("already placed")
         if not self.lines:
             raise ValueError("empty order")
         self.status = "placed"

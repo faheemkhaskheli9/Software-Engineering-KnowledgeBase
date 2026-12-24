@@ -9,7 +9,7 @@ use_cases:
   - "compare floating-point results in tests without flaky equality failures"
   - "large integer ids lose precision when sent to a JavaScript client as JSON numbers"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html
   - https://docs.python.org/3/tutorial/floatingpoint.html
@@ -191,7 +191,8 @@ Storage and transport rules of thumb:
 - `round(2.675, 2)` gives 2.67 because the float is slightly below 2.675;
   this is representation error, not a rounding bug.
 - Parsing JSON amounts as floats in a JavaScript, Python or Go client silently
-  reintroduces float error, and 64-bit ids above 2^53 come back changed.
+  reintroduces float error. 64-bit ids above 2^53 come back changed in
+  JavaScript, and in Go when decoded into `any`; Python keeps integers exact.
 - Sums of rounded values do not equal the rounded sum; allocation, not
   division, keeps instalments and splits adding up.
 - Hard-coding two decimals breaks JPY (0) and KWD/BHD (3); look up the minor

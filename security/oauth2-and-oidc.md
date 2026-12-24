@@ -8,12 +8,13 @@ use_cases:
   - "secure a single-page app or mobile app login with PKCE"
   - "authenticate machine-to-machine calls between our services"
   - "decide how to validate access tokens in our API"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc6749
   - https://www.rfc-editor.org/rfc/rfc7636
   - https://www.rfc-editor.org/rfc/rfc9700
+  - https://www.rfc-editor.org/rfc/rfc10017.html
   - https://openid.net/specs/openid-connect-core-1_0.html
   - https://oauth.net/2/
 ---
@@ -61,14 +62,16 @@ ID token and a standard way to learn who logged in. Use OAuth for
 Authorization Code + PKCE:
 
 ```
-User/Browser        Client app             Auth server           API
-   |  click login      |                        |                  |
-   |<--redirect--------|  (code_challenge,state)|                  |
-   |--------------authenticate + consent------->|                  |
-   |<--redirect back with ?code=...&state=...---|                  |
-   |  --> Client       |--POST /token code+code_verifier---------->|
-   |                   |<--access_token, id_token, refresh_token---|
-   |                   |--Authorization: Bearer access_token------>|
+User/Browser    Client app                      Auth server      API
+   |- click login ->|                                 |           |
+   |< redirect (1) -|                                 |           |
+   |------------- authenticate + consent ------------>|           |
+   |<------ redirect with ?code=...&state=... --------|           |
+   |- code, state ->|                                 |           |
+   |                |--- POST /token code+verifier -->|           |
+   |                |<-- access, id, refresh tokens --|           |
+   |                |----- Authorization: Bearer access_token --->|
+(1) carries code_challenge and state
 ```
 
 PKCE and state generation, plus the token exchange (`pip install requests`):
@@ -122,7 +125,8 @@ Then check `scope`/roles claims for the specific operation (authorization).
   security burden; self-hosted gives control and avoids per-user pricing.
 - **Backend-for-frontend vs tokens in the browser:** a BFF keeps tokens off
   the SPA and uses an HttpOnly session cookie; more infrastructure, far less
-  XSS token-theft exposure.
+  XSS token-theft exposure. RFC 10017 (BCP 212, August 2026) covers the
+  browser-app options.
 - **Scopes granularity:** coarse scopes are simple; fine-grained permissions
   belong in your authorization layer, not in the token.
 
@@ -149,10 +153,12 @@ Then check `scope`/roles claims for the specific operation (authorization).
 - [[cryptography-and-tls]] - JWT signature algorithms, JWKS key rotation.
 - [[api-gateway-and-service-mesh]] - gateways often validate tokens at the edge.
 - [[owasp-top-10]] - A07 and A01 failures around tokens and scopes.
+- [[passkeys-and-webauthn]] - phishing-resistant login with public-key credentials.
 
 ## References
-- RFC 6749 (OAuth 2.0), RFC 7636 (PKCE), RFC 9700 (OAuth 2.0 Security BCP).
+- RFC 6749 (OAuth 2.0), RFC 7636 (PKCE), RFC 9700 (OAuth 2.0 Security BCP),
+  RFC 10017 (OAuth 2.0 for Browser-Based Applications).
 - OpenID Connect Core 1.0, https://openid.net/specs/openid-connect-core-1_0.html
 - RFC 7519 (JWT), RFC 7662 (Token Introspection).
-- OAuth 2.1, still an IETF Internet-Draft (draft-ietf-oauth-v2-1-16,
-  September 2026), https://oauth.net/2.1/
+- OAuth 2.1, still an IETF Internet-Draft (draft-ietf-oauth-v2-1-17,
+  October 2026), https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/

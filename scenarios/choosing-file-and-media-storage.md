@@ -8,13 +8,15 @@ use_cases:
   - "serve private files securely and public media fast"
   - "generate thumbnails and video renditions after upload"
   - "validate uploads so users cannot upload malware or oversized files"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
   - https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html
   - https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
   - https://cloud.google.com/storage/docs
+  - https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-HTTPPOSTConstructPolicy.html
+  - https://github.com/minio/minio
   - https://www.usenix.org/conference/osdi10/finding-needle-haystack-facebooks-photo-storage
 ---
 
@@ -47,7 +49,7 @@ Master table:
 | Single server prototype, no cloud | Local disk behind an interface you can swap for object storage | [[layered-hexagonal-clean-architecture]], [[twelve-factor-app]] |
 | Multi-tenant SaaS | Tenant prefix in keys, per-tenant authorization on every signed URL | [[choosing-a-multi-tenancy-model]] |
 | Backups, exports, logs, data lake | Object storage with lifecycle rules to colder tiers | [[blob-object-storage]], [[data-warehousing-and-olap]] |
-| Self-hosting required | S3-compatible store (MinIO, Ceph) | [[blob-object-storage]] |
+| Self-hosting required | Maintained S3-compatible store (e.g. Ceph; the open-source MinIO repository was archived in April 2026) | [[blob-object-storage]] |
 
 Decision flow:
 
@@ -67,9 +69,10 @@ Upload flow:
 ```
  1. client -> API: POST /files {filename, size, type}
  2. API: authn/authz, size + type allow-list, INSERT files(status='pending', key=server key)
-         -> presigned PUT URL (short expiry, content-type and length bound)
- 3. client -> bucket: PUT bytes (multipart if large)
- 4. bucket event -> queue -> worker: check magic bytes, AV scan, strip metadata,
+         -> presigned POST (short expiry, content-type and content-length-range conditions)
+            or presigned PUT for multipart (cannot cap the size: check it in step 4)
+ 3. client -> bucket: upload bytes (multipart if large)
+ 4. bucket event -> queue -> worker: check size and magic bytes, AV scan, strip metadata,
          make derivatives -> status='ready' (or 'rejected' and delete)
  5. GET /files/{id}: authz -> public CDN URL or short-lived signed URL
  6. lifecycle: delete abandoned 'pending' objects and incomplete multipart uploads
@@ -134,6 +137,8 @@ Magic bytes only prove the header; still enforce size limits, re-encode images w
 
 ## References
 - Amazon S3 User Guide (presigned URLs, multipart upload, lifecycle, Block Public Access).
+- Amazon S3 POST policy (`content-length-range`): https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-HTTPPOSTConstructPolicy.html
+- MinIO repository (archived): https://github.com/minio/minio
 - Amazon CloudFront Developer Guide, serving private content with signed URLs and signed cookies.
 - OWASP File Upload Cheat Sheet.
 - Google Cloud Storage documentation.

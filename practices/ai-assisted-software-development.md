@@ -10,18 +10,20 @@ use_cases:
   - "measure whether AI tools actually make our team faster"
   - "write a team policy for using LLMs on proprietary code and secrets"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
-  - https://www.anthropic.com/engineering/claude-code-best-practices
+  - https://code.claude.com/docs/en/best-practices
   - https://code.claude.com/docs/en/overview
   - https://developers.openai.com/codex
   - https://docs.github.com/en/copilot
   - https://agents.md/
   - https://dora.dev/research/2025/dora-report/
   - https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
+  - https://metr.org/blog/2026-02-24-uplift-update/
   - https://arxiv.org/abs/2302.06590
   - https://arxiv.org/abs/2406.10279
   - https://genai.owasp.org/llm-top-10/
+  - https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
 ---
 
 # AI-assisted software development (Claude, ChatGPT, Copilot, coding agents)
@@ -41,7 +43,7 @@ topic covers the process side; model choice and agent internals live in the AI K
   2. *Inline completion* (Copilot, Cursor Tab): next lines as you type.
   3. *IDE/CLI agent* (Claude Code, Codex CLI, Cursor Agent, Copilot agent mode):
      reads files, edits many of them, runs tests and shell commands in a loop.
-  4. *Background/cloud agent* (Claude Code on the web, Codex cloud, Copilot coding
+  4. *Background/cloud agent* (Claude Code on the web, Codex cloud, Copilot cloud
      agent): takes an issue, works in a sandbox, opens a pull request.
   More autonomy means larger diffs per prompt, so verification matters more.
 - **Context is the main lever.** Models know public libraries, not your
@@ -255,7 +257,11 @@ issue (clear acceptance criteria)
   finished a scoped task about 56% faster (Peng et al.); a 2025 randomized
   study of experienced open-source developers on their own large repos found
   them about 19% slower with AI tools, while they believed they were faster
-  (METR). DORA's 2025 report frames AI as an amplifier of existing practices.
+  (METR). METR's February 2026 follow-up points towards a speedup with newer
+  tools (about 18% for returning developers, 4% for new recruits, both with
+  confidence intervals that include zero) but calls the estimate unreliable
+  because of selection effects. DORA's 2025 report frames AI as an amplifier of existing
+  practices and links it to higher throughput but also more instability.
   Measure your own team instead of assuming a gain.
 
 ## Gotchas
@@ -274,7 +280,8 @@ issue (clear acceptance criteria)
 - **Prompt injection.** An agent reading an issue, web page, dependency README
   or log can be instructed by that text to exfiltrate data or run commands.
   Treat external content as untrusted, limit network and tool access, and
-  require approval for outward actions (OWASP LLM Top 10).
+  require approval for outward actions (OWASP LLM Top 10;
+  OWASP also has a separate Top 10 for agentic applications).
 - **Huge diffs.** A 3,000-line AI PR gets rubber-stamped. Keep tasks small
   ([[code-review]]); split by concern.
 - **Context drift in long sessions.** Quality drops as a conversation fills
@@ -294,17 +301,21 @@ issue (clear acceptance criteria)
 - [[documentation-practices]] - instruction files and docs as context for models
 - [[technical-debt-management]] - cheap generated code still has an ownership cost
 - [[mutation-testing]] - check whether AI-written tests actually catch bugs
+- [[mcp-and-agent-facing-apis]] - exposing an API as tools for AI agents.
+- [[debugging-methodology]] - a systematic way to find a root cause.
 - See also (AI KB): [Coding agents and project instruction files](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/llm-apps/coding-agents.md) - setting up Claude Code, Codex, Cursor and AGENTS.md in depth.
 - See also (AI KB): [Prompt engineering](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/llm-apps/prompt-engineering.md) and [Prompt injection](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/llm-apps/prompt-injection.md) - writing effective prompts and defending agents from hostile input.
 
 ## References
-- Anthropic, "Claude Code: Best practices for agentic coding": https://www.anthropic.com/engineering/claude-code-best-practices
+- Anthropic, "Best practices for Claude Code" (replaces the unmaintained 2025 blog post): https://code.claude.com/docs/en/best-practices
 - Claude Code documentation: https://code.claude.com/docs/en/overview
 - OpenAI Codex documentation: https://developers.openai.com/codex
 - GitHub Copilot documentation: https://docs.github.com/en/copilot
 - AGENTS.md open format for coding-agent instructions: https://agents.md/
 - DORA, "State of AI-assisted Software Development" (2025): https://dora.dev/research/2025/dora-report/
 - METR, "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity" (2025): https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
+- METR, uplift study update (February 2026): https://metr.org/blog/2026-02-24-uplift-update/
 - Peng et al., "The Impact of AI on Developer Productivity: Evidence from GitHub Copilot" (2023): https://arxiv.org/abs/2302.06590
 - Spracklen et al., "We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs" (2024): https://arxiv.org/abs/2406.10279
 - OWASP Top 10 for LLM Applications: https://genai.owasp.org/llm-top-10/
+- OWASP Top 10 for Agentic Applications: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/

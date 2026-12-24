@@ -9,11 +9,12 @@ use_cases:
   - "set up consumer-driven contract tests between microservices"
   - "make integration tests fast and isolated"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/IntegrationTest.html
   - https://martinfowler.com/articles/consumerDrivenContracts.html
   - https://docs.pact.io/
+  - https://github.com/pact-foundation/pact-python/blob/main/MIGRATION.md
   - https://testcontainers.com/
   - https://martinfowler.com/articles/microservice-testing/
 ---
@@ -89,21 +90,24 @@ Isolation strategies: transaction rollback per test (fast), truncate tables
 between tests, or a schema/database per xdist worker. Apply real migrations
 in the fixture so migration bugs are caught too.
 
-Consumer-side contract with pact-python (sketch; check current API in docs):
+Consumer-side contract with pact-python 3+ (sketch; the older
+`Consumer(...).has_pact_with(Provider(...))` API was removed in 4.0):
 
 ```python fragment
-from pact import Consumer, Provider
+from pact import Pact
 
-pact = Consumer("OrderUI").has_pact_with(Provider("OrderService"), port=1234)
+pact = Pact("OrderUI", "OrderService")
 
 def test_get_order():
-    (pact.given("order 42 exists")
-         .upon_receiving("a request for order 42")
+    (pact.upon_receiving("a request for order 42")
+         .given("order 42 exists")
          .with_request("GET", "/orders/42")
-         .will_respond_with(200, body={"id": 42, "status": "PAID"}))
-    with pact:
-        order = OrderClient("http://localhost:1234").get(42)
+         .will_respond_with(200)
+         .with_body({"id": 42, "status": "PAID"}, content_type="application/json"))
+    with pact.serve() as srv:                  # in-process mock server, random port
+        order = OrderClient(str(srv.url)).get(42)
     assert order.status == "PAID"
+    pact.write_file("pacts")                   # no longer written automatically
 # The generated pact file is published to a broker; the provider pipeline
 # verifies it, and `can-i-deploy` blocks incompatible releases.
 ```
@@ -150,5 +154,6 @@ can-i-deploy gate in both pipelines.
 ## References
 - Martin Fowler, "IntegrationTest" and "Consumer-Driven Contracts".
 - Pact documentation, https://docs.pact.io/
+- pact-python migration guide, https://github.com/pact-foundation/pact-python/blob/main/MIGRATION.md
 - Testcontainers, https://testcontainers.com/
 - Toby Clemson, "Testing Strategies in a Microservice Architecture" (martinfowler.com, 2014).

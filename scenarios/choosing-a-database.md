@@ -7,13 +7,13 @@ use_cases:
   - "do we need NoSQL or is Postgres enough"
   - "pick storage for sessions, caches, time series, search, or files"
   - "our current database cannot keep up with writes, what are the options"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/
   - https://www.postgresql.org/docs/current/
   - https://martinfowler.com/articles/nosql-intro.html
-  - https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html
+  - https://docs.aws.amazon.com/decision-guides/latest/databases-on-aws-how-to-choose/databases-on-aws-how-to-choose.html
 ---
 
 # Choosing a database
@@ -110,7 +110,7 @@ Polyglot done safely: one writer for each fact. Write to the system of record, d
 - Choosing by benchmark blog posts instead of your access patterns and durability settings.
 - Using a cache or search index as the system of record.
 - DynamoDB/Cassandra-style stores need the access patterns designed up front; changing them later is a migration.
-- MongoDB or any store used relationally ends up reimplementing joins and transactions in application code.
+- A document store used relationally: MongoDB has `$lookup` and multi-document transactions, but if most requests need them, a relational database is the better fit; stores without them push joins and transactions into application code.
 - Ignoring operations: backups tested by restore, failover drills, upgrade path, connection limits ([[replication]]).
 - Hot partitions from monotonically increasing keys.
 - Premature sharding: it makes joins, transactions and migrations harder permanently ([[partitioning-and-sharding]]).
@@ -126,6 +126,8 @@ Polyglot done safely: one writer for each fact. Write to the system of record, d
 - [[time-series-databases]] - when metrics or IoT data justify a TSDB over partitioned Postgres.
 - [[graph-databases]] - when multi-hop traversals justify a graph store over recursive CTEs.
 - [[vector-databases-for-engineers]] - pgvector vs a dedicated vector store, filtering and sync.
+- [[query-optimization-and-explain]] - reading the plan to see whether and why an index is used.
+- [[lakehouse-and-table-formats]] - open tables on object storage as an alternative to a warehouse.
 
 ## References
 - Martin Kleppmann, *Designing Data-Intensive Applications* (1st ed., 2017), ch. 2 "Data Models and Query Languages", ch. 3 "Storage and Retrieval", ch. 5-7 (replication, partitioning, transactions).

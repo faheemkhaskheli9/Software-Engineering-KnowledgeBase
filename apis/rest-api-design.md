@@ -8,13 +8,15 @@ use_cases:
   - "make POST requests safe to retry without duplicate orders"
   - "document an API with OpenAPI and keep clients in sync"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc9110
   - https://www.rfc-editor.org/rfc/rfc9457
+  - https://datatracker.ietf.org/doc/html/rfc10008.html
+  - https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
   - https://spec.openapis.org/oas/latest.html
   - "Roy Fielding, Architectural Styles and the Design of Network-based Software Architectures (2000), ch. 5"
-  - https://cloud.google.com/apis/design
+  - https://docs.cloud.google.com/apis/design
 ---
 
 # REST API design
@@ -24,7 +26,7 @@ REST-style HTTP APIs expose resources (nouns) at stable URLs and manipulate them
 
 ## Key concepts
 - **Resources and URLs**: plural nouns, hierarchy only where ownership is real: `/orders/123/items`. Verbs belong in methods, not paths.
-- **Methods**: `GET` read (safe, idempotent), `POST` create/action, `PUT` replace (idempotent), `PATCH` partial update, `DELETE` remove (idempotent).
+- **Methods**: `GET` read (safe, idempotent), `POST` create/action, `PUT` replace (idempotent), `PATCH` partial update, `DELETE` remove (idempotent). `QUERY` (RFC 10008, June 2026) is a safe, idempotent read with a request body, for searches too large for a URL; check that your framework, proxies and CDN support it before relying on it.
 - **Safe and idempotent** (RFC 9110): safe means no side effects; idempotent means repeating has the same effect as once. Clients and proxies retry based on this.
 - **Status codes**: 200 OK, 201 Created (+`Location`), 202 Accepted (async), 204 No Content, 400 malformed, 401 unauthenticated, 403 forbidden, 404 not found, 409 conflict, 412 precondition failed, 422 semantic validation, 429 rate limited, 5xx server fault.
 - **Representations and content negotiation**: `Accept`, `Content-Type`; JSON by default.
@@ -80,9 +82,9 @@ Content-Type: application/problem+json
 }
 ```
 
-Idempotency for POST (Python/FastAPI sketch): store the key with the response; replay the stored response on a repeat.
+Idempotency for POST (Python/FastAPI sketch): store the key with the response; replay the stored response on a repeat. The `Idempotency-Key` header is a widely used convention, still an IETF draft.
 ```python
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header
 app = FastAPI()
 seen: dict[str, dict] = {}     # production: a table with UNIQUE(key) + TTL
 
@@ -90,7 +92,7 @@ seen: dict[str, dict] = {}     # production: a table with UNIQUE(key) + TTL
 def create_order(body: dict, idempotency_key: str = Header(...)):
     if idempotency_key in seen:
         return seen[idempotency_key]
-    order = {"id": len(seen) + 1, **body, "status": "open"}
+    order = {**body, "id": len(seen) + 1, "status": "open"}  # server fields win
     seen[idempotency_key] = order
     return order
 ```
@@ -125,10 +127,14 @@ Optimistic concurrency: client sends `If-Match: "v7"`; server returns `412 Preco
 - [[grpc-and-protobuf]] - alternative for internal service calls
 - [[rate-limiting]] - protecting the API under load and abuse
 - [[input-validation-and-parsing]] - parsing request bodies strictly and reporting field errors
+- [[http-caching]] - Cache-Control, ETag and conditional request semantics.
+- [[mcp-and-agent-facing-apis]] - exposing an API as tools for AI agents.
+- [[api-security]] - the API-specific risk list, object-level checks first.
 
 ## References
 - RFC 9110 HTTP Semantics: https://www.rfc-editor.org/rfc/rfc9110
 - RFC 9457 Problem Details for HTTP APIs: https://www.rfc-editor.org/rfc/rfc9457
-- OpenAPI Specification: https://spec.openapis.org/oas/latest.html
+- RFC 10008 The HTTP QUERY Method: https://datatracker.ietf.org/doc/html/rfc10008.html
+- OpenAPI Specification (3.2 is the current feature version): https://spec.openapis.org/oas/latest.html
 - Fielding, dissertation chapter 5 (REST).
-- Google API Design Guide: https://cloud.google.com/apis/design
+- Google API Design Guide: https://docs.cloud.google.com/apis/design

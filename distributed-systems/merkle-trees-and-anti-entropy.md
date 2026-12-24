@@ -9,12 +9,12 @@ use_cases:
   - "prove a record is in an append-only log without sending the whole log"
   - "verify that two copies of a dataset (backup, migration, cross-region) are identical"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - "Ralph C. Merkle, A Digital Signature Based on a Conventional Encryption Function, CRYPTO 1987"
   - "Alan Demers et al., Epidemic Algorithms for Replicated Database Maintenance, PODC 1987"
   - "Giuseppe DeCandia et al., Dynamo: Amazon's Highly Available Key-value Store, SOSP 2007"
-  - https://www.rfc-editor.org/rfc/rfc6962
+  - https://www.rfc-editor.org/rfc/rfc9162.html
   - https://cassandra.apache.org/doc/latest/cassandra/managing/operating/repair.html
   - https://git-scm.com/book/en/v2/Git-Internals-Git-Objects
 ---
@@ -52,8 +52,9 @@ logs (Certificate Transparency) and content addressing for Git and file sync.
 - **Inclusion (audit) proof**: to prove leaf `i` is in a tree with root `R`,
   send the sibling hashes along its path (about `log2(n)` hashes); the
   verifier recomputes the root. **Consistency proofs** show that a newer tree
-  is an append-only extension of an older one (RFC 6962).
-- **Domain separation**: RFC 6962 hashes leaves as `H(0x00 || data)` and
+  is an append-only extension of an older one (RFC 9162, which obsoletes RFC
+  6962 and keeps its tree construction).
+- **Domain separation**: RFC 9162 hashes leaves as `H(0x00 || data)` and
   interior nodes as `H(0x01 || left || right)` so a leaf can never be passed
   off as an interior node (a second-preimage attack on naive trees).
 - **Merkle DAG / content addressing**: identify every object by the hash of
@@ -103,7 +104,7 @@ def h(*parts: bytes) -> bytes:
     return hashlib.sha256(b"".join(parts)).digest()
 
 def leaf_hash(data: bytes) -> bytes:
-    return h(b"\x00", data)                       # RFC 6962 domain separation
+    return h(b"\x00", data)                       # RFC 9162 domain separation
 
 def node_hash(left: bytes, right: bytes) -> bytes:
     return h(b"\x01", left, right)
@@ -192,7 +193,7 @@ print("inclusion proof of", len(proof), "hashes verified")
   and catches everything; incremental schemes hash only data written since
   the last repair, which is cheaper but adds bookkeeping that must itself be
   correct.
-- **Fanout**: binary trees give the smallest proofs per level; wider trees
+- **Fanout**: binary trees give the smallest proofs; wider trees
   are shallower, so fewer round trips during descent but more hashes per
   level. Batch a whole level per round trip to hide latency.
 - **Cryptographic vs fast hashes**: anti-entropy between trusted replicas can
@@ -210,7 +211,7 @@ print("inclusion proof of", len(proof), "hashes verified")
   snapshots or tolerate and re-check.
 - Odd node counts: duplicating the last hash to pad a level (as Bitcoin's
   original Merkle code did) lets two different lists share a root
-  (CVE-2012-2459). Use the RFC 6962 split rule or include the leaf count.
+  (CVE-2012-2459). Use the RFC 9162 split rule or include the leaf count.
 - No leaf/interior domain separation: an attacker can present an interior
   node as a leaf and forge inclusion proofs.
 - Repair that copies without merge rules resurrects deleted data. Deletes
@@ -239,8 +240,8 @@ print("inclusion proof of", len(proof), "hashes verified")
 - Ralph C. Merkle, "A Digital Signature Based on a Conventional Encryption Function", CRYPTO 1987.
 - Alan Demers, Dan Greene, Carl Hauser et al., "Epidemic Algorithms for Replicated Database Maintenance", PODC 1987 (anti-entropy and rumor mongering).
 - Giuseppe DeCandia et al., "Dynamo: Amazon's Highly Available Key-value Store", SOSP 2007, section 4.7 (Merkle trees per key range).
-- RFC 6962, *Certificate Transparency*, section 2.1 (Merkle hash trees, audit and consistency proofs): https://www.rfc-editor.org/rfc/rfc6962
+- RFC 9162, *Certificate Transparency Version 2.0*, section 2.1 (Merkle trees, inclusion and consistency proofs; obsoletes RFC 6962): https://www.rfc-editor.org/rfc/rfc9162.html
 - Apache Cassandra documentation, "Repair": https://cassandra.apache.org/doc/latest/cassandra/managing/operating/repair.html
 - Scott Chacon and Ben Straub, *Pro Git*, 2nd ed., "Git Internals - Git Objects": https://git-scm.com/book/en/v2/Git-Internals-Git-Objects
 - Andrew Tridgell and Paul Mackerras, "The rsync algorithm", ANU technical report TR-CS-96-05, 1996.
-- Martin Kleppmann, *Designing Data-Intensive Applications*, ch. 5 (read repair and anti-entropy in leaderless replication).
+- Martin Kleppmann, *Designing Data-Intensive Applications* (1st ed.), ch. 5 (read repair and anti-entropy in leaderless replication).

@@ -9,13 +9,14 @@ use_cases:
   - "speed up loading of fonts and third-party resources with preload and preconnect"
   - "add a performance budget to CI so page weight does not creep up"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
   - https://www.rfc-editor.org/rfc/rfc9111
   - https://www.rfc-editor.org/rfc/rfc9110
   - https://www.rfc-editor.org/rfc/rfc8246
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression
+  - https://caniuse.com/zstd
   - https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading
   - https://web.dev/articles/browser-level-image-lazy-loading
   - https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images
@@ -39,7 +40,7 @@ heavier. The effect is measured with the Core Web Vitals
 
 ## Key concepts
 - **Bundle size and code splitting:** ship the code a route needs, load the rest on demand. MDN lists entry-point splitting and dynamic splitting at `import()` expressions. JavaScript costs download, parse, compile and execute time on the main thread, so bytes of JS hurt more than bytes of images.
-- **Compression:** browsers send `Accept-Encoding`, the server picks an algorithm and labels it with `Content-Encoding`; MDN names `gzip` and `br` (Brotli) as the relevant ones. Responses must carry `Vary: Accept-Encoding` so caches keep the variants apart. Do not recompress images, audio or video; they are already compressed.
+- **Compression:** browsers send `Accept-Encoding`, the server picks an algorithm and labels it with `Content-Encoding`; `gzip` and `br` (Brotli) work everywhere; `zstd` is supported in Chrome 123+, Firefox 126+ and Safari 26.3+, so offer it with a Brotli or gzip fallback. Responses must carry `Vary: Accept-Encoding` so caches keep the variants apart. Do not recompress images, audio or video; they are already compressed.
 - **Freshness (`Cache-Control: max-age`):** how long a stored response may be reused without asking the server (RFC 9111).
 - **`immutable` (RFC 8246):** the server promises not to change the resource during its freshness lifetime, so clients skip revalidation even on a normal reload.
 - **Validation (`ETag` / `If-None-Match`, `304 Not Modified`):** once stale, the client sends the stored ETag; if it still matches, the server answers 304 with no body. RFC 9110 requires the weak comparison function for `If-None-Match`, and a recipient must ignore `If-Modified-Since` when `If-None-Match` is present.
@@ -171,6 +172,7 @@ per route and fail CI when the total exceeds the agreed limit.
 - [[frontend-state-management]] - selective subscriptions and colocated state keep re-renders cheap.
 - [[data-compression]] - how gzip, Brotli and Zstandard work, levels, dictionaries and BREACH.
 - [[offline-first-and-service-workers]] - service-worker caching of the app shell for instant repeat loads and offline use.
+- [[http-caching]] - Cache-Control, ETag and conditional request semantics.
 
 ## References
 - MDN, HTTP caching: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
@@ -178,6 +180,7 @@ per route and fail CI when the total exceeds the agreed limit.
 - RFC 9110, HTTP Semantics, sections 8.8.3 (ETag) and 13.1.2 (If-None-Match): https://www.rfc-editor.org/rfc/rfc9110
 - RFC 8246, HTTP Immutable Responses: https://www.rfc-editor.org/rfc/rfc8246
 - MDN, Compression in HTTP: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression
+- Can I use, zstd content-encoding: https://caniuse.com/zstd
 - MDN, Lazy loading: https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Lazy_loading
 - web.dev, Browser-level image lazy loading: https://web.dev/articles/browser-level-image-lazy-loading
 - MDN, Responsive images: https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images

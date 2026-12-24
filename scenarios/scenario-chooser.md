@@ -7,8 +7,8 @@ use_cases:
   - "which approach or pattern should I use for this requirement"
   - "map a project requirement to the right knowledge-base files"
   - "start a system design or architecture decision and find the relevant building blocks"
-status: stable
-last_verified: 2026-10-11
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/
   - https://www.oreilly.com/library/view/fundamentals-of-software/9781492043447/
@@ -19,7 +19,7 @@ sources:
 # Scenario chooser - what approach for X
 
 ## Summary
-A router from concrete problems and requirements to the topic files that answer them. Find the row closest to your situation, read the linked topics in order, and apply them. For the big cross-cutting decisions there are dedicated guides: [[choosing-a-database]], [[choosing-communication-style]], [[scaling-from-zero-to-millions]], [[choosing-an-auth-approach]], [[choosing-a-caching-strategy]], [[background-jobs-and-queues]], [[choosing-a-multi-tenancy-model]], [[migrating-monolith-to-services]], [[choosing-realtime-updates]], and [[choosing-file-and-media-storage]].
+A router from concrete problems and requirements to the topic files that answer them. Find the row closest to your situation, read the linked topics in order, and apply them. For the big cross-cutting decisions there are dedicated guides: [[choosing-a-database]], [[choosing-communication-style]], [[scaling-from-zero-to-millions]], [[choosing-an-auth-approach]], [[choosing-a-caching-strategy]], [[background-jobs-and-queues]], [[choosing-a-multi-tenancy-model]], [[migrating-monolith-to-services]], [[choosing-realtime-updates]], [[choosing-file-and-media-storage]], and [[choosing-a-compute-platform]].
 
 ## Key concepts
 - Match on the **problem**, not on a technology name. Requirements (latency, consistency, volume, team size) decide the approach.
@@ -52,6 +52,7 @@ Read the tables by category. Each row: situation, then topics to read.
 | Business rules hard to test without mocks, DB or network | [[functional-core-imperative-shell]], [[dependency-injection]], [[unit-testing-and-test-doubles]] |
 | Swap algorithms, wrap a third-party SDK, add retries or caching around calls | [[design-patterns-gof]], [[dependency-injection]] |
 | Shared internal package: change signatures without breaking callers | [[library-api-design]], [[api-versioning-and-evolution]] |
+| Where to run it: VMs, containers, Kubernetes, functions or PaaS | [[choosing-a-compute-platform]], [[serverless-architecture]], [[kubernetes-basics]] |
 
 ### Data
 | Situation | Read |
@@ -72,6 +73,8 @@ Read the tables by category. Each row: situation, then topics to read.
 | Store images, videos, backups | [[blob-object-storage]], [[cdn-and-edge]] |
 | Payloads, logs or backups too large; many small messages; zip bombs in uploads | [[data-compression]], [[web-performance]], [[cloud-cost-optimization]] |
 | User uploads: validate, process, serve public or private files | [[choosing-file-and-media-storage]], [[blob-object-storage]], [[cdn-and-edge]] |
+| The database ignores an index, or a query suddenly got slow; read an EXPLAIN plan | [[query-optimization-and-explain]], [[database-indexing]] |
+| Analytics tables as Parquet files on object storage, shared by several query engines, with updates and deletes | [[lakehouse-and-table-formats]], [[data-warehousing-and-olap]] |
 
 ### APIs
 | Situation | Read |
@@ -83,6 +86,8 @@ Read the tables by category. Each row: situation, then topics to read.
 | Evolving an API without breaking clients | [[api-versioning-and-evolution]] |
 | Large result sets and listing endpoints | [[pagination-filtering-sorting]] |
 | One entry point for auth, routing, throttling | [[api-gateway-and-service-mesh]], [[rate-limiting]] |
+| Let AI agents or LLM assistants call our system; build an MCP server | [[mcp-and-agent-facing-apis]], [[api-security]], [[oauth2-and-oidc]] |
+| Right Cache-Control and ETag headers; two clients overwrite each other's update | [[http-caching]], [[caching-strategies]], [[rest-api-design]] |
 
 ### Scaling and performance
 | Situation | Read |
@@ -106,6 +111,8 @@ Read the tables by category. Each row: situation, then topics to read.
 | Web app must work offline or on flaky networks; queue edits and sync; users stuck on an old service worker | [[offline-first-and-service-workers]], [[frontend-state-management]], [[idempotency-and-exactly-once]] |
 | Pick a data structure or algorithm for an in-memory problem | [[core-data-structures]], [[algorithm-patterns]], [[graph-algorithms]] |
 | Server falls over with many idle connections; threads vs event loop | [[processes-threads-and-io-models]], [[concurrency-and-parallelism]] |
+| Several teams block each other releasing one web app; split a frontend | [[micro-frontends]], [[monorepo-vs-polyrepo]] |
+| Change DNS or move a domain without downtime; some users still reach the old server | [[dns]], [[cdn-and-edge]] |
 
 ### Distributed systems and reliability
 | Situation | Read |
@@ -131,6 +138,8 @@ Read the tables by category. Each row: situation, then topics to read.
 | Survive a region outage, serve users on several continents, keep data in-country | [[multi-region-architecture]], [[replication]], [[backup-and-disaster-recovery]] |
 | How many servers will we need | [[capacity-planning-and-autoscaling]], [[back-of-envelope-estimation]] |
 | Cloud bill grows faster than traffic; commit, use spot or rightsize | [[cloud-cost-optimization]], [[capacity-planning-and-autoscaling]], [[serverless-architecture]] |
+| User saves, reloads and sees the old value (read-your-own-writes) | [[replication]], [[consistency-models]] |
+| Concurrent edits from offline devices or several regions must merge without losing one | [[crdts-and-conflict-resolution]], [[offline-first-and-service-workers]], [[replication]] |
 
 ### Security
 | Situation | Read |
@@ -144,6 +153,9 @@ Read the tables by category. Each row: situation, then topics to read.
 | Who can do what (roles, ownership, tenants) | [[authorization-models]] |
 | API keys and credentials management | [[secrets-management]] |
 | New feature touching sensitive data | [[threat-modeling]], [[cryptography-and-tls]] |
+| User can open another customer's record by changing an id; review an API before launch | [[api-security]], [[authorization-models]], [[owasp-top-10]] |
+| Passwordless login with fingerprint, face or security key | [[passkeys-and-webauthn]], [[authentication-and-sessions]] |
+| Replace the VPN; internal services trust anything on the network | [[zero-trust-architecture]], [[authorization-models]], [[api-gateway-and-service-mesh]] |
 
 ### Testing and practices
 | Situation | Read |
@@ -168,6 +180,9 @@ Read the tables by category. Each row: situation, then topics to read.
 | Record why we chose X | [[architecture-decision-records]], [[documentation-practices]] |
 | Planning and estimating work | [[estimation-and-planning]], [[agile-scrum-kanban]] |
 | Choose error handling approach | [[error-handling-strategies]] |
+| Browser tests for signup, checkout and other critical journeys | [[end-to-end-and-ui-testing]], [[testing-strategy-and-pyramid]], [[flaky-tests]] |
+| Find the cause of a bug; which commit broke it; cannot reproduce it | [[debugging-methodology]], [[observability-logs-metrics-traces]] |
+| Vague request; write a spec, design doc or RFC before building | [[requirements-and-design-docs]], [[architecture-decision-records]] |
 
 ### Case studies (design system X)
 | Design | Read |
@@ -190,6 +205,8 @@ Read the tables by category. Each row: situation, then topics to read.
 | Suggestions as the user types (typeahead) | [[design-search-autocomplete]] |
 | Sell limited seats under contention without double booking | [[design-ticket-booking]] |
 | Any new design | [[system-design-interview-framework]] |
+| Rank players or sellers, top 100 and "my rank" | [[design-leaderboard]] |
+| Count clicks or usage events per minute for dashboards and billing | [[design-ad-click-aggregator]] |
 
 ## Trade-offs
 - Tables compress nuance; read the linked topic's "When NOT" section before committing.

@@ -9,10 +9,11 @@ use_cases:
   - "handle SIGTERM so in-flight requests and jobs finish before the process exits"
   - "slow-starting service gets killed by its liveness probe during startup"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
   - https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/
+  - https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/
   - https://aws.amazon.com/builders-library/implementing-health-checks/
   - https://github.com/grpc/grpc/blob/master/doc/health-checking.md
   - https://docs.python.org/3/library/signal.html
@@ -185,14 +186,15 @@ spec:
       readinessProbe: {httpGet: {path: /readyz, port: 8080}, periodSeconds: 5}
       livenessProbe:  {httpGet: {path: /livez,  port: 8080}, periodSeconds: 10, failureThreshold: 3}
       lifecycle:
-        preStop: {exec: {command: ["sleep", "5"]}}   # let endpoint removal propagate
+        preStop: {sleep: {seconds: 5}}   # let endpoint removal propagate (stable since 1.34, no sleep binary needed)
 ```
 
 ## Trade-offs
 - **Shallow vs deep readiness**: shallow keeps capacity during a shared
   dependency outage; deep pulls an instance whose own connection or cache is
-  broken. A common middle ground: readiness checks local state (pool can
-  hand out a connection, required config loaded) and leaves shared-dependency
+  broken. A common middle ground: readiness checks local state (pool
+  initialised and not exhausted, required config loaded), does not ping the
+  shared database, and leaves shared-dependency
   failures to circuit breakers and degraded responses ([[resilience-patterns]]).
 - **Probe sensitivity**: short periods and low failure thresholds react fast
   but restart or eject instances on GC pauses and brief overload; slow
@@ -237,6 +239,7 @@ spec:
 ## References
 - Kubernetes documentation, "Configure Liveness, Readiness and Startup Probes": https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
 - Kubernetes documentation, "Pod Lifecycle" (termination of pods): https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/
+- Kubernetes documentation, "Container Lifecycle Hooks" (`exec`, `httpGet`, `sleep` handlers): https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/
 - David Yanacek, "Implementing health checks", Amazon Builders' Library: https://aws.amazon.com/builders-library/implementing-health-checks/
 - gRPC Health Checking Protocol: https://github.com/grpc/grpc/blob/master/doc/health-checking.md
 - Python documentation, `signal` module (handlers run in the main thread): https://docs.python.org/3/library/signal.html

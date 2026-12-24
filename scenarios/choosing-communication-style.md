@@ -8,7 +8,7 @@ use_cases:
   - "pick an API style for a public API versus an internal one"
   - "push live updates to browsers: polling, SSE, or WebSockets"
 status: stable
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://www.enterpriseintegrationpatterns.com/
   - https://grpc.io/docs/what-is-grpc/introduction/
@@ -141,6 +141,7 @@ For sync calls add timeouts, retries with jitter and circuit breakers ([[resilie
 - [[realtime-websockets-sse]] - push to browsers.
 - [[monolith-vs-microservices]] - determines how much inter-service communication exists at all.
 - [[scenario-chooser]] - broader problem router.
+- [[mcp-and-agent-facing-apis]] - exposing an API as tools for AI agents.
 
 ## References
 - Gregor Hohpe and Bobby Woolf, *Enterprise Integration Patterns*, ch. 2 "Integration Styles", ch. 4 "Messaging Channels" (point-to-point vs publish-subscribe) and ch. 5 "Message Construction" (command vs event messages).

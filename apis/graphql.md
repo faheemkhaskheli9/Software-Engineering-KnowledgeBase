@@ -8,9 +8,11 @@ use_cases:
   - "stop resolver N+1 queries in a GraphQL server"
   - "protect a GraphQL endpoint from expensive or abusive queries"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://spec.graphql.org/
+  - https://github.com/graphql/graphql-spec
+  - https://github.com/graphql/graphql-over-http
   - https://graphql.org/learn/
   - https://github.com/graphql/dataloader
   - https://www.apollographql.com/docs/federation/
@@ -65,6 +67,7 @@ query ($id: ID!) {
 ```http
 POST /graphql
 Content-Type: application/json
+Accept: application/graphql-response+json, application/json;q=0.9
 
 {"query": "query($id: ID!){ author(id:$id){ name books{ title } } }", "variables": {"id": "7"}}
 ```
@@ -89,7 +92,12 @@ Without the loader, 50 authors cause 50 book queries; with it, one `ANY(...)` qu
 
 Query cost limiting: reject queries beyond depth N or a computed cost budget, require pagination arguments (`first` max 100), set timeouts, and prefer persisted-query allow-lists for first-party clients.
 
-Errors: HTTP 200 with an `errors` array is normal for resolver failures. Model expected business errors as data in the payload (`errors: [UserError]`), keep the top-level `errors` for unexpected faults.
+Errors: a 2xx with an `errors` array is normal for resolver failures. The GraphQL
+over HTTP spec (first edition, September 2026) adds the
+`application/graphql-response+json` media type, under which requests that never
+execute should get a 4xx (400 for a syntax error, 422 for failed validation) and
+partial data may use the unregistered code 294. Older clients and servers use
+`application/json`, often with 200 for everything, so always check `errors`. Model expected business errors as data in the payload (`errors: [UserError]`), keep the top-level `errors` for unexpected faults.
 
 ## Trade-offs
 - **Client flexibility vs server control**: arbitrary queries make performance unpredictable; mitigate with cost analysis, depth limits and persisted queries.
@@ -116,9 +124,11 @@ Errors: HTTP 200 with an `errors` array is normal for resolver failures. Model e
 - [[pagination-filtering-sorting]] - cursor connections as the standard list shape
 - [[api-gateway-and-service-mesh]] - gateway role when federating subgraphs
 - [[realtime-websockets-sse]] - transport for subscriptions
+- [[api-security]] - the API-specific risk list, object-level checks first.
 
 ## References
-- GraphQL specification: https://spec.graphql.org/
+- GraphQL specification (latest edition: September 2026): https://spec.graphql.org/
+- GraphQL over HTTP specification: https://github.com/graphql/graphql-over-http
 - Learn GraphQL and best practices: https://graphql.org/learn/
 - DataLoader: https://github.com/graphql/dataloader
 - Apollo Federation docs: https://www.apollographql.com/docs/federation/

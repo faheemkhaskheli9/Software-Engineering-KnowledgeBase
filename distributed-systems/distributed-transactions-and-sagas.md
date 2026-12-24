@@ -8,12 +8,12 @@ use_cases:
   - "roll back a multi-service workflow when the third step fails"
   - "decide whether to use 2PC, XA, or a saga for a cross-database business operation"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Garcia-Molina and Salem, Sagas (SIGMOD 1987) https://dl.acm.org/doi/10.1145/38713.38742"
   - "Richardson, Microservices Patterns, ch. 4 (Managing transactions with sagas) https://microservices.io/patterns/data/saga.html"
   - "Richardson, Transactional outbox pattern https://microservices.io/patterns/data/transactional-outbox.html"
-  - "Kleppmann, Designing Data-Intensive Applications, ch. 7 and 9"
+  - "Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 7 and 9"
   - "Temporal documentation, workflows and sagas https://docs.temporal.io/"
 ---
 
@@ -48,10 +48,11 @@ Orchestrated order saga:
  Orchestrator
    1. Order.create(PENDING)           comp: Order.cancel
    2. Inventory.reserve               comp: Inventory.release
-   3. Payment.charge   (pivot)        comp: Payment.refund
+   3. Payment.charge   (pivot)        no comp; once it succeeds the saga only moves forward
    4. Shipping.schedule (retriable)   no comp; retried until it succeeds
    5. Order.confirm
  failure at 3 -> run Inventory.release, Order.cancel (compensations in reverse order)
+ a refund after step 3 (e.g. shipping proves impossible) is a new business process, not a saga step
 ```
 
 Minimal saga runner with persisted progress (in practice the log is a durable table or a workflow engine):
@@ -127,4 +128,4 @@ Design checklist:
 ## References
 - Garcia-Molina and Salem, Sagas (SIGMOD 1987).
 - Richardson, Microservices Patterns (Manning 2018), saga and transactional outbox patterns.
-- Kleppmann, Designing Data-Intensive Applications, ch. 7 and 9.
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 7 and 9.

@@ -8,11 +8,11 @@ use_cases:
   - "decide how stale cached data may be and how to invalidate it"
   - "cache expensive LLM or third-party API calls"
 status: stable
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://www.rfc-editor.org/rfc/rfc9111
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching
-  - https://redis.io/docs/latest/develop/use/patterns/
+  - https://redis.io/docs/latest/develop/clients/patterns/
   - "Nishtala et al., Scaling Memcache at Facebook, NSDI 2013"
   - "Martin Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 11-12 (derived data)"
 ---
@@ -124,6 +124,7 @@ Worked layering for a product page:
 - [[scaling-from-zero-to-millions]] - when each cache layer enters a growing system.
 - [[scenario-chooser]] - other problem-to-topic mappings.
 - [[web-performance]] - HTTP caching headers and content-hashed assets for the browser layer.
+- [[http-caching]] - Cache-Control, ETag and conditional request semantics.
 
 ## References
 - RFC 9111, HTTP Caching.

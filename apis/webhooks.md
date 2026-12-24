@@ -8,10 +8,12 @@ use_cases:
   - "retry failed webhook deliveries without flooding a broken endpoint"
   - "avoid processing the same webhook event twice"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://www.standardwebhooks.com/
+  - https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md
   - https://docs.stripe.com/webhooks
+  - https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries
   - https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks
   - https://www.rfc-editor.org/rfc/rfc2104
 ---
@@ -26,11 +28,11 @@ A webhook is an HTTP callback: when something happens in system A, A sends an HT
 - **Signature**: HMAC (RFC 2104) of the raw body (plus timestamp) with a per-endpoint secret, sent in a header; receiver recomputes and compares in constant time.
 - **Replay protection**: include a timestamp in the signed content and reject old ones (for example older than 5 minutes).
 - **Event id**: a unique id per event; receivers dedupe on it.
-- **At-least-once delivery**: any 2xx is success; timeouts, 5xx and connection errors are retried; 4xx is typically permanent (410 may disable the endpoint).
+- **At-least-once delivery**: any 2xx is success; everything else (timeouts, connection errors, 3xx, 4xx, 5xx) is a failure to retry, except `410 Gone`, which should disable the endpoint. Policies differ: Stripe retries for up to three days, GitHub does not automatically redeliver at all, so receivers must fetch and redeliver missed events.
 - **Retry schedule**: exponential backoff with jitter over hours or days; then disable the endpoint and notify the owner.
 - **Thin vs fat events**: thin events carry ids and the consumer fetches current state; fat events carry the full resource snapshot.
 - **Ordering**: not guaranteed; include a version, sequence or timestamp so receivers can ignore stale events.
-- Related spec: Standard Webhooks (headers `webhook-id`, `webhook-timestamp`, `webhook-signature`).
+- Related spec: Standard Webhooks (headers `webhook-id`, `webhook-timestamp`, `webhook-signature`). The signature is `v1,` plus the base64 HMAC-SHA256 of `id.timestamp.body`; the header may hold several, space separated, during secret rotation.
 
 ## When to use / scenarios
 - Third parties need near-real-time notice of state changes: payments, shipments, repository pushes, form submissions.
@@ -49,15 +51,16 @@ event occurs -> producer writes event + delivery rows (same DB transaction, outb
 
 Sending a signed webhook (Python):
 ```python
-import hmac, hashlib, json, time, uuid, requests
+import base64, hmac, hashlib, json, time, uuid, requests
 
 def send(url: str, secret: bytes, event_type: str, data: dict):
     msg_id = f"evt_{uuid.uuid4().hex}"
     ts = str(int(time.time()))
     body = json.dumps({"id": msg_id, "type": event_type, "created": ts, "data": data},
                       separators=(",", ":"))
-    sig = hmac.new(secret, f"{msg_id}.{ts}.{body}".encode(), hashlib.sha256).hexdigest()
-    return requests.post(url, data=body, timeout=10, headers={
+    mac = hmac.new(secret, f"{msg_id}.{ts}.{body}".encode(), hashlib.sha256).digest()
+    sig = base64.b64encode(mac).decode()
+    return requests.post(url, data=body, timeout=10, allow_redirects=False, headers={
         "Content-Type": "application/json",
         "Webhook-Id": msg_id, "Webhook-Timestamp": ts, "Webhook-Signature": f"v1,{sig}",
     })
@@ -65,11 +68,11 @@ def send(url: str, secret: bytes, event_type: str, data: dict):
 
 Receiving: verify raw body, dedupe, enqueue, return 2xx fast (Python/FastAPI):
 ```python
-import hmac, hashlib, time
+import base64, hmac, hashlib, time
 from fastapi import FastAPI, Request, HTTPException
 
 app = FastAPI()
-SECRET = b"whsec_..."          # from a secrets manager, per endpoint
+SECRET = b"demo-signing-key"   # per endpoint, from a secrets manager; base64-decode the part after "whsec_"
 processed: set[str] = set()    # production: table with UNIQUE(event_id)
 
 @app.post("/hooks/shop")
@@ -79,9 +82,10 @@ async def hook(request: Request):
     ts = request.headers["Webhook-Timestamp"]
     if abs(time.time() - int(ts)) > 300:
         raise HTTPException(400, "timestamp too old")
-    expected = hmac.new(SECRET, f"{msg_id}.{ts}.".encode() + raw, hashlib.sha256).hexdigest()
-    given = request.headers["Webhook-Signature"].removeprefix("v1,")
-    if not hmac.compare_digest(expected, given):
+    mac = hmac.new(SECRET, f"{msg_id}.{ts}.".encode() + raw, hashlib.sha256).digest()
+    expected = b"v1," + base64.b64encode(mac)
+    given = request.headers["Webhook-Signature"].split()   # several while a secret rotates
+    if not any(hmac.compare_digest(expected, g.encode()) for g in given):
         raise HTTPException(401, "bad signature")
     if msg_id in processed:
         return {"status": "duplicate"}              # still 2xx so the sender stops retrying

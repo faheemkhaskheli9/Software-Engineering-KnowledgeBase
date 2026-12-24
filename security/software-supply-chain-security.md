@@ -9,7 +9,7 @@ use_cases:
   - "stop a public package with our internal package's name from being installed"
   - "harden GitHub Actions workflows against compromised third-party actions"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - https://slsa.dev/spec/v1.2/
   - https://pip.pypa.io/en/stable/topics/secure-installs/
@@ -17,8 +17,11 @@ sources:
   - https://spdx.dev/
   - https://cyclonedx.org/
   - https://github.com/ossf/scorecard
-  - https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
-  - https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/
+  - https://docs.github.com/en/actions/reference/security/secure-use
+  - https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles
+  - https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2
+  - https://github.blog/changelog/2026-06-24-upcoming-breaking-changes-for-npm-v12/
+  - https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/
 ---
 
 # Software supply chain security
@@ -133,14 +136,16 @@ Hash-pinned Python requirements (generate with `pip-compile
 --generate-hashes` or `uv pip compile --generate-hashes`):
 
 ```text
-requests==2.32.3 \
+requests==2.34.2 \
     --hash=sha256:<digest of the wheel> \
     --hash=sha256:<digest of the sdist>
 ```
 
-GitHub Actions hardening. GitHub's guidance: "Pinning an action to a
-full-length commit SHA is currently the only way to use an action as an
-immutable release", and the default `GITHUB_TOKEN` should be read-only:
+GitHub Actions hardening. GitHub's strongest recommendation is now a workflow
+lockfile (`.github/workflows/actions.lock`, generally available since October
+2026), which pins every action, transitive ones included, to a commit. It does
+not cover reusable workflows. Without a lockfile, pin each action to a
+full-length commit SHA. Either way, make the default `GITHUB_TOKEN` read-only:
 
 ```yaml
 permissions:
@@ -153,8 +158,9 @@ jobs:
       id-token: write                 # OIDC for keyless signing, no stored keys
       packages: write
     steps:
-      - uses: actions/checkout@<full-40-char-commit-sha>   # v4.x, comment the tag
+      - uses: actions/checkout@<full-40-char-commit-sha>   # v7.x, comment the tag
       - run: pip install --require-hashes -r requirements.txt
+      # ... build and push the image in a step with `id: build`, install cosign ...
       - run: cosign sign --yes ghcr.io/acme/app@${{ steps.build.outputs.digest }}
 ```
 
@@ -185,11 +191,14 @@ reserve your internal names on the public registry; use scoped names
 - Tags move: `actions/foo@v4` and `image:1.2` can be repointed. Use commit
   SHAs and image digests for anything you trust.
 - `pull_request_target` and `workflow_run` workflows run with privileged
-  tokens; GitHub advises not using them with untrusted pull request code.
+  tokens; GitHub advises not using them with untrusted pull request code. Since
+  December 2026 it blocks `pull_request_target` by default in public
+  repositories; think twice before adding a policy that re-enables it.
 - Interpolating `${{ github.event.issue.title }}` directly into a `run:` script
   is script injection; pass it through an environment variable.
 - Install-time scripts (`setup.py`, npm `postinstall`) run arbitrary code on
-  developer machines and CI runners before any test.
+  developer machines and CI runners before any test. npm 12 (July 2026) no
+  longer runs dependency install scripts unless you allow them; older npm does.
 - An SBOM no one queries is paperwork; store SBOMs where a CVE lookup across all
   deployed versions is one query.
 - Signing without verification at deploy time protects nothing.
@@ -213,6 +222,6 @@ reserve your internal names on the public registry; use scoped names
 - SPDX (ISO/IEC 5962:2021): https://spdx.dev/
 - CycloneDX (ECMA-424): https://cyclonedx.org/
 - OpenSSF Scorecard: https://github.com/ossf/scorecard
-- GitHub Docs, Security hardening for GitHub Actions: https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
-- OWASP Top 10:2025, A03 Software Supply Chain Failures: https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/
+- GitHub Docs, Secure use reference for GitHub Actions: https://docs.github.com/en/actions/reference/security/secure-use
+- OWASP Top 10:2025, A03 Software Supply Chain Failures: https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/
 - Alex Birsan, "Dependency Confusion: How I Hacked Into Apple, Microsoft and Dozens of Other Companies" (2021): https://medium.com/@alex.birsan/dependency-confusion-4a5d60fec610

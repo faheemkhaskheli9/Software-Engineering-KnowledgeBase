@@ -5,16 +5,16 @@ tags: [cap, pacelc, consistency, availability, partition-tolerance, trade-offs, 
 use_cases:
   - "decide whether our new service should favour consistency or availability during a network partition"
   - "explain why our multi-region database gives stale reads and what we can tune"
-  - "pick between a CP store (etcd, ZooKeeper) and an AP store (Cassandra, DynamoDB) for a feature"
+  - "pick between a CP store (etcd, ZooKeeper) and an AP store (Cassandra, Riak) for a feature"
   - "justify in a design review why we accept eventual consistency for the product catalogue but not for payments"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Brewer, Towards Robust Distributed Systems (PODC 2000 keynote) https://web.archive.org/web/20160310162304/http://www.cs.berkeley.edu/~brewer/cs262b-2004/PODC-keynote.pdf"
   - "Gilbert and Lynch, Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services (2002) https://dl.acm.org/doi/10.1145/564585.564601"
   - "Abadi, Consistency Tradeoffs in Modern Distributed Database System Design (IEEE Computer, 2012) https://www.cs.umd.edu/~abadi/papers/abadi-pacelc.pdf"
   - "Kleppmann, Please stop calling databases CP or AP https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html"
-  - "Kleppmann, Designing Data-Intensive Applications, ch. 9"
+  - "Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 9"
 ---
 
 # CAP theorem and PACELC
@@ -53,9 +53,9 @@ PACELC classification of common systems (defaults, configurable; verify against 
 
 | System | Partition (PA/PC) | Else (EL/EC) | Note |
 |---|---|---|---|
-| Dynamo-style (Cassandra, Riak, DynamoDB eventually consistent reads) | PA | EL | tunable quorums can move toward EC |
-| Spanner, CockroachDB, etcd, ZooKeeper | PC | EC | pay cross-node latency for every write |
-| MongoDB (majority writes and reads) | PC | EC | with `w:1` / local reads it behaves PA/EL |
+| Dynamo-style (Cassandra, Riak) | PA | EL | tunable quorums can move toward EC; DynamoDB is not in this row: despite the name it has a Paxos-elected leader per partition, with eventually consistent reads by default |
+| Spanner, CockroachDB, etcd, ZooKeeper | PC | EC | pay cross-node latency for every write; ZooKeeper reads are served locally and may be stale |
+| MongoDB (majority writes and reads) | PC | EC | weaker settings (`w:1`) move it toward PA; Abadi's 2012 paper classed it PA/EC |
 | PNUTS (Yahoo) | PC | EL | the original PC/EL example from Abadi |
 
 A tunable-quorum sketch: with N replicas, write quorum W, read quorum R, reads see the latest write if `R + W > N`.
@@ -97,4 +97,4 @@ Practical pattern for mixed needs: keep the money path on a CP/strongly-consiste
 ## References
 - Brewer, PODC 2000 keynote (conjecture); Gilbert and Lynch 2002 (proof).
 - Abadi, "Consistency Tradeoffs in Modern Distributed Database System Design", IEEE Computer 2012 (PACELC).
-- Kleppmann, "Please stop calling databases CP or AP" (2015); Designing Data-Intensive Applications, ch. 9.
+- Kleppmann, "Please stop calling databases CP or AP" (2015); Designing Data-Intensive Applications (1st ed.), ch. 9.

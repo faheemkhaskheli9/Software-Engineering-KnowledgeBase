@@ -9,7 +9,7 @@ use_cases:
   - "keep docs from going stale by treating them like code"
   - "document an HTTP API and architecture with diagrams that stay current"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://diataxis.fr/
   - https://www.writethedocs.org/guide/
@@ -177,6 +177,7 @@ tests keep spec and behaviour aligned (see [[integration-and-contract-testing]])
 - [[incident-response-and-postmortems]] - postmortems and runbooks feed each other
 - [[git-workflows-and-branching]] - commit messages and PR descriptions are documentation too
 - [[platform-engineering-and-developer-platforms]] - developer portals that surface docs, runbooks and ownership per service
+- [[requirements-and-design-docs]] - testable requirements and a proposal before building.
 
 ## References
 - Diataxis documentation framework: https://diataxis.fr/

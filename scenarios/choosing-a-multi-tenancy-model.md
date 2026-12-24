@@ -9,7 +9,7 @@ use_cases:
   - "offer a dedicated deployment to an enterprise customer"
   - "make sure a query can never return another tenant's rows"
 status: stable
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/saas-tenant-isolation-strategies.html
   - https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/tenancy-models

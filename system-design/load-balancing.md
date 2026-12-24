@@ -8,9 +8,11 @@ use_cases:
   - "route requests by path or header to different backend services"
   - "pick a balancing algorithm for long-lived connections or uneven request cost"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://nginx.org/en/docs/http/load_balancing.html
+  - https://nginx.org/en/docs/http/ngx_http_upstream_module.html
+  - https://repost.aws/knowledge-center/elb-alb-troubleshoot-502-errors
   - https://www.haproxy.com/documentation/
   - "Michael Mitzenmacher, The Power of Two Choices in Randomized Load Balancing, IEEE TPDS 2001"
   - "Betsy Beyer et al., Site Reliability Engineering (Google), ch. 'Load Balancing in the Datacenter'"
@@ -68,7 +70,12 @@ upstream app {
 }
 server {
     listen 443 ssl;
-    location /api/ { proxy_pass http://app; proxy_next_upstream error timeout http_502; }
+    location /api/ {
+        proxy_pass http://app;
+        proxy_http_version 1.1;            # these two lines are needed for upstream
+        proxy_set_header Connection "";    # keepalive before nginx 1.29.7, default since
+        proxy_next_upstream error timeout http_502;
+    }
 }
 ```
 
@@ -119,7 +126,7 @@ if __name__ == "__main__":
 - The LB is a SPOF unless it is itself redundant.
 - Retrying non-idempotent requests (POST) across backends causes double writes; only retry when safe or with idempotency keys ([[idempotency-and-exactly-once]]).
 - Health check that only tests the process, not dependencies, keeps a broken node in rotation; one that tests the DB can take the whole fleet out when the DB blips. Prefer shallow readiness plus circuit breaking.
-- Idle timeout mismatch: LB idle timeout shorter than keep-alive of backend causes sporadic 502s. Keep the backend timeout longer than the LB's.
+- Idle timeout mismatch: a backend keep-alive timeout shorter than the LB idle timeout causes sporadic 502s, because the backend closes a connection just as the LB reuses it. Keep the backend timeout longer than the LB's (in Node.js, `server.keepAliveTimeout`).
 - Forwarded client IP is lost behind a proxy; use `X-Forwarded-For` / PROXY protocol and trust it only from the LB.
 - Long-lived connections (websockets) unbalance over time after scale-out; rebalance or cap connection age. See [[realtime-websockets-sse]].
 - Thundering herd of new instances at deploy; use slow start/warm-up.
@@ -132,9 +139,12 @@ if __name__ == "__main__":
 - [[networking-fundamentals]] - TCP/HTTP basics behind L4 vs L7.
 - [[cdn-and-edge]] - global distribution in front of regional LBs.
 - [[health-checks-and-graceful-shutdown]] - what instance health endpoints should check and how instances leave rotation.
+- [[dns]] - records, TTLs and moving a domain safely.
 
 ## References
 - nginx upstream module: https://nginx.org/en/docs/http/load_balancing.html
+- nginx `keepalive` directive: https://nginx.org/en/docs/http/ngx_http_upstream_module.html
+- AWS, troubleshooting ALB 502 errors (keep-alive vs idle timeout): https://repost.aws/knowledge-center/elb-alb-troubleshoot-502-errors
 - HAProxy docs: https://www.haproxy.com/documentation/
 - Mitzenmacher, "The Power of Two Choices in Randomized Load Balancing" (2001).
 - Google SRE book, "Load Balancing in the Datacenter".

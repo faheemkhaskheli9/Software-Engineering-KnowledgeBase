@@ -7,12 +7,12 @@ use_cases:
   - "implement infinite scroll without skipped or duplicated items"
   - "choose between offset and cursor pagination"
   - "let clients filter and sort a collection safely"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://use-the-index-luke.com/no-offset
   - https://relay.dev/graphql/connections.htm
-  - https://cloud.google.com/apis/design/design_patterns#list_pagination
+  - https://google.aip.dev/158
   - https://www.rfc-editor.org/rfc/rfc8288
 ---
 
@@ -34,7 +34,7 @@ List endpoints must never return unbounded results. Offset pagination (`LIMIT/OF
 ## When to use / scenarios
 - Offset pagination: small, rarely-changing datasets, admin UIs that need "jump to page 7", and total pages displayed. Cap max offset.
 - Cursor pagination: feeds, activity logs, large tables, mobile infinite scroll, public APIs, anything where rows are inserted while users page (see [[design-news-feed]]).
-- Exports and syncs: cursor over an `updated_at, id` ordering (or a change feed) to process everything exactly once.
+- Exports and syncs: cursor over an `updated_at, id` ordering (or a change feed). Rows updated mid-sync come back, and a transaction that commits late with an older `updated_at` can be missed, so upsert idempotently and re-read a small overlap window.
 - Filtering: expose only the fields you have indexes for; combine with sort order so the same composite index serves both (see [[database-indexing]]).
 - Search relevance ranking or full-text: delegate to a search engine; use `search_after` style cursors there (see [[search-systems]]).
 - Do NOT let clients pass arbitrary column names or raw SQL fragments in `sort` or `filter`.
@@ -125,9 +125,10 @@ Filtering whitelist: map `?status=open` and `?created_after=` onto allowed, inde
 - [[graphql]] - Relay cursor connections specification
 - [[design-news-feed]] - feeds are the canonical cursor-pagination case
 - [[search-systems]] - search-engine pagination and deep paging limits
+- [[query-optimization-and-explain]] - reading the plan to see whether and why an index is used.
 
 ## References
 - Markus Winand, "We need tool support for keyset pagination": https://use-the-index-luke.com/no-offset
 - GraphQL Cursor Connections Specification: https://relay.dev/graphql/connections.htm
-- Google API Design Guide, list pagination: https://cloud.google.com/apis/design/design_patterns#list_pagination
+- Google AIP-158, Pagination: https://google.aip.dev/158
 - RFC 8288 Web Linking: https://www.rfc-editor.org/rfc/rfc8288

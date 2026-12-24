@@ -9,7 +9,7 @@ use_cases:
   - "tune connection pooling and keep-alive for a service making many outbound calls"
   - "understand what happens between typing a URL and seeing the page"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "High Performance Browser Networking, Ilya Grigorik - https://hpbn.co/"
   - "RFC 9293 (TCP) - https://www.rfc-editor.org/rfc/rfc9293"
@@ -118,6 +118,7 @@ Rule of thumb for failures: classify them. Connection refused (nothing listening
 - [[failure-modes-and-fallacies]] - the fallacies of distributed computing start here
 - [[strings-and-text-encoding]] - bytes vs text on the wire, charsets and UTF-8
 - [[database-connection-pooling]] - reusing database connections to skip handshakes and cap concurrency
+- [[dns]] - records, TTLs and moving a domain safely.
 
 ## References
 - Grigorik, "High Performance Browser Networking": https://hpbn.co/

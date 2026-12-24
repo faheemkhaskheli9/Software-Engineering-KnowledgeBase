@@ -9,11 +9,12 @@ use_cases:
   - "teach juniors how to give and receive review feedback"
   - "decide what to automate in review versus what humans should look at"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://google.github.io/eng-practices/review/
   - https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/
   - https://www.microsoft.com/en-us/research/publication/expectations-outcomes-and-challenges-of-modern-code-review/
+  - https://github.blog/changelog/2026-10-06-stacked-pull-requests-generally-available
   - "Software Engineering at Google (Winters, Manshreck, Wright), 2020, ch. 9"
 ---
 
@@ -104,7 +105,7 @@ Small automation that enforces a size nudge (Python, runs in CI):
 ```python fragment
 import subprocess, sys
 base = "origin/main"
-stat = subprocess.check_output(["git", "diff", "--shortstat", base]).decode()
+stat = subprocess.check_output(["git", "diff", "--shortstat", f"{base}...HEAD"]).decode()
 # e.g. " 12 files changed, 340 insertions(+), 20 deletions(-)"
 nums = [int(t) for t in stat.replace(",", " ").split() if t.isdigit()]
 changed = sum(nums[1:])            # insertions + deletions
@@ -124,7 +125,8 @@ no PR open for more than a few days.
 - **Synchronous (pairing, walkthrough call) vs asynchronous.** Sync resolves
   disputes fast and teaches; async scales across time zones and leaves a record.
 - **Stacked small PRs vs one large PR.** Stacks review better but need tooling
-  and discipline about merge order.
+  (GitHub has native stacked PRs, generally available since October 2026) and
+  discipline about merge order.
 - **Human vs AI-assisted review.** Automated reviewers catch style, obvious
   bugs and missing tests cheaply; they do not replace judgment on design,
   product fit or domain risk. Treat their output as a first pass.

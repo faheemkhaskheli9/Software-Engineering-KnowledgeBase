@@ -8,14 +8,14 @@ use_cases:
   - "enforce multi-tenant data isolation in an API"
   - "decide between RBAC, ABAC and a policy engine like OPA"
   - "stop users reading other users' records by changing the ID in the URL"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
   - https://csrc.nist.gov/projects/role-based-access-control
   - https://csrc.nist.gov/pubs/sp/800/162/upd2/final
   - https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/
-  - https://www.openpolicyagent.org/docs/latest/
+  - https://www.openpolicyagent.org/docs
 ---
 
 # Authorization models (RBAC, ABAC, ReBAC)
@@ -66,7 +66,7 @@ class Role(Enum):
 
 PERMS = {
     Role.VIEWER: {"doc:read"},
-    Role.EDITOR: {"doc:read", "doc:write"},
+    Role.EDITOR: {"doc:read", "doc:write", "doc:delete"},  # delete: own docs only, see can()
     Role.ADMIN:  {"doc:read", "doc:write", "doc:delete"},
 }
 
@@ -145,6 +145,8 @@ resource, same/other tenant) with expected allow/deny.
 - [[threat-modeling]] - identify elevation-of-privilege paths before coding.
 - [[data-modeling-and-schema-design]] - tenant_id and ownership columns.
 - [[rest-api-design]] - object-level checks on resource routes.
+- [[api-security]] - the API-specific risk list, object-level checks first.
+- [[zero-trust-architecture]] - access by identity and context instead of network location.
 
 ## References
 - OWASP Authorization Cheat Sheet.

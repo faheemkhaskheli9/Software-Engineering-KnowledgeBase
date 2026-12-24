@@ -9,7 +9,7 @@ use_cases:
   - "decide what encoding to use for files, databases and HTTP APIs"
   - "count characters the way a user would for a tweet-style length limit"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "The Unicode Standard - https://www.unicode.org/versions/latest/"
   - "RFC 3629, UTF-8, a transformation format of ISO 10646 - https://www.rfc-editor.org/rfc/rfc3629"
@@ -30,7 +30,7 @@ Text is a sequence of Unicode code points; bytes are what files, sockets and dat
   - *UTF-8:* 1 to 4 bytes per code point, ASCII-compatible, no byte-order issues. The default for the web and most modern systems.
   - *UTF-16:* 2 or 4 bytes (surrogate pairs above `U+FFFF`). Used internally by Java, JavaScript, .NET and Windows APIs.
   - *UTF-32:* fixed 4 bytes; simple indexing, wasteful.
-  - *Latin-1 / Windows-1252:* single-byte legacy encodings; every byte decodes to something, so wrong decoding fails silently.
+  - *Latin-1 / Windows-1252:* single-byte legacy encodings; every byte (all but five in Windows-1252) decodes to something, so wrong decoding usually fails silently.
 - **Bytes vs str:** Python 3 separates `bytes` and `str`; `.encode()` and `.decode()` cross the boundary. Most languages have the same split, sometimes less strictly.
 - **Grapheme cluster:** what a user perceives as one character. `e` + combining acute, a flag (two regional indicators) and a family emoji (several code points joined by ZWJ) are each one grapheme but several code points.
 - **Normalization (UAX #15):** the same text can have different code point sequences (precomposed `é` vs `e` + `U+0301`). NFC composes, NFD decomposes; NFKC/NFKD also fold compatibility variants (full-width letters, ligatures).
@@ -102,7 +102,7 @@ assert len(truncate_utf8("😀😀", 5).encode()) <= 5
 - **Storing normalized vs original:** normalizing on write simplifies comparison; keeping the original preserves what the user typed. Many systems store both: original for display, normalized key for lookup.
 
 ## Gotchas
-- Platform default encodings differ (Windows has historically used a locale code page, not UTF-8); never rely on the default in `open()` or `subprocess`.
+- Platform default encodings differ (Windows has historically used a locale code page, not UTF-8); never rely on the default in `open()` or `subprocess`. Python 3.15 makes UTF-8 the default everywhere (PEP 686), but older versions still use the locale, so keep passing `encoding=`.
 - JavaScript `"😀".length` is 2 (UTF-16 code units); Python `len` is 1 (code points); a user sees 1 grapheme; a flag emoji is 2 code points. Agree which count a limit means.
 - Slicing a string by index can split a grapheme (strip an accent or half a flag).
 - `.lower()`/`.upper()` are locale-insensitive in Python; Turkish dotted and dotless i need locale-aware handling.

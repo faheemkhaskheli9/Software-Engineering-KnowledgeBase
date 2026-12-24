@@ -9,7 +9,7 @@ use_cases:
   - "track deliberate shortcuts taken to hit a deadline so they do not become permanent"
   - "measure whether code quality is getting better or worse over time"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://martinfowler.com/bliki/TechnicalDebt.html
   - https://martinfowler.com/bliki/TechnicalDebtQuadrant.html

@@ -8,12 +8,13 @@ use_cases:
   - "track down an intermittent bug where a counter or balance is occasionally wrong under load"
   - "decide between threads, processes and async for a new component"
   - "avoid deadlocks when two jobs need the same pair of resources"
-status: stable
-last_verified: 2026-10-10
+status: draft
+last_verified: 2026-12-24
 sources:
   - "https://docs.python.org/3/library/concurrent.futures.html"
   - "https://docs.python.org/3/library/asyncio.html"
   - "https://docs.python.org/3/howto/free-threading-python.html"
+  - "https://docs.python.org/3/whatsnew/3.14.html"
   - "Java Concurrency in Practice, Brian Goetz et al."
   - "The Art of Multiprocessor Programming, Herlihy and Shavit"
 ---
@@ -26,7 +27,7 @@ Concurrency is structuring a program as independently progressing tasks (dealing
 ## Key concepts
 - **Concurrency vs parallelism:** a single core can be concurrent (interleaving) but not parallel.
 - **I/O-bound vs CPU-bound:** I/O-bound tasks spend time waiting (network, disk, DB); CPU-bound tasks burn cycles. This one distinction decides the tool.
-- **Threads:** share memory, preemptively scheduled by the OS. Cheap-ish, but need synchronization. In CPython the GIL lets only one thread run Python bytecode at a time, so threads help I/O-bound work but not CPU-bound. Check the free-threaded build status of your interpreter before assuming either.
+- **Threads:** share memory, preemptively scheduled by the OS. Cheap-ish, but need synchronization. In CPython the GIL lets only one thread run Python bytecode at a time, so threads help I/O-bound work but not CPU-bound. The free-threaded build (no GIL) is officially supported since Python 3.14 but still optional, and importing a C extension that is not marked as safe turns the GIL back on; check `sys._is_gil_enabled()` before relying on it.
 - **Processes:** separate memory, true parallelism, communicate via pipes, queues or shared memory. Higher startup and serialization cost.
 - **Async / event loop (`asyncio`):** one thread, cooperative multitasking; tasks yield at `await`. Scales to very many idle connections; one blocking call stalls everything.
 - **Race condition:** result depends on interleaving. Check-then-act and read-modify-write on shared state are the classic shapes.
@@ -98,7 +99,7 @@ from concurrent.futures import ProcessPoolExecutor
 def heavy(n):
     return sum(i * i for i in range(n))
 
-if __name__ == "__main__":              # required on Windows/macOS (spawn)
+if __name__ == "__main__":              # required: children may re-import this module
     with ProcessPoolExecutor() as pool:
         print(list(pool.map(heavy, [10**6] * 8)))
 ```
@@ -132,6 +133,7 @@ producers --> [ Queue(maxsize=100) ] --> consumers
 - Forgetting to bound concurrency: `gather` on 100k tasks opens 100k sockets. Use a semaphore.
 - Fire-and-forget tasks: an unreferenced `asyncio.create_task` can be garbage collected and its exceptions lost; keep references and handle errors.
 - Exceptions in thread/process pools are swallowed until you read the future's result.
+- `multiprocessing` start methods: Python 3.14 changed the Linux default from `fork` to `forkserver` (macOS and Windows already used `spawn`). Workers no longer inherit globals set at runtime, and arguments must be picklable; pass state explicitly or through an initializer.
 - Check-then-act (`if not exists: create`) races across threads and, more importantly, across processes and hosts; use a DB uniqueness constraint or atomic operation.
 - Unbounded queues turn overload into memory exhaustion rather than back-pressure.
 - Shared mutable defaults and module-level caches are hidden shared state.
@@ -148,6 +150,6 @@ producers --> [ Queue(maxsize=100) ] --> consumers
 - [[processes-threads-and-io-models]] - the OS layer underneath: processes, threads, epoll and io_uring
 
 ## References
-- Python docs: concurrent.futures, asyncio, threading, multiprocessing; free-threading HOWTO
+- Python docs: concurrent.futures, asyncio, threading, multiprocessing; free-threading HOWTO; What's New in Python 3.14
 - Goetz et al., "Java Concurrency in Practice"
 - Herlihy and Shavit, "The Art of Multiprocessor Programming"

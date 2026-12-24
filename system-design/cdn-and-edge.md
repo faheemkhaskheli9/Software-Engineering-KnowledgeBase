@@ -8,11 +8,12 @@ use_cases:
   - "set correct Cache-Control headers and invalidate assets after a deploy"
   - "run lightweight logic (redirects, auth checks, A/B routing) close to users"
 status: draft
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching
   - https://www.rfc-editor.org/rfc/rfc9111
   - https://developers.cloudflare.com/cache/
+  - https://developers.cloudflare.com/cache/concepts/revalidation
   - https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/
 ---
 
@@ -37,7 +38,7 @@ improvement for any internet-facing product.
 
 ## When to use / scenarios
 - Static assets (JS, CSS, images, fonts, video segments, downloads): always.
-- Public, cacheable API or HTML responses (catalog pages, docs, news) with `s-maxage` plus stale-while-revalidate.
+- Public, cacheable API or HTML responses (catalog pages, docs, news) with a short `max-age` plus `stale-while-revalidate`.
 - Users spread across continents; origin in one region (round trip alone is ~100+ ms cross-continent).
 - Traffic spikes or DDoS: CDN absorbs volumetric load, adds WAF and bot controls.
 - Streaming video via HLS/DASH segments: see [[design-video-streaming]].
@@ -62,8 +63,8 @@ Cache-Control: public, max-age=31536000, immutable
 # HTML shell: always revalidate, so deploys are picked up
 Cache-Control: no-cache            # means "store, but revalidate each time"
 
-# public API response, CDN may keep 60 s and serve stale 5 min while refreshing
-Cache-Control: public, max-age=0, s-maxage=60, stale-while-revalidate=300
+# public API response: fresh for 60 s, then served stale up to 5 min while refreshing
+Cache-Control: public, max-age=60, stale-while-revalidate=300
 
 # anything personalised or sensitive
 Cache-Control: private, no-store
@@ -110,6 +111,7 @@ edge KV with eventual consistency.
 - Caching an error response or a login redirect for everyone; set short TTL for 4xx/5xx or `no-store`.
 - Leaking private content: a missing `private`/`Authorization`-aware cache key lets user A see user B's page.
 - Query-string noise (`?utm_source=...`) creates many cache keys; normalize or exclude params.
+- `s-maxage` implies `proxy-revalidate` (RFC 9111), so a compliant shared cache such as Cloudflare ignores `stale-while-revalidate` next to it. For a different CDN lifetime than the browser's, set the edge TTL in the CDN configuration.
 - `no-cache` is not `no-store`; people misuse both.
 - Purge propagation is not instant and may be rate-limited; do not build correctness on it.
 - Origin must tolerate the shield and PoPs hitting it when a popular object expires; use request collapsing and stale-while-revalidate (see [[caching-strategies]]).
@@ -124,9 +126,11 @@ edge KV with eventual consistency.
 - [[rate-limiting]] - edge-level limiting and bot protection.
 - [[web-performance]] - browser-side caching, cache busting, images and resource hints.
 - [[rendering-strategies-csr-ssr-ssg]] - static and ISR pages served from the CDN, and edge rendering.
+- [[http-caching]] - Cache-Control, ETag and conditional request semantics.
+- [[dns]] - records, TTLs and moving a domain safely.
 
 ## References
 - MDN HTTP caching: https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching
 - RFC 9111 HTTP Caching: https://www.rfc-editor.org/rfc/rfc9111
-- Cloudflare cache docs: https://developers.cloudflare.com/cache/
+- Cloudflare cache docs: https://developers.cloudflare.com/cache/ and revalidation: https://developers.cloudflare.com/cache/concepts/revalidation
 - Amazon CloudFront developer guide: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/

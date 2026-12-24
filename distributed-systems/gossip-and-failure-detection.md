@@ -9,7 +9,7 @@ use_cases:
   - "heartbeats to every node do not scale as the cluster grows"
   - "choose a failure detector timeout or phi threshold for a peer-to-peer cluster"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - "Demers et al., Epidemic Algorithms for Replicated Database Maintenance (PODC 1987)"
   - "Das, Gupta and Motivala, SWIM: Scalable Weakly-consistent Infection-style Process Group Membership Protocol (DSN 2002)"
@@ -19,6 +19,7 @@ sources:
   - https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf
   - https://github.com/hashicorp/memberlist
   - https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html
+  - https://github.com/apache/cassandra/blob/trunk/NEWS.txt
 ---
 
 # Gossip protocols and failure detection
@@ -174,6 +175,9 @@ assert phis[0.5] < phis[1.3] < phis[2.0]          # monotonic in silence
   action ([[distributed-locks-and-leader-election]]).
 - A restarted node reusing an old identity without bumping its generation or
   incarnation number is ignored as stale, or its old state resurrects.
+- Assuming every gossip-based store still gossips its critical metadata: Cassandra
+  6.0 (in alpha as of December 2026) moves membership, token ownership and
+  schema to a linearized log (CEP-21, Transactional Cluster Metadata).
 - Removed nodes coming back through gossip from a peer that has not heard of
   the removal; keep tombstones for removed members long enough to spread.
 - Gray failure: a node answers heartbeats but fails real requests. Combine

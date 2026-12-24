@@ -9,7 +9,7 @@ use_cases:
   - "change timeouts, limits or allowlists at runtime without a redeploy, safely"
   - "updated a Kubernetes ConfigMap but pods still use the old values"
 status: draft
-last_verified: 2026-10-24
+last_verified: 2026-12-24
 sources:
   - https://12factor.net/config
   - https://sre.google/workbook/configuration-design/

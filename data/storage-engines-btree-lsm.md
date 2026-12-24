@@ -9,7 +9,7 @@ use_cases:
   - "explain read, write and space amplification when comparing storage engines"
   - "build a simple durable key-value store and recover it after a crash"
 status: draft
-last_verified: 2026-10-11
+last_verified: 2026-12-24
 sources:
   - "Martin Kleppmann, Designing Data-Intensive Applications (O'Reilly, 2017), ch. 3 'Storage and Retrieval'"
   - "O'Neil, Cheng, Gawlick, O'Neil, The Log-Structured Merge-Tree (LSM-Tree), Acta Informatica 33 (1996) https://www.cs.umb.edu/~poneil/lsmtree.pdf"
@@ -20,6 +20,7 @@ sources:
   - https://www.postgresql.org/docs/current/wal-intro.html
   - https://www.postgresql.org/docs/current/wal-reliability.html
   - https://www.sqlite.org/wal.html
+  - https://sqlite.org/news.html
 ---
 
 # Storage engines (B-tree and LSM-tree)
@@ -191,6 +192,8 @@ SHOW full_page_writes;       -- on
 - Random keys (UUIDv4) in a B-tree clustered index scatter writes across pages; time-ordered keys keep inserts at the right edge
   ([[unique-id-generation]]).
 - Bloom filters only help point lookups; range scans still visit every overlapping run.
+- SQLite before 3.51.3 (fixes backported to 3.44.6 and 3.50.7) has a rare WAL-reset race that can corrupt a database
+  when several connections write or checkpoint the same file in WAL mode; upgrade.
 - SQLite WAL mode allows only one writer at a time; the WAL grows until a checkpoint (about 1000 pages by default), and a
   long-lived reader can prevent checkpoints from completing.
 
@@ -205,7 +208,7 @@ SHOW full_page_writes;       -- on
 - [[probabilistic-data-structures]] - how the per-SSTable Bloom filters are sized and why they never give false negatives.
 
 ## References
-- Kleppmann, *Designing Data-Intensive Applications*, ch. 3 "Storage and Retrieval" (hash indexes, SSTables, LSM-trees, B-trees).
+- Kleppmann, *Designing Data-Intensive Applications* (1st ed.), ch. 3 "Storage and Retrieval" (hash indexes, SSTables, LSM-trees, B-trees).
 - O'Neil et al., "The Log-Structured Merge-Tree (LSM-Tree)", Acta Informatica 1996: https://www.cs.umb.edu/~poneil/lsmtree.pdf
 - RocksDB wiki, Compaction: https://github.com/facebook/rocksdb/wiki/Compaction
 - RocksDB wiki, Leveled Compaction: https://github.com/facebook/rocksdb/wiki/Leveled-Compaction

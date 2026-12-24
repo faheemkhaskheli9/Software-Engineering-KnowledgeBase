@@ -8,13 +8,13 @@ use_cases:
   - "explain why last-write-wins lost a user's update"
   - "generate timestamps for a multi-region database that respect causality"
 status: stable
-last_verified: 2026-10-10
+last_verified: 2026-12-24
 sources:
   - "Lamport, Time, Clocks, and the Ordering of Events in a Distributed System (CACM 1978) https://lamport.azurewebsites.net/pubs/time-clocks.pdf"
   - "Fidge / Mattern vector clocks; Mattern, Virtual Time and Global States of Distributed Systems (1989)"
   - "Kulkarni et al., Logical Physical Clocks and Consistent Snapshots in Globally Distributed Databases (HLC, 2014) https://cse.buffalo.edu/tech-reports/2014-04.pdf"
   - "Corbett et al., Spanner (OSDI 2012) https://research.google/pubs/spanner-googles-globally-distributed-database-2/"
-  - "Kleppmann, Designing Data-Intensive Applications, ch. 8 (Unreliable Clocks)"
+  - "Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 8 (Unreliable Clocks)"
 ---
 
 # Time, clocks and ordering
@@ -116,4 +116,4 @@ Choosing a mechanism:
 ## References
 - Lamport, Time, Clocks, and the Ordering of Events (CACM 1978).
 - Kulkarni et al., Hybrid logical clocks (2014); Corbett et al., Spanner (OSDI 2012).
-- Kleppmann, Designing Data-Intensive Applications, ch. 8 and 9.
+- Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 8 and 9.
