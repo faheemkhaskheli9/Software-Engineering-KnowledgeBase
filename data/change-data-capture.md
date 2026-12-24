@@ -192,7 +192,8 @@ first, then streams from the slot or binlog position and records offsets.
 - An abandoned Postgres replication slot retains WAL until it is consumed,
   which can fill the disk of the primary. Monitor slot lag and cap retention
   (`max_slot_wal_keep_size`, or `idle_replication_slot_timeout` from
-  Postgres 18); drop slots of retired consumers.
+  Postgres 18); find retired consumers' slots in `pg_replication_slots` and
+  drop them with `pg_drop_replication_slot('name')`.
 - Schema changes: a renamed or dropped column breaks consumers that read raw
   row images. Treat captured tables as a public contract, or use an outbox
   ([[schema-migrations]]).

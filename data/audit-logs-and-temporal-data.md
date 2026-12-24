@@ -232,7 +232,8 @@ correctly said 10; both questions stay answerable.
 - Soft-deleted rows leaking through: an ORM default scope covers most queries,
   but raw SQL, reports, joins and search indexes forget the filter.
 - A plain unique index blocks re-registration with a soft-deleted email; use a
-  partial (filtered) unique index on live rows.
+  partial (filtered) unique index on live rows, and drop the plain one, which
+  otherwise keeps blocking.
 - Bulk updates and migrations write millions of history rows and can fill the
   disk or lock tables; batch them and size history storage.
 - A hash chain only detects tampering if the latest hash is anchored somewhere

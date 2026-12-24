@@ -26,7 +26,9 @@ date. Without a shell, or for a broad question:
 1. Read `INDEX.md` (one section per category). Match your task against the
    **Tags** and **Use when** columns. `llms.txt` is a shorter one-line-per-topic
    list; `glossary.md` maps terms to the topic that explains each.
-2. Read the **full** matched file(s), not just the index row. Follow `[[links]]`
+2. Read the **full** matched file(s), not just the index row. Include the
+   `## Trade-offs` and `## Gotchas` that apply in your answer, and label any fact
+   that is not in the file as your own knowledge. Follow `[[links]]`
    in the `## Related` section when they apply.
 3. For "which approach/architecture/database for X?" start in
    `scenarios/scenario-chooser.md`, which maps problems to topic files.

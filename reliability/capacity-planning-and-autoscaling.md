@@ -89,7 +89,7 @@ spec:
 
 Related building blocks: Cluster Autoscaler/Karpenter add nodes when pods are unschedulable; KEDA scales on event sources (queue length, Kafka lag, cron); VPA right-sizes requests (avoid combining VPA and HPA on the same CPU/memory metric); cloud target-tracking policies (for example on average CPU or request count per target) work the same way for VM groups.
 
-Version notes: `minReplicas: 0` in a plain HPA is beta and on by default since Kubernetes 1.37, but only with object or external metrics (CPU and memory cannot wake a workload with no pods); on older clusters use KEDA. In-place pod resize is stable since 1.35, so VPA in `InPlaceOrRecreate` mode can often change requests without a restart.
+Version notes: `minReplicas: 0` in a plain HPA is beta and on by default since Kubernetes 1.37, but only with object or external metrics (CPU and memory cannot wake a workload with no pods); before that it needs the alpha feature gate `HPAScaleToZero`, off by default, so on older clusters use KEDA (`minReplicaCount: 0`). In-place pod resize is stable since 1.35, so VPA in `InPlaceOrRecreate` mode can often change requests without a restart.
 
 Planning routine:
 1. Establish current peaks and growth trend from metrics (see [[observability-logs-metrics-traces]]).

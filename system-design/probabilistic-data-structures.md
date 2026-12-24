@@ -190,7 +190,7 @@ assert abs(est - 100_000) / 100_000 < 3 * 1.04 / math.sqrt(a.m)
 In production use a maintained implementation rather than your own: Redis has
 HyperLogLog built in (`PFADD`, `PFCOUNT`, `PFMERGE`) and Bloom, cuckoo,
 Count-Min and Top-K types (`BF.*`, `CF.*`, `CMS.*`, `TOPK.*`) in its
-probabilistic data types (part of core Redis since 8.0, a separate module before); analytical databases expose approximate distinct
+probabilistic data types (part of core Redis since 8.0, before that, the separate RedisBloom module, also bundled in Redis Stack); analytical databases expose approximate distinct
 counts as SQL functions.
 
 ## Trade-offs

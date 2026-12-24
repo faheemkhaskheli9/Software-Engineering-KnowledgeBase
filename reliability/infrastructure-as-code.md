@@ -90,7 +90,7 @@ resource "aws_s3_bucket_public_access_block" "uploads" {
 output "uploads_bucket" { value = aws_s3_bucket.uploads.bucket }
 ```
 
-`use_lockfile` became generally available in Terraform 1.11, which deprecated `dynamodb_table`; set both while migrating an existing backend. OpenTofu supports either and does not plan to deprecate DynamoDB locking.
+`use_lockfile` was added in Terraform 1.10 (1.9 and older do not have it, so keep `dynamodb_table` there) and became generally available in 1.11, which deprecated `dynamodb_table`; set both while migrating an existing backend. OpenTofu supports either and does not plan to deprecate DynamoDB locking.
 
 The same idea in Pulumi with Python (a real language gives loops, functions and tests):
 

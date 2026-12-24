@@ -34,7 +34,7 @@ A transaction groups several operations so they succeed or fail together (atomic
 ## When to use / scenarios
 - Any multi-statement change that must be all-or-nothing: always wrap in one transaction.
 - Read-modify-write of a counter, balance or inventory: needs an atomic update, a row lock, or optimistic version check; Read Committed alone loses updates.
-- Invariants spanning multiple rows ("at least one doctor on call", "no overlapping bookings"): write skew; use Serializable, a constraint (exclusion constraint), or lock a parent row.
+- Invariants spanning multiple rows ("at least one doctor on call", "no overlapping bookings"): write skew; use Serializable, a constraint (exclusion constraint), or lock a parent row at Read Committed. At Postgres Repeatable Read, `SELECT ... FOR UPDATE` on a parent row does not help: the snapshot is older than the lock wait, so the check reads stale rows. Update the parent row or lock the rows you counted instead, and retry on SQLSTATE `40001`.
 - Reports needing a consistent view of many tables: Repeatable Read or a read-only snapshot transaction.
 - Do NOT hold transactions open across user think time or remote calls: they pin old row versions and locks. Do NOT use distributed transactions when a saga plus idempotency suffices.
 - Crossing service or database boundaries: transactions end at the database; use the outbox pattern and [[idempotency-and-exactly-once]].

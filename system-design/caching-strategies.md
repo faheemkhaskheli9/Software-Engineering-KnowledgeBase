@@ -110,7 +110,7 @@ if __name__ == "__main__":
 - **Cache-aside vs write-through**: aside is simple and resilient; write-through keeps reads fresh but doubles write path and caches data nobody reads.
 - **Write-behind**: throughput win, durability loss window; only for data you can afford to lose or can replay.
 - **In-process vs distributed**: in-process is fastest and has no network hop but is per-instance and inconsistent between instances; distributed is shared but adds latency and a failure domain. Often use both (small L1 + Redis L2).
-- **Memcached vs Redis**: Memcached is a simple multi-threaded key-value cache; Redis adds data structures, persistence, replication, scripting. Choose Redis when you need those, Memcached for plain big-object caching.
+- **Memcached vs Redis**: Memcached is a simple multi-threaded key-value cache; Redis adds data structures, persistence, replication, scripting. Choose Redis when you need those, Memcached for a plain cache of small, disposable values spread over many cores (its default item limit is 1 MB).
 - **Redis vs Valkey**: Redis left the BSD license at 7.4; Redis 8 is offered under RSALv2, SSPLv1 or AGPLv3. Valkey is the BSD-licensed Linux Foundation fork of Redis 7.2.4. Core commands match, but newer features diverge, so check the one your provider runs.
 
 ## Gotchas

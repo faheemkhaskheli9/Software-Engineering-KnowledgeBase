@@ -192,8 +192,9 @@ spec:
 ## Trade-offs
 - **Shallow vs deep readiness**: shallow keeps capacity during a shared
   dependency outage; deep pulls an instance whose own connection or cache is
-  broken. A common middle ground: readiness checks local state (pool can
-  hand out a connection, required config loaded) and leaves shared-dependency
+  broken. A common middle ground: readiness checks local state (pool
+  initialised and not exhausted, required config loaded), does not ping the
+  shared database, and leaves shared-dependency
   failures to circuit breakers and degraded responses ([[resilience-patterns]]).
 - **Probe sensitivity**: short periods and low failure thresholds react fast
   but restart or eject instances on GC pauses and brief overload; slow

@@ -121,7 +121,7 @@ assert b62(125) == "21"
 | Distributed, no coordination, standard format, index friendly | UUIDv7 |
 | Compact 64-bit, sortable, high throughput | Snowflake-style (worker id assignment needed) |
 | Human-friendly sortable string | ULID |
-| Unguessable public token | 128+ bits from a CSPRNG (UUIDv4 or `secrets.token_urlsafe`) |
+| Unguessable public token | 128+ bits from a CSPRNG, e.g. `secrets.token_urlsafe(32)`; do not use a UUID as an access token (UUIDv4 has 122 random bits, and not every library uses a CSPRNG) |
 | Short code | counter or range allocator + base62 (optionally scrambled) |
 
 ## Trade-offs

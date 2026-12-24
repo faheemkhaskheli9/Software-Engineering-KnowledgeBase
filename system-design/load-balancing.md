@@ -126,7 +126,7 @@ if __name__ == "__main__":
 - The LB is a SPOF unless it is itself redundant.
 - Retrying non-idempotent requests (POST) across backends causes double writes; only retry when safe or with idempotency keys ([[idempotency-and-exactly-once]]).
 - Health check that only tests the process, not dependencies, keeps a broken node in rotation; one that tests the DB can take the whole fleet out when the DB blips. Prefer shallow readiness plus circuit breaking.
-- Idle timeout mismatch: a backend keep-alive timeout shorter than the LB idle timeout causes sporadic 502s, because the backend closes a connection just as the LB reuses it. Keep the backend timeout longer than the LB's.
+- Idle timeout mismatch: a backend keep-alive timeout shorter than the LB idle timeout causes sporadic 502s, because the backend closes a connection just as the LB reuses it. Keep the backend timeout longer than the LB's (in Node.js, `server.keepAliveTimeout`).
 - Forwarded client IP is lost behind a proxy; use `X-Forwarded-For` / PROXY protocol and trust it only from the LB.
 - Long-lived connections (websockets) unbalance over time after scale-out; rebalance or cap connection age. See [[realtime-websockets-sse]].
 - Thundering herd of new instances at deploy; use slow start/warm-up.

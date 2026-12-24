@@ -33,7 +33,7 @@ independently. Pick by the access pattern: task distribution vs event history.
 - **Producer / broker / consumer**; **topic** (stream name) and **queue** (single-consumer buffer).
 - **Delivery semantics**: at-most-once (may lose), at-least-once (may duplicate; the practical default), exactly-once (only within a closed system, e.g. Kafka transactions; end-to-end needs idempotent consumers, see [[idempotency-and-exactly-once]]).
 - **Acknowledgement**: consumer acks after processing; unacked messages are redelivered after a visibility timeout (SQS) or on channel close (RabbitMQ).
-- **Partitions** (Kafka): a topic is split into ordered logs; ordering is guaranteed only within a partition; the message key chooses the partition. Parallelism = number of partitions per consumer group.
+- **Partitions** (Kafka): a topic is split into ordered logs; ordering is guaranteed only within a partition; the message key chooses the partition. Adding partitions changes which partition a key maps to, so per-key order can break across the change. Parallelism = number of partitions per consumer group.
 - **Consumer group**: consumers sharing a group split partitions; different groups each get all messages (pub/sub).
 - **Share group** (Kafka 4.2+, production-ready): queue semantics on a topic. Consumers share partitions and acknowledge records individually, so workers can outnumber partitions, at the cost of ordering.
 - **Offset**: position of a consumer in a log; replay by rewinding it.

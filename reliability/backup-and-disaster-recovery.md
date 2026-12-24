@@ -184,7 +184,11 @@ long it took (the measured RTO), and alerts when any step fails.
   `archive_command` to return zero only on success, and a full `pg_wal/`
   eventually stops the server. Monitor archive lag.
 - PITR only reaches points after a base backup finished, and PostgreSQL PITR
-  restores a whole cluster, not one table.
+  restores a whole cluster, not one table. To recover one table, restore to a
+  separate host at a point just before the mistake, dump the table there and
+  copy the rows back, minding foreign keys, sequences and rows written since.
+- A `pg_dump` file cannot be the base for WAL replay: with dumps alone you
+  lose everything written since the last dump.
 - Backing up data but not configuration, secrets, IaC, DNS and images: the
   restored database has nothing to run against (see [[infrastructure-as-code]]).
 - Backup encryption keys stored only inside the environment you are recovering
