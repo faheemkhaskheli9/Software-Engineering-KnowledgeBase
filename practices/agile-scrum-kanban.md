@@ -157,6 +157,7 @@ Given/When/Then form (see [[tdd-and-bdd]]).
 - [[incident-response-and-postmortems]] - unplanned work and its feedback into planning
 - [[tdd-and-bdd]] - acceptance criteria and test-first within stories
 - [[slis-slos-error-budgets]] - error budgets arbitrate feature work vs reliability work
+- [[dora-metrics-and-delivery-performance]] - measuring delivery instead of velocity
 
 ## References
 - Agile Manifesto: https://agilemanifesto.org/

@@ -126,6 +126,7 @@ Backoff sketch for the sender: delays of roughly 1 min, 5 min, 30 min, 2 h, 8 h,
 - [[resilience-patterns]] - backoff, jitter, and circuit breaking for deliveries
 - [[design-notification-system]] - delivery pipelines face the same retry and dedupe issues
 - [[owasp-top-10]] - SSRF and signature verification pitfalls
+- [[asyncapi-and-event-contracts]] - a standard envelope and a machine-readable description
 
 ## References
 - Standard Webhooks specification: https://www.standardwebhooks.com/

@@ -227,6 +227,7 @@ platform is missing something.
 - [[software-supply-chain-security]] - security baselines baked into golden paths.
 - [[observability-logs-metrics-traces]] - default telemetry every template wires in.
 - [[technical-debt-management]] - scorecards as a way to see and schedule platform-wide debt.
+- [[team-topologies-and-conways-law]] - team types and how they interact
 
 ## References
 - Matthew Skelton and Manuel Pais, *Team Topologies*, IT Revolution, 2019 (platform teams, cognitive load, thinnest viable platform, interaction modes).

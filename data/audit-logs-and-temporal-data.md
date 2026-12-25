@@ -255,6 +255,7 @@ correctly said 10; both questions stay answerable.
 - [[time-clocks-and-ordering]] - choosing a single, trustworthy time source for versions.
 - [[design-payment-system]] - append-only ledgers as the strictest form of history.
 - [[merkle-trees-and-anti-entropy]] - Merkle-tree logs with inclusion and consistency proofs.
+- [[compliance-and-soc2]] - what auditors want the records to prove
 
 ## References
 - Martin Fowler, "Audit Log" (martinfowler.com/eaaDev) and "Bitemporal History" (2021).

@@ -204,6 +204,7 @@ Ownership per path with GitHub `CODEOWNERS` (last matching rule wins):
 - [[graph-algorithms]] - topological sort and reachability behind affected builds.
 - [[platform-engineering-and-developer-platforms]] - shared tooling, templates and a service catalog across many repositories.
 - [[micro-frontends]] - splitting one frontend between independently deploying teams.
+- [[build-systems-and-caching]] - task graphs, remote caches and hermetic builds
 
 ## References
 - Rachel Potvin and Josh Levenberg, "Why Google Stores Billions of Lines of Code in a Single Repository", *Communications of the ACM* 59(7), 2016.

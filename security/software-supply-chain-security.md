@@ -213,6 +213,7 @@ reserve your internal names on the public registry; use scoped names
 - [[threat-modeling]] - the build pipeline and dependencies as attack surface.
 - [[cryptography-and-tls]] - hashes, signatures and certificates underneath.
 - [[backup-and-disaster-recovery]] - restoring from trusted golden images.
+- [[open-source-licensing]] - the legal side of the same inventory
 - See also (AI KB): [AI security, privacy and compliance](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/ai-security-privacy-compliance.md) - model and dataset supply chain risks.
 
 ## References

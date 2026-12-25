@@ -75,5 +75,14 @@
  {"q": "weekly meeting shifted by one hour after daylight saving time started", "expect": ["dates-times-and-time-zones"]},
  {"q": "how do I read a flame graph", "expect": ["profiling-and-benchmarking"]},
  {"q": "add dark mode with design tokens to a shared component library", "expect": ["design-systems-and-component-libraries"]},
- {"q": "android app must work offline and sync notes later", "expect": ["mobile-app-architecture", "offline-first-and-service-workers"]}
+ {"q": "android app must work offline and sync notes later", "expect": ["mobile-app-architecture", "offline-first-and-service-workers"]},
+ {"q": "the central data team is a bottleneck, should domain teams own their data", "expect": ["data-mesh"]},
+ {"q": "how do we document kafka topics and events like OpenAPI does for REST", "expect": ["asyncapi-and-event-contracts"]},
+ {"q": "group video call breaks down with more than a few participants", "expect": ["webrtc-and-peer-to-peer-media"]},
+ {"q": "on-call engineer gets too many pages at night and ignores them", "expect": ["on-call-and-alerting"]},
+ {"q": "customer asks for our SOC 2 report", "expect": ["compliance-and-soc2"]},
+ {"q": "calculate lead time and change failure rate", "expect": ["dora-metrics-and-delivery-performance"]},
+ {"q": "how to split teams as engineering grows so features do not need four teams", "expect": ["team-topologies-and-conways-law"]},
+ {"q": "can we use an AGPL library in a commercial product", "expect": ["open-source-licensing"]},
+ {"q": "CI rebuilds everything for a one line change, remote build cache", "expect": ["build-systems-and-caching"]}
 ]

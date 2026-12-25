@@ -6,6 +6,7 @@
 ## apis
 
 - [API versioning and evolution](apis/api-versioning-and-evolution.md): Once clients you do not control depend on your API, every change is a compatibility question.
+- [AsyncAPI, CloudEvents and event contracts](apis/asyncapi-and-event-contracts.md): An event is a public API whose callers the producer cannot see.
 - [GraphQL](apis/graphql.md): GraphQL is a query language and runtime for APIs where the client sends a query describing the exact shape of data it wants, against a strongly typed schema, usually through one HTTP endpoint.
 - [gRPC and Protocol Buffers](apis/grpc-and-protobuf.md): Protocol Buffers (protobuf) is a compact, schema-first binary serialisation format with generated code; gRPC is an RPC framework that uses protobuf over HTTP/2 to give typed unary and streaming calls across languages.
 - [HTTP caching and conditional requests](apis/http-caching.md): HTTP has caching built in: a response says who may store it and for how long (`Cache-Control`), and carries a validator (`ETag` or `Last-Modified`) with which a client can ask "has this changed?" and get an empty `304`.
@@ -54,6 +55,7 @@
 - [Audit logs, history tables and temporal data](data/audit-logs-and-temporal-data.md): Most tables store only the current value, so "what was it last month and who changed it?" has no answer.
 - [Batch and stream processing](data/batch-and-stream-processing.md): Batch processing runs a computation over a bounded, complete dataset on a schedule (nightly report, model training, backfill).
 - [Change data capture (CDC)](data/change-data-capture.md): Change data capture turns the committed changes of a database (inserts, updates, deletes) into an ordered stream that other systems consume: search indexes, caches, warehouses, other services.
+- [Data mesh and data products](data/data-mesh.md): A data mesh is an organisational approach to analytical data.
 - [Data modeling and schema design](data/data-modeling-and-schema-design.md): Schema design decides what your data can express and what bad states the database refuses to store.
 - [Data quality and data contracts](data/data-quality-and-data-contracts.md): Data pipelines fail quietly: a renamed column, a duplicated batch or a feed that stopped yesterday still produces a table, and the error surfaces weeks later as a wrong dashboard or a degraded model.
 - [Data warehousing and OLAP](data/data-warehousing-and-olap.md): OLTP databases serve many small transactional reads and writes; OLAP systems serve fewer, heavy analytical queries that scan and aggregate large volumes.
@@ -143,15 +145,19 @@
 - [Agile, Scrum and Kanban](practices/agile-scrum-kanban.md): Agile is a set of values for delivering software in small increments with fast feedback; Scrum and Kanban are two concrete frameworks for it.
 - [AI-assisted software development (Claude, ChatGPT, Copilot, coding agents)](practices/ai-assisted-software-development.md): Large language models (Anthropic Claude, OpenAI ChatGPT/Codex, Google Gemini, GitHub Copilot, Cursor and others) can draft code, tests, docs, reviews and migrations, and coding agents can edit a repository and run its commands on their own.
 - [Architecture decision records (ADRs)](practices/architecture-decision-records.md): An ADR is a short, immutable document capturing one significant architectural decision: the context, the options considered, the choice made, and its consequences.
+- [Build systems, caching and reproducible builds](practices/build-systems-and-caching.md): A build system runs a graph of steps and skips those whose inputs have not changed.
 - [Code review](practices/code-review.md): Code review is a second engineer examining a change before it lands, to catch defects, keep the design coherent, spread knowledge and maintain shared standards.
 - [Systematic debugging](practices/debugging-methodology.md): Debugging is a search for the first place where the program's actual state differs from the expected one.
 - [Documentation practices](practices/documentation-practices.md): Good documentation lets someone other than the author use, operate and change the system without asking.
+- [DORA metrics and delivery performance](practices/dora-metrics-and-delivery-performance.md): The DORA research programme measures software delivery with five numbers: three for throughput (change lead time, deployment frequency, failed deployment recovery time) and two for instability (change fail rate, deployment rework rate).
 - [Estimation and planning](practices/estimation-and-planning.md): Estimation predicts effort or duration under uncertainty; planning turns those predictions into a sequenced, adjustable commitment.
 - [Git workflows and branching](practices/git-workflows-and-branching.md): A branching workflow is the team agreement on where work happens, how it gets to the shared mainline, and how releases are cut.
 - [Monorepo vs polyrepo](practices/monorepo-vs-polyrepo.md): A monorepo keeps many projects (services, libraries, apps) in one version control repository with one history; a polyrepo gives each project its own repository and shares code through versioned packages.
+- [Open source licensing for developers](practices/open-source-licensing.md): Code without a license is not free to use: by default the author keeps all rights.
 - [Platform engineering and internal developer platforms](practices/platform-engineering-and-developer-platforms.md): Platform engineering is building and running an internal product, the internal developer platform (IDP), that gives application teams self-service access to the capabilities every service needs: repositories and CI, environments, deployment, databases, secrets, observability and security defaults.
 - [Release versioning and changelogs](practices/release-versioning-and-changelogs.md): A version number is a message to users about what changed and whether upgrading is safe.
 - [Requirements and design docs](practices/requirements-and-design-docs.md): Requirements say what must be true when the work is done; a design doc says how you intend to get there, and why that way and not another.
+- [Team topologies and Conway's law](practices/team-topologies-and-conways-law.md): Conway's law says that a system's structure ends up copying the communication structure of the organisation that builds it.
 - [Technical debt management](practices/technical-debt-management.md): Technical debt is the future cost of past design and implementation shortcuts: extra effort every time you change the affected code.
 
 ## reliability
@@ -172,6 +178,7 @@
 - [Kubernetes basics](reliability/kubernetes-basics.md): Kubernetes is a declarative container orchestrator: you describe desired state (N replicas of this image, exposed on this port) and controllers continuously reconcile reality toward it, scheduling, restarting, scaling and rolling out workloads across a cluster of nodes.
 - [Multi-region architecture (active-passive, active-active, cells)](reliability/multi-region-architecture.md): Multi-region architecture runs a service in two or more geographically separate cloud regions so it survives the loss of a region and serves distant users with lower latency.
 - [Observability - logs, metrics, traces](reliability/observability-logs-metrics-traces.md): Observability is the ability to ask new questions about a running system from the telemetry it emits, without shipping new code.
+- [On-call and alerting](reliability/on-call-and-alerting.md): A page is a claim that a human must act now.
 - [Resilience patterns - timeouts, retries, circuit breakers, bulkheads](reliability/resilience-patterns.md): In a distributed system dependencies will be slow or down; resilience patterns keep a partial failure from becoming a total one.
 - [SLIs, SLOs and error budgets](reliability/slis-slos-error-budgets.md): An SLI is a measured indicator of service health from the user's perspective (for example the fraction of requests that succeed fast enough).
 
@@ -196,6 +203,7 @@
 - [Authentication and sessions](security/authentication-and-sessions.md): Authentication proves who a caller is; a session carries that proof across requests.
 - [Authorization models (RBAC, ABAC, ReBAC)](security/authorization-models.md): Authorization decides whether an authenticated principal may perform an action on a resource.
 - [Browser security - same-origin policy, CORS, CSP and security headers](security/browser-security-cors-csp-headers.md): Browsers run code from many sites side by side, so they enforce the same-origin policy: script from one origin cannot read responses or DOM from another.
+- [Compliance for engineers (SOC 2, ISO 27001, PCI DSS)](security/compliance-and-soc2.md): A compliance framework asks two questions: which controls do you say you have, and can you prove they ran?
 - [Cryptography and TLS](security/cryptography-and-tls.md): Applied cryptography for engineers is mostly about choosing the right primitive, using a vetted library with safe defaults, and managing keys.
 - [OAuth 2.0 and OpenID Connect](security/oauth2-and-oidc.md): OAuth 2.0 is a delegation framework: a user (resource owner) lets a client application obtain a limited access token for an API without sharing their password.
 - [OWASP Top 10 (2025 edition)](security/owasp-top-10.md): The OWASP Top 10 is a consensus awareness list of the most critical web application security risks.
@@ -222,6 +230,7 @@
 - [Search systems](system-design/search-systems.md): A search system answers free-text queries over a corpus by building an **inverted index** (term to the list of documents containing it) and ranking matches by relevance (TF-IDF/BM25 plus business signals).
 - [System design interview framework](system-design/system-design-interview-framework.md): A repeatable sequence for designing a large system from an ambiguous prompt: clarify requirements, estimate scale, sketch a high-level design, deep-dive the hard parts, then discuss bottlenecks and trade-offs.
 - [Unique ID generation](system-design/unique-id-generation.md): Every entity needs an identifier that is unique, cheap to produce, and ideally well behaved in the database index.
+- [WebRTC and real-time media (P2P, SFU, MCU)](system-design/webrtc-and-peer-to-peer-media.md): WebRTC lets browsers and apps exchange encrypted audio, video and data with the low delay a conversation needs, directly between peers when the network allows it.
 
 ## testing
 

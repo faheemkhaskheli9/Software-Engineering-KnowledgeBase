@@ -137,6 +137,7 @@ AI-specific angle: streaming LLM output over SSE from a Python API is covered in
 - [[webhooks]] - real-time updates to other servers.
 - [[message-queues-and-streams]] - broker fan-out and replay logs.
 - [[scenario-chooser]] - other problem-to-topic mappings.
+- [[webrtc-and-peer-to-peer-media]] - when the updates are speech or video
 
 ## References
 - RFC 6202, Known Issues and Best Practices for the Use of Long Polling and Streaming in Bidirectional HTTP.
