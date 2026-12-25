@@ -149,6 +149,7 @@ Prometheus-style alert on a symptom, not a cause:
 - [[design-metrics-logging-pipeline]] - case study: the backend that ingests, stores and alerts on this telemetry.
 - [[privacy-and-pii-handling]] - which data must stay out of logs and how to redact it.
 - [[debugging-methodology]] - a systematic way to find a root cause.
+- [[on-call-and-alerting]] - which signals deserve a page
 - See also (AI KB): [LLM observability](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/llm-observability.md) - tracing prompts, tokens, cost and quality of LLM calls.
 
 ## References

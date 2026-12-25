@@ -116,6 +116,7 @@ A dbt model is just a SELECT in a file (`models/marts/fct_sales.sql`) with tests
 - [[probabilistic-data-structures]] - HyperLogLog behind approximate distinct counts.
 - [[data-quality-and-data-contracts]] - checks and contracts that keep wrong numbers out of published tables.
 - [[lakehouse-and-table-formats]] - open tables on object storage as an alternative to a warehouse.
+- [[data-mesh]] - when one central data team stops scaling
 
 ## References
 - Kimball and Ross, The Data Warehouse Toolkit, 3rd ed.

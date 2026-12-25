@@ -115,6 +115,7 @@ Operational checklist for leader/follower:
 - [[multi-region-architecture]] - active-passive, active-active and home-region designs built on cross-region replication
 - [[merkle-trees-and-anti-entropy]] - background repair that finds and fixes divergent replicas by comparing hash trees
 - [[crdts-and-conflict-resolution]] - data types and rules that merge concurrent writes.
+- [[design-object-storage]] - replicas compared with erasure coding
 
 ## References
 - Kleppmann, Designing Data-Intensive Applications (1st ed.), ch. 5.

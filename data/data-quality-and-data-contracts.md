@@ -233,6 +233,7 @@ print("blocked:", result["blocking"])
 - [[input-validation-and-parsing]] - the same parse-at-the-boundary idea for request data.
 - [[observability-logs-metrics-traces]] - monitoring and alerting patterns reused for data freshness and volume.
 - [[data-modeling-and-schema-design]] - keys, types and constraints that prevent bad data in the first place.
+- [[data-mesh]] - domain teams owning the data they publish
 
 ## References
 - Open Data Contract Standard (Bitol, Linux Foundation AI & Data): https://bitol-io.github.io/open-data-contract-standard/

@@ -6,6 +6,7 @@
 ## apis
 
 - [API versioning and evolution](apis/api-versioning-and-evolution.md): Once clients you do not control depend on your API, every change is a compatibility question.
+- [AsyncAPI, CloudEvents and event contracts](apis/asyncapi-and-event-contracts.md): An event is a public API whose callers the producer cannot see.
 - [GraphQL](apis/graphql.md): GraphQL is a query language and runtime for APIs where the client sends a query describing the exact shape of data it wants, against a strongly typed schema, usually through one HTTP endpoint.
 - [gRPC and Protocol Buffers](apis/grpc-and-protobuf.md): Protocol Buffers (protobuf) is a compact, schema-first binary serialisation format with generated code; gRPC is an RPC framework that uses protobuf over HTTP/2 to give typed unary and streaming calls across languages.
 - [HTTP caching and conditional requests](apis/http-caching.md): HTTP has caching built in: a response says who may store it and for how long (`Cache-Control`), and carries a validator (`ETag` or `Last-Modified`) with which a client can ask "has this changed?" and get an empty `304`.
@@ -21,6 +22,7 @@
 - [Domain-driven design](architecture/domain-driven-design.md): DDD is an approach to software for complicated domains: build a shared language with domain experts, split the problem into bounded contexts, and model the core with entities, value objects and aggregates that enforce business invariants.
 - [Event-driven architecture](architecture/event-driven-architecture.md): In an event-driven architecture, components communicate by publishing events (facts about something that happened) to a broker, and interested components react asynchronously.
 - [Layered, hexagonal and clean architecture](architecture/layered-hexagonal-clean-architecture.md): These are three related ways to organize code inside one service.
+- [Mobile app architecture](architecture/mobile-app-architecture.md): A mobile app is a client you cannot redeploy at will.
 - [Modular monolith](architecture/modular-monolith.md): A modular monolith is one deployable application split into modules that each own one business capability, its data and a small public interface; other modules may use only that interface.
 - [Monolith vs microservices](architecture/monolith-vs-microservices.md): A monolith is one deployable unit; microservices are many independently deployable services, each owning its data and one business capability.
 - [Serverless architecture](architecture/serverless-architecture.md): Serverless means you run code and use managed services without provisioning or patching servers; the platform scales to demand, including to zero, and bills by use.
@@ -31,18 +33,26 @@
 - [Design an ad click aggregator](case-studies/design-ad-click-aggregator.md): Every ad click is redirected to the advertiser, recorded, and counted per ad and minute for dashboards and billing.
 - [Design a chat system](case-studies/design-chat-system.md): A chat system delivers messages between users in near real time over persistent connections, supports 1:1 and group conversations, stores history, and syncs across devices.
 - [Design a collaborative editor (Google Docs-like)](case-studies/design-collaborative-editor.md): Several users edit the same document at once, each seeing their own typing instantly and everyone else's within a fraction of a second, and all copies must converge to the same content without anyone's edits being lost.
+- [Design a distributed cache](case-studies/design-distributed-cache.md): A distributed cache keeps recently used results in the memory of many machines, so that reads are fast and the database sees only misses.
+- [Design e-commerce checkout and inventory](case-studies/design-ecommerce-checkout-inventory.md): Browsing a shop is a read problem that caches solve.
+- [Design an email service (mailbox and bulk sending)](case-studies/design-email-service.md): Email is store-and-forward between organisations that do not trust each other.
 - [Design a file sync service (Dropbox-like)](case-studies/design-file-sync.md): Users drop files into a folder on one device and the same tree appears on their other devices and on the web, with sharing and version history.
 - [Design a distributed job scheduler](case-studies/design-job-scheduler.md): A job scheduler stores job definitions (one-off at a time, delayed, or recurring on a cron schedule), triggers each run when it is due, hands it to a worker, retries failures and records the outcome.
 - [Design a distributed key-value store](case-studies/design-key-value-store.md): A distributed key-value store exposes `put(key, value)` and `get(key)` over a cluster, partitioning data across nodes and replicating each key for durability and availability.
 - [Design a real-time leaderboard](case-studies/design-leaderboard.md): A leaderboard answers three questions: who is on top, what is my rank, and who is just around me.
+- [Design a maps and navigation service](case-studies/design-maps-navigation.md): A maps product is three systems that share data.
 - [Design a metrics and logging pipeline](case-studies/design-metrics-logging-pipeline.md): An observability platform collects **metrics** (numeric time series), **logs** (timestamped events) and often traces from every host and service, ships them through a buffered pipeline, stores them in purpose-built stores, and serves dashboards, queries and alerts.
+- [Design a multiplayer game backend](case-studies/design-multiplayer-game-backend.md): A real-time multiplayer game has two backends.
 - [Design a news feed](case-studies/design-news-feed.md): A news feed shows each user a reverse-chronological or ranked list of recent posts from accounts they follow.
 - [Design a notification system](case-studies/design-notification-system.md): A notification platform accepts "notify this user about X" requests from internal services and delivers them over push (APNs, FCM), SMS, email and in-app channels.
+- [Design an object storage service (S3-like)](case-studies/design-object-storage.md): Object storage keeps immutable blobs under a bucket and a key, over HTTP, at very large scale and low cost.
+- [Design an online judge (running untrusted code)](case-studies/design-online-judge.md): An online judge accepts source code, compiles it, runs it against hidden tests under time and memory limits, and reports a verdict.
 - [Design a payment system](case-studies/design-payment-system.md): A payment system moves money on behalf of a merchant or platform: it takes a customer's payment instrument, authorises and captures funds through a payment service provider (PSP) or acquirer, records everything in an auditable ledger, and reconciles with external statements.
 - [Design an LLM-backed RAG chat product](case-studies/design-rag-chat.md): A chat product where users ask questions in natural language and get answers grounded in a private corpus (docs, tickets, wiki pages), with citations.
 - [Design a rate limiter service](case-studies/design-rate-limiter.md): A shared service (or library plus shared store) that decides, per request, whether a caller identified by a key (user, API key, IP, tenant, route) is within its quota, and answers in a millisecond or two.
 - [Design a ride-sharing service](case-studies/design-ride-sharing.md): A ride-sharing platform connects riders to nearby available drivers in real time.
 - [Design search autocomplete (typeahead)](case-studies/design-search-autocomplete.md): As the user types, return the k most relevant completions for the current prefix (usually 5-10), fast enough to keep up with typing.
+- [Design a stock exchange (order matching engine)](case-studies/design-stock-exchange.md): An exchange accepts buy and sell orders, matches them by fair and published rules, and reports trades and prices.
 - [Design a ticket booking system with seat holds](case-studies/design-ticket-booking.md): Users browse an event, pick specific seats (or a quantity in a section), hold them for a few minutes while they pay, and receive tickets.
 - [Design a URL shortener](case-studies/design-url-shortener.md): A service that turns a long URL into a short alias (`https://sho.rt/aZ3kP9q`) and redirects visitors who open the alias.
 - [Design a video streaming platform](case-studies/design-video-streaming.md): A video platform lets creators upload videos, converts them into many renditions, and delivers them to viewers worldwide with adaptive bitrate streaming.
@@ -53,6 +63,7 @@
 - [Audit logs, history tables and temporal data](data/audit-logs-and-temporal-data.md): Most tables store only the current value, so "what was it last month and who changed it?" has no answer.
 - [Batch and stream processing](data/batch-and-stream-processing.md): Batch processing runs a computation over a bounded, complete dataset on a schedule (nightly report, model training, backfill).
 - [Change data capture (CDC)](data/change-data-capture.md): Change data capture turns the committed changes of a database (inserts, updates, deletes) into an ordered stream that other systems consume: search indexes, caches, warehouses, other services.
+- [Data mesh and data products](data/data-mesh.md): A data mesh is an organisational approach to analytical data.
 - [Data modeling and schema design](data/data-modeling-and-schema-design.md): Schema design decides what your data can express and what bad states the database refuses to store.
 - [Data quality and data contracts](data/data-quality-and-data-contracts.md): Data pipelines fail quietly: a renamed column, a duplicated batch or a feed that stopped yesterday still produces a table, and the error surfaces weeks later as a wrong dashboard or a degraded model.
 - [Data warehousing and OLAP](data/data-warehousing-and-olap.md): OLTP databases serve many small transactional reads and writes; OLAP systems serve fewer, heavy analytical queries that scan and aggregate large volumes.
@@ -106,28 +117,35 @@
 
 - [Accessibility basics](frontend/accessibility-basics.md): Accessibility (a11y) means people with visual, motor, hearing or cognitive disabilities can perceive, operate and understand your interface, often through assistive technology such as screen readers, switch devices or magnification.
 - [Browser rendering and Core Web Vitals](frontend/browser-rendering-and-core-web-vitals.md): A browser turns HTML, CSS and JavaScript into pixels through the critical rendering path: parse HTML into the DOM, parse CSS into the CSSOM, combine them into a render tree, compute layout, paint and composite.
+- [Design systems and component libraries](frontend/design-systems-and-component-libraries.md): A design system is the shared set of decisions behind an interface: tokens (named colours, spacing, type), accessible components, usage guidance and a way to change all three.
 - [Frontend state management (server state, client state, URL state)](frontend/frontend-state-management.md): UI state is not one thing.
 - [Internationalization and localization](frontend/internationalization-and-localization.md): Internationalization (i18n) is designing and building software so it can be adapted to different languages, regions and cultures without code changes; localization (l10n) is the adaptation itself for one target locale: translated text, local formats, and cultural fit.
 - [Micro-frontends](frontend/micro-frontends.md): Micro-frontends split one web product into parts that separate teams build, test and deploy on their own, then compose into one page or site.
 - [Offline-first web apps, service workers and sync](frontend/offline-first-and-service-workers.md): An offline-first app treats the network as an enhancement: it renders from local data, writes changes locally first, and syncs with the server when it can.
 - [Rendering strategies (CSR, SSR, SSG, ISR, streaming, islands)](frontend/rendering-strategies-csr-ssr-ssg.md): A rendering strategy decides where and when a page's HTML is produced: in the browser after JavaScript runs (client-side rendering, CSR), on a server per request (server-side rendering, SSR), once at build time (static site generation, SSG), or at build time with periodic or on-demand regeneration (incremental static regeneration, ISR).
 - [Web performance](frontend/web-performance.md): Front-end performance work is mostly about sending fewer bytes, sending them once, and asking for the important ones first.
+- [WebAssembly (Wasm) and WASI](frontend/webassembly.md): WebAssembly is a compact bytecode for a sandboxed stack machine.
 
 ## fundamentals
 
 - [Algorithm patterns (reusable problem-solving techniques)](fundamentals/algorithm-patterns.md): Most practical algorithm problems are variations on a dozen patterns.
 - [Big-O complexity and cost analysis](fundamentals/big-o-complexity.md): Big-O describes how the cost (time or memory) of an operation grows with input size n, ignoring constants and lower-order terms.
+- [Compilers, interpreters and JITs](fundamentals/compilers-and-interpreters.md): A language implementation turns text into behaviour through the same first steps: split the text into tokens, build a syntax tree, check it.
 - [Concurrency and parallelism](fundamentals/concurrency-and-parallelism.md): Concurrency is structuring a program as independently progressing tasks (dealing with many things at once); parallelism is executing tasks literally simultaneously on multiple cores.
 - [Core data structures and when to pick each](fundamentals/core-data-structures.md): Most performance and correctness problems at the code level reduce to picking the wrong container.
 - [CPU caches and the memory hierarchy](fundamentals/cpu-caches-and-memory-hierarchy.md): Storage is arranged in levels: registers, several levels of CPU cache, main memory, then SSD/disk and the network, each level larger and slower than the one above.
 - [Data compression for engineers](fundamentals/data-compression.md): Lossless compression replaces repeated patterns and predictable bytes with shorter codes, trading CPU time for fewer bytes stored or sent.
+- [Dates, times and time zones](fundamentals/dates-times-and-time-zones.md): "Store everything in UTC" is right for things that have happened and wrong for things people have planned.
 - [DNS for engineers](fundamentals/dns.md): DNS is a distributed, cached database that maps names to records such as IP addresses.
 - [Floating point, decimals and money](fundamentals/floating-point-and-money.md): Binary floating point (IEEE 754 `float`/`double`) stores numbers as a binary fraction times a power of two, so most decimal fractions such as 0.1 cannot be represented exactly and every operation rounds.
 - [Graph algorithms](fundamentals/graph-algorithms.md): Many engineering problems are graphs in disguise: dependencies, networks, routes, social links, state transitions.
 - [Memory and performance engineering](fundamentals/memory-and-performance.md): Performance work is a measurement discipline: find the real bottleneck with a profiler, change one thing, re-measure.
 - [Networking fundamentals for application engineers](fundamentals/networking-fundamentals.md): Application engineers need a working model of the layers between code and wire: DNS resolves names, TCP (or QUIC) gives reliable streams, TLS secures them, HTTP carries requests.
 - [OS processes, threads and I/O models](fundamentals/processes-threads-and-io-models.md): A process is an isolated address space with its own resources; a thread is a schedulable flow of execution inside a process that shares its memory.
+- [Profiling and benchmarking](fundamentals/profiling-and-benchmarking.md): A profiler answers "where does the time go?" and a benchmark answers "is this version faster?".
+- [Regular expressions and catastrophic backtracking](fundamentals/regular-expressions.md): A regular expression describes a set of strings, and is the right tool for flat, token-like text: identifiers, dates, log fields.
 - [Strings and text encoding](fundamentals/strings-and-text-encoding.md): Text is a sequence of Unicode code points; bytes are what files, sockets and databases store.
+- [Virtual memory and paging](fundamentals/virtual-memory-and-paging.md): Every process sees its own private range of addresses.
 
 ## practices
 
@@ -135,15 +153,19 @@
 - [Agile, Scrum and Kanban](practices/agile-scrum-kanban.md): Agile is a set of values for delivering software in small increments with fast feedback; Scrum and Kanban are two concrete frameworks for it.
 - [AI-assisted software development (Claude, ChatGPT, Copilot, coding agents)](practices/ai-assisted-software-development.md): Large language models (Anthropic Claude, OpenAI ChatGPT/Codex, Google Gemini, GitHub Copilot, Cursor and others) can draft code, tests, docs, reviews and migrations, and coding agents can edit a repository and run its commands on their own.
 - [Architecture decision records (ADRs)](practices/architecture-decision-records.md): An ADR is a short, immutable document capturing one significant architectural decision: the context, the options considered, the choice made, and its consequences.
+- [Build systems, caching and reproducible builds](practices/build-systems-and-caching.md): A build system runs a graph of steps and skips those whose inputs have not changed.
 - [Code review](practices/code-review.md): Code review is a second engineer examining a change before it lands, to catch defects, keep the design coherent, spread knowledge and maintain shared standards.
 - [Systematic debugging](practices/debugging-methodology.md): Debugging is a search for the first place where the program's actual state differs from the expected one.
 - [Documentation practices](practices/documentation-practices.md): Good documentation lets someone other than the author use, operate and change the system without asking.
+- [DORA metrics and delivery performance](practices/dora-metrics-and-delivery-performance.md): The DORA research programme measures software delivery with five numbers: three for throughput (change lead time, deployment frequency, failed deployment recovery time) and two for instability (change fail rate, deployment rework rate).
 - [Estimation and planning](practices/estimation-and-planning.md): Estimation predicts effort or duration under uncertainty; planning turns those predictions into a sequenced, adjustable commitment.
 - [Git workflows and branching](practices/git-workflows-and-branching.md): A branching workflow is the team agreement on where work happens, how it gets to the shared mainline, and how releases are cut.
 - [Monorepo vs polyrepo](practices/monorepo-vs-polyrepo.md): A monorepo keeps many projects (services, libraries, apps) in one version control repository with one history; a polyrepo gives each project its own repository and shares code through versioned packages.
+- [Open source licensing for developers](practices/open-source-licensing.md): Code without a license is not free to use: by default the author keeps all rights.
 - [Platform engineering and internal developer platforms](practices/platform-engineering-and-developer-platforms.md): Platform engineering is building and running an internal product, the internal developer platform (IDP), that gives application teams self-service access to the capabilities every service needs: repositories and CI, environments, deployment, databases, secrets, observability and security defaults.
 - [Release versioning and changelogs](practices/release-versioning-and-changelogs.md): A version number is a message to users about what changed and whether upgrading is safe.
 - [Requirements and design docs](practices/requirements-and-design-docs.md): Requirements say what must be true when the work is done; a design doc says how you intend to get there, and why that way and not another.
+- [Team topologies and Conway's law](practices/team-topologies-and-conways-law.md): Conway's law says that a system's structure ends up copying the communication structure of the organisation that builds it.
 - [Technical debt management](practices/technical-debt-management.md): Technical debt is the future cost of past design and implementation shortcuts: extra effort every time you change the affected code.
 
 ## reliability
@@ -164,6 +186,7 @@
 - [Kubernetes basics](reliability/kubernetes-basics.md): Kubernetes is a declarative container orchestrator: you describe desired state (N replicas of this image, exposed on this port) and controllers continuously reconcile reality toward it, scheduling, restarting, scaling and rolling out workloads across a cluster of nodes.
 - [Multi-region architecture (active-passive, active-active, cells)](reliability/multi-region-architecture.md): Multi-region architecture runs a service in two or more geographically separate cloud regions so it survives the loss of a region and serves distant users with lower latency.
 - [Observability - logs, metrics, traces](reliability/observability-logs-metrics-traces.md): Observability is the ability to ask new questions about a running system from the telemetry it emits, without shipping new code.
+- [On-call and alerting](reliability/on-call-and-alerting.md): A page is a claim that a human must act now.
 - [Resilience patterns - timeouts, retries, circuit breakers, bulkheads](reliability/resilience-patterns.md): In a distributed system dependencies will be slow or down; resilience patterns keep a partial failure from becoming a total one.
 - [SLIs, SLOs and error budgets](reliability/slis-slos-error-budgets.md): An SLI is a measured indicator of service health from the user's perspective (for example the fraction of requests that succeed fast enough).
 
@@ -188,6 +211,7 @@
 - [Authentication and sessions](security/authentication-and-sessions.md): Authentication proves who a caller is; a session carries that proof across requests.
 - [Authorization models (RBAC, ABAC, ReBAC)](security/authorization-models.md): Authorization decides whether an authenticated principal may perform an action on a resource.
 - [Browser security - same-origin policy, CORS, CSP and security headers](security/browser-security-cors-csp-headers.md): Browsers run code from many sites side by side, so they enforce the same-origin policy: script from one origin cannot read responses or DOM from another.
+- [Compliance for engineers (SOC 2, ISO 27001, PCI DSS)](security/compliance-and-soc2.md): A compliance framework asks two questions: which controls do you say you have, and can you prove they ran?
 - [Cryptography and TLS](security/cryptography-and-tls.md): Applied cryptography for engineers is mostly about choosing the right primitive, using a vetted library with safe defaults, and managing keys.
 - [OAuth 2.0 and OpenID Connect](security/oauth2-and-oidc.md): OAuth 2.0 is a delegation framework: a user (resource owner) lets a client application obtain a limited access token for an API without sharing their password.
 - [OWASP Top 10 (2025 edition)](security/owasp-top-10.md): The OWASP Top 10 is a consensus awareness list of the most critical web application security risks.
@@ -214,6 +238,7 @@
 - [Search systems](system-design/search-systems.md): A search system answers free-text queries over a corpus by building an **inverted index** (term to the list of documents containing it) and ranking matches by relevance (TF-IDF/BM25 plus business signals).
 - [System design interview framework](system-design/system-design-interview-framework.md): A repeatable sequence for designing a large system from an ambiguous prompt: clarify requirements, estimate scale, sketch a high-level design, deep-dive the hard parts, then discuss bottlenecks and trade-offs.
 - [Unique ID generation](system-design/unique-id-generation.md): Every entity needs an identifier that is unique, cheap to produce, and ideally well behaved in the database index.
+- [WebRTC and real-time media (P2P, SFU, MCU)](system-design/webrtc-and-peer-to-peer-media.md): WebRTC lets browsers and apps exchange encrypted audio, video and data with the low delay a conversation needs, directly between peers when the network allows it.
 
 ## testing
 

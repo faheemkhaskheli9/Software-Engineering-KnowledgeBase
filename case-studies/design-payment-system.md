@@ -200,6 +200,7 @@ one platform account becomes a write hot spot, split it into sub-accounts whose 
 - [[design-ride-sharing]] - a payment consumer with pre-authorisation and payouts
 - [[design-ticket-booking]] - a payment consumer where a seat hold must outlive checkout
 - [[floating-point-and-money]] - exact amounts, rounding modes and allocation the ledger depends on
+- [[design-ecommerce-checkout-inventory]] - the checkout and stock around the payment
 
 ## References
 - Alex Xu and Sahn Lam, *System Design Interview Vol. 2* (payment system chapter)

@@ -214,6 +214,7 @@ Storage and transport rules of thumb:
 - [[data-modeling-and-schema-design]] - choosing column types for amounts and counters.
 - [[strings-and-text-encoding]] - the other everyday representation trap at the byte level.
 - [[property-based-and-fuzz-testing]] - checking invariants like "allocations sum to the total".
+- [[design-stock-exchange]] - prices as integer ticks
 
 ## References
 - David Goldberg, "What Every Computer Scientist Should Know About Floating-Point Arithmetic", ACM Computing Surveys 23(1), 1991 (Oracle reprint linked in sources).

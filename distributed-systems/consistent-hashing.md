@@ -119,6 +119,7 @@ Practical choices:
 - [[replication]] - preference lists place R replicas on successive ring nodes
 - [[design-key-value-store]] - worked design that uses a ring plus quorum replication
 - [[gossip-and-failure-detection]] - spreading ring membership and detecting failed nodes.
+- [[design-distributed-cache]] - hash slots as the alternative
 
 ## References
 - Karger et al., Consistent Hashing and Random Trees (STOC 1997).

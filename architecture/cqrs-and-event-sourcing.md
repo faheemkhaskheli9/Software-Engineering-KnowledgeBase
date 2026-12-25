@@ -133,6 +133,7 @@ Operational notes: keep command-side reads on the event store (strong consistenc
 - [[data-modeling-and-schema-design]] - shaping read models.
 - [[message-queues-and-streams]] - log-based infrastructure for projections.
 - [[audit-logs-and-temporal-data]] - lighter options when you need history and audit, not a full event-sourced model.
+- [[design-stock-exchange]] - a system whose state is a replayed event log
 
 ## References
 - Martin Fowler, "CQRS" and "Event Sourcing".

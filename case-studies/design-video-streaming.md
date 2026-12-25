@@ -183,6 +183,7 @@ Store deterministic paths: `/{video_id}/{profile}/seg_{n}.m4s`.
 - [[capacity-planning-and-autoscaling]] - scaling the encode farm
 - [[back-of-envelope-estimation]] - bandwidth and storage sizing
 - [[design-notification-system]] - "your video is ready" notifications
+- [[webrtc-and-peer-to-peer-media]] - interactive calls instead of one-way streaming
 
 ## References
 - Alex Xu, *System Design Interview Vol. 1*, ch. 14 (Design YouTube)

@@ -129,6 +129,7 @@ Changelog entry in Keep a Changelog form:
 - [[git-workflows-and-branching]] - tags, release branches and trunk-based releases.
 - [[ci-cd-pipelines]] - automating the bump, tag and publish steps.
 - [[software-supply-chain-security]] - signing and provenance for published releases.
+- [[open-source-licensing]] - choosing and declaring a license
 
 ## References
 - Semantic Versioning 2.0.0: https://semver.org/spec/v2.0.0.html

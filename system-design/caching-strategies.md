@@ -135,6 +135,7 @@ if __name__ == "__main__":
 - [[frontend-state-management]] - the browser-side query cache: stale-while-revalidate, dedupe and invalidation.
 - [[http-caching]] - Cache-Control, ETag and conditional request semantics.
 - [[design-leaderboard]] - rank queries over tens of millions of scores.
+- [[design-distributed-cache]] - how the cache cluster itself works
 - See also (AI KB): [Prompt caching and cost](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/llm-apps/prompt-caching-and-cost.md) and [Cost and latency](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/cost-and-latency.md) - provider prompt caching and semantic caching of LLM responses.
 
 ## References

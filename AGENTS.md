@@ -60,6 +60,7 @@ For cross-domain ChatGPT tasks use the [shared KB router](https://github.com/fah
 | Which AI model, library or technique; RAG, embeddings and vector DBs, LLM serving, prompt and semantic caching, evals, agents, fine-tuning, prompt injection | [AI Knowledge Base](https://github.com/faheemkhaskheli9/AI-Knowledge-Base) (start at its `INDEX.md` or `scenarios/scenario-chooser.md`) |
 | Security reviews, security controls, incidents, secure SDLC, AI/LLM threats | [Cyber Security Knowledge Base](https://github.com/faheemkhaskheli9/Cyber-Security-Knowledge-Base) (start with `README.md` topic index) |
 | Medical and healthcare AI, medication/clinical accuracy and safety | [Medical Knowledge Base](https://github.com/faheemkhaskheli9/Medical-Knowledge-Base) (start with `AGENTS.md` and `KB-INDEX.md`; verify current clinical primary sources) |
+| Game design: core loops, balance, difficulty, progression, economies, game feel, level design, playtesting | [Game Design Knowledge Base](https://github.com/faheemkhaskheli9/Game-Design-KnowledgeBase) (run `python search.py "<problem>"` there, or start at its `INDEX.md`) |
 
 An LLM feature usually needs both: the AI KB for the model side, this base
 for the system around it. Topics that border AI work end their `## Related`

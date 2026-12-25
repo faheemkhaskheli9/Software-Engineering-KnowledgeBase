@@ -222,6 +222,7 @@ CI on every PR   : linter, type checker (whole project), SAST, dependency audit
 - [[software-supply-chain-security]] - dependency and artifact checks that sit beside SAST.
 - [[modular-monolith]] - import rules as a static architecture check.
 - [[mutation-testing]] - the dynamic counterpart for judging test quality.
+- [[compilers-and-interpreters]] - the syntax trees these tools work on
 
 ## References
 - Titus Winters, Tom Manshreck and Hyrum Wright (eds.), *Software Engineering at Google*, O'Reilly, 2020, ch. 20 "Static Analysis": https://abseil.io/resources/swe-book/html/ch20.html

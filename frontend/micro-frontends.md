@@ -117,6 +117,7 @@ Rules that keep it workable: parts communicate through the URL and a few documen
 - [[rendering-strategies-csr-ssr-ssg]] - composition on the server or in the browser.
 - [[web-performance]] - budgets for the composed page.
 - [[frontend-state-management]] - what not to share.
+- [[design-systems-and-component-libraries]] - keeping separately built screens consistent
 
 ## References
 - Cam Jackson, "Micro Frontends" (martinfowler.com, 2019).

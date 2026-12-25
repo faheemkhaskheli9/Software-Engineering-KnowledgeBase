@@ -281,6 +281,7 @@ self.addEventListener("fetch", (e) => {
 - [[unique-id-generation]] - client-generated IDs for records created offline.
 - [[browser-security-cors-csp-headers]] - secure-context and origin rules that service workers depend on.
 - [[crdts-and-conflict-resolution]] - data types and rules that merge concurrent writes.
+- [[mobile-app-architecture]] - the same local-first ideas in native apps
 
 ## References
 - MDN Web Docs, "Service Worker API": https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API

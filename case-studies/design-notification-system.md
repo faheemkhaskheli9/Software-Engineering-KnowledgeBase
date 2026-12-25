@@ -194,6 +194,7 @@ Templates: render per locale, version them, validate params, and never put secre
 - [[webhooks]] - delivery receipts and bounce callbacks
 - [[design-chat-system]] - consumer of push for offline users
 - [[distributed-transactions-and-sagas]] - atomic write+publish via the outbox pattern
+- [[design-email-service]] - the email channel in depth: SMTP, reputation, suppression
 
 ## References
 - Alex Xu, *System Design Interview Vol. 1*, ch. 10

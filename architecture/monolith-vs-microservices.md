@@ -125,6 +125,7 @@ Decision pushers: team count and release friction push toward services; domain u
 - [[modular-monolith]] - module boundaries, data ownership and CI checks inside one deployable.
 - [[monorepo-vs-polyrepo]] - repository layout is a separate decision from deployment architecture.
 - [[micro-frontends]] - splitting one frontend between independently deploying teams.
+- [[team-topologies-and-conways-law]] - aligning service and team boundaries
 
 ## References
 - Martin Fowler, "MonolithFirst" and "Microservices" (martinfowler.com).

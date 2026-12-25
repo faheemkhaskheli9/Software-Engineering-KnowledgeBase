@@ -186,6 +186,7 @@ each step safe ([[idempotency-and-exactly-once]]).
 - [[rate-limiting]] - per-account limits and admission control
 - [[caching-strategies]] - serving the seat map under read spikes
 - [[system-design-interview-framework]] - the procedure this case follows
+- [[design-ecommerce-checkout-inventory]] - countable stock instead of numbered seats
 
 ## References
 - Alex Xu and Sahn Lam, *System Design Interview Vol. 2*, "Hotel Reservation System"

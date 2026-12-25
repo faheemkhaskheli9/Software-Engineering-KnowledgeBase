@@ -145,6 +145,8 @@ Speeding up a slow pipeline, in order of payoff:
 - [[static-analysis-and-type-checking]] - linters, type checkers and SAST as pipeline gates with baselines.
 - [[monorepo-vs-polyrepo]] - affected-only builds, remote caching and per-path ownership.
 - [[platform-engineering-and-developer-platforms]] - reusable pipelines and golden-path templates offered as a self-service platform.
+- [[dora-metrics-and-delivery-performance]] - seeing whether the pipeline improves delivery
+- [[build-systems-and-caching]] - making the build itself fast and trustworthy
 
 ## References
 - Martin Fowler, Continuous Integration: https://martinfowler.com/articles/continuousIntegration.html

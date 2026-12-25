@@ -128,6 +128,8 @@ Hardening checklist: pin base images by version (digest for strict reproducibili
 - [[infrastructure-as-code]] - provisioning the hosts and registries containers run on.
 - [[memory-and-performance]] - understanding memory limits and process behavior inside cgroups.
 - [[choosing-a-compute-platform]] - VMs, containers, Kubernetes, functions or PaaS.
+- [[virtual-memory-and-paging]] - why a container is killed at its memory limit
+- [[design-online-judge]] - isolating code you do not trust
 
 ## References
 - Docker build best practices: https://docs.docker.com/build/building/best-practices/

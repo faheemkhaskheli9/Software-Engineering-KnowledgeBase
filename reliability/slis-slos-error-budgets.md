@@ -114,6 +114,7 @@ Error budget policy sketch:
 - [[resilience-patterns]] - the techniques that keep a service inside its SLO when dependencies degrade.
 - [[capacity-planning-and-autoscaling]] - saturation is a common cause of budget burn.
 - [[browser-rendering-and-core-web-vitals]] - Core Web Vitals at p75 as front-end SLIs.
+- [[on-call-and-alerting]] - turning the error budget into pages and tickets
 
 ## References
 - Google SRE Book, ch. 4 "Service Level Objectives": https://sre.google/sre-book/service-level-objectives/

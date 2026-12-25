@@ -53,6 +53,10 @@ Read the tables by category. Each row: situation, then topics to read.
 | Swap algorithms, wrap a third-party SDK, add retries or caching around calls | [[design-patterns-gof]], [[dependency-injection]] |
 | Shared internal package: change signatures without breaking callers | [[library-api-design]], [[api-versioning-and-evolution]] |
 | Where to run it: VMs, containers, Kubernetes, functions or PaaS | [[choosing-a-compute-platform]], [[serverless-architecture]], [[kubernetes-basics]] |
+| Phone app that works offline and ships through app stores | [[mobile-app-architecture]], [[offline-first-and-service-workers]] |
+| Users write their own formulas or rules | [[compilers-and-interpreters]] |
+| Reuse native code in the browser, or run untrusted plug-ins | [[webassembly]] |
+| Every team builds its own buttons; dark mode or a second brand | [[design-systems-and-component-libraries]] |
 
 ### Data
 | Situation | Read |
@@ -75,6 +79,8 @@ Read the tables by category. Each row: situation, then topics to read.
 | User uploads: validate, process, serve public or private files | [[choosing-file-and-media-storage]], [[blob-object-storage]], [[cdn-and-edge]] |
 | The database ignores an index, or a query suddenly got slow; read an EXPLAIN plan | [[query-optimization-and-explain]], [[database-indexing]] |
 | Analytics tables as Parquet files on object storage, shared by several query engines, with updates and deletes | [[lakehouse-and-table-formats]], [[data-warehousing-and-olap]] |
+| Appointments, recurring events, local days and clock changes | [[dates-times-and-time-zones]] |
+| Central data team is a bottleneck for every analytics request | [[data-mesh]] |
 
 ### APIs
 | Situation | Read |
@@ -88,6 +94,7 @@ Read the tables by category. Each row: situation, then topics to read.
 | One entry point for auth, routing, throttling | [[api-gateway-and-service-mesh]], [[rate-limiting]] |
 | Let AI agents or LLM assistants call our system; build an MCP server | [[mcp-and-agent-facing-apis]], [[api-security]], [[oauth2-and-oidc]] |
 | Right Cache-Control and ETag headers; two clients overwrite each other's update | [[http-caching]], [[caching-strategies]], [[rest-api-design]] |
+| Consumers break when an event's fields change | [[asyncapi-and-event-contracts]] |
 
 ### Scaling and performance
 | Situation | Read |
@@ -113,6 +120,9 @@ Read the tables by category. Each row: situation, then topics to read.
 | Server falls over with many idle connections; threads vs event loop | [[processes-threads-and-io-models]], [[concurrency-and-parallelism]] |
 | Several teams block each other releasing one web app; split a frontend | [[micro-frontends]], [[monorepo-vs-polyrepo]] |
 | Change DNS or move a domain without downtime; some users still reach the old server | [[dns]], [[cdn-and-edge]] |
+| Process killed or swapping, memory numbers do not add up | [[virtual-memory-and-paging]], [[memory-and-performance]] |
+| CPU is high and nobody knows which code causes it | [[profiling-and-benchmarking]] |
+| Add voice or video calls | [[webrtc-and-peer-to-peer-media]] |
 
 ### Distributed systems and reliability
 | Situation | Read |
@@ -140,6 +150,7 @@ Read the tables by category. Each row: situation, then topics to read.
 | Cloud bill grows faster than traffic; commit, use spot or rightsize | [[cloud-cost-optimization]], [[capacity-planning-and-autoscaling]], [[serverless-architecture]] |
 | User saves, reloads and sees the old value (read-your-own-writes) | [[replication]], [[consistency-models]] |
 | Concurrent edits from offline devices or several regions must merge without losing one | [[crdts-and-conflict-resolution]], [[offline-first-and-service-workers]], [[replication]] |
+| Too many pages, or outages nobody was paged for | [[on-call-and-alerting]] |
 
 ### Security
 | Situation | Read |
@@ -156,6 +167,8 @@ Read the tables by category. Each row: situation, then topics to read.
 | User can open another customer's record by changing an id; review an API before launch | [[api-security]], [[authorization-models]], [[owasp-top-10]] |
 | Passwordless login with fingerprint, face or security key | [[passkeys-and-webauthn]], [[authentication-and-sessions]] |
 | Replace the VPN; internal services trust anything on the network | [[zero-trust-architecture]], [[authorization-models]], [[api-gateway-and-service-mesh]] |
+| Patterns or long strings from users hang a regex | [[regular-expressions]] |
+| A customer asks for SOC 2, ISO 27001 or PCI evidence | [[compliance-and-soc2]] |
 
 ### Testing and practices
 | Situation | Read |
@@ -183,6 +196,10 @@ Read the tables by category. Each row: situation, then topics to read.
 | Browser tests for signup, checkout and other critical journeys | [[end-to-end-and-ui-testing]], [[testing-strategy-and-pyramid]], [[flaky-tests]] |
 | Find the cause of a bug; which commit broke it; cannot reproduce it | [[debugging-methodology]], [[observability-logs-metrics-traces]] |
 | Vague request; write a spec, design doc or RFC before building | [[requirements-and-design-docs]], [[architecture-decision-records]] |
+| Prove that delivery is getting faster or safer | [[dora-metrics-and-delivery-performance]] |
+| Every feature needs several teams | [[team-topologies-and-conways-law]] |
+| May we use or publish code under this license | [[open-source-licensing]] |
+| Slow builds, or builds that differ between machines | [[build-systems-and-caching]] |
 
 ### Case studies (design system X)
 | Design | Read |
@@ -207,6 +224,14 @@ Read the tables by category. Each row: situation, then topics to read.
 | Any new design | [[system-design-interview-framework]] |
 | Rank players or sellers, top 100 and "my rank" | [[design-leaderboard]] |
 | Count clicks or usage events per minute for dashboards and billing | [[design-ad-click-aggregator]] |
+| Stock or crypto exchange, order matching | [[design-stock-exchange]] |
+| Maps, routing and navigation | [[design-maps-navigation]] |
+| Mailbox or bulk email sending | [[design-email-service]] |
+| Distributed cache (Redis/Memcached style) | [[design-distributed-cache]] |
+| Object storage (S3 style) | [[design-object-storage]] |
+| Online judge, code playground, untrusted code | [[design-online-judge]] |
+| Multiplayer game servers and matchmaking | [[design-multiplayer-game-backend]] |
+| Shop checkout, stock and flash sales | [[design-ecommerce-checkout-inventory]] |
 
 ## Trade-offs
 - Tables compress nuance; read the linked topic's "When NOT" section before committing.

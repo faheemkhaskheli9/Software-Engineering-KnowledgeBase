@@ -135,6 +135,8 @@ Benchmark properly: warm up, repeat, take the median or min of several runs, use
 - [[performance-and-load-testing]] - measuring under realistic load
 - [[capacity-planning-and-autoscaling]] - when the answer is more hardware
 - [[cpu-caches-and-memory-hierarchy]] - cache lines, locality, false sharing and NUMA in depth
+- [[virtual-memory-and-paging]] - pages, swap, overcommit and the OOM killer
+- [[profiling-and-benchmarking]] - reading flame graphs and comparing versions fairly
 
 ## References
 - Gregg, "Systems Performance", 2nd ed.

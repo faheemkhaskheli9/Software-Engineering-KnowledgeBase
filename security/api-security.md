@@ -140,6 +140,7 @@ Generate that last test for every route: call it as the owner, as another user, 
 - [[rate-limiting]] - algorithms behind API4 and API6.
 - [[rest-api-design]] - the resource model these checks protect.
 - [[choosing-a-multi-tenancy-model]] - tenant isolation options.
+- [[regular-expressions]] - avoiding ReDoS in input validation
 
 ## References
 - OWASP API Security Top 10, 2023 edition, including API1:2023.

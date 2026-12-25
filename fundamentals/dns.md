@@ -111,6 +111,7 @@ print(last_stale(None), last_stale(10_000 - 3600))
 - [[load-balancing]] - balancing that reacts faster than DNS.
 - [[multi-region-architecture]] - geo and failover routing.
 - [[deployment-strategies]] - traffic shifting during a move.
+- [[design-email-service]] - MX, SPF, DKIM and DMARC records in use
 
 ## References
 - RFC 1034 (concepts), RFC 9499 (terminology), RFC 2308 (negative caching), RFC 8767 (serving stale data), RFC 9460 (SVCB and HTTPS records).

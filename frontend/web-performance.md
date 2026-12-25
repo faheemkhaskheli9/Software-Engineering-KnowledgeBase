@@ -174,6 +174,7 @@ per route and fail CI when the total exceeds the agreed limit.
 - [[data-compression]] - how gzip, Brotli and Zstandard work, levels, dictionaries and BREACH.
 - [[offline-first-and-service-workers]] - service-worker caching of the app shell for instant repeat loads and offline use.
 - [[http-caching]] - Cache-Control, ETag and conditional request semantics.
+- [[webassembly]] - for heavy computation that JavaScript cannot do in time
 
 ## References
 - MDN, HTTP caching: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
