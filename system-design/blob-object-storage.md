@@ -134,6 +134,7 @@ keys so the CDN can cache them. Video: transcode into HLS/DASH segments
 - [[design-file-sync]] - case study: content-addressed blocks plus a metadata journal.
 - [[cloud-cost-optimization]] - storage tiering, lifecycle expiry and egress as cost drivers.
 - [[lakehouse-and-table-formats]] - open tables on object storage as an alternative to a warehouse.
+- [[design-object-storage]] - how such a service is built, with erasure coding
 
 ## References
 - Amazon S3 user guide: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html

@@ -196,6 +196,7 @@ notifications ([[distributed-transactions-and-sagas]]).
 - [[transactions-and-isolation-levels]] - correctness of driver reservation
 - [[unique-id-generation]] - trip and offer IDs
 - [[geospatial-indexing]] - geohash, quadtree, S2, H3 and R-tree indexes in depth
+- [[design-maps-navigation]] - where routes and arrival times come from
 
 ## References
 - Alex Xu and Sahn Lam, *System Design Interview Vol. 2* (proximity service, nearby friends)

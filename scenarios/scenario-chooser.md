@@ -224,6 +224,14 @@ Read the tables by category. Each row: situation, then topics to read.
 | Any new design | [[system-design-interview-framework]] |
 | Rank players or sellers, top 100 and "my rank" | [[design-leaderboard]] |
 | Count clicks or usage events per minute for dashboards and billing | [[design-ad-click-aggregator]] |
+| Stock or crypto exchange, order matching | [[design-stock-exchange]] |
+| Maps, routing and navigation | [[design-maps-navigation]] |
+| Mailbox or bulk email sending | [[design-email-service]] |
+| Distributed cache (Redis/Memcached style) | [[design-distributed-cache]] |
+| Object storage (S3 style) | [[design-object-storage]] |
+| Online judge, code playground, untrusted code | [[design-online-judge]] |
+| Multiplayer game servers and matchmaking | [[design-multiplayer-game-backend]] |
+| Shop checkout, stock and flash sales | [[design-ecommerce-checkout-inventory]] |
 
 ## Trade-offs
 - Tables compress nuance; read the linked topic's "When NOT" section before committing.

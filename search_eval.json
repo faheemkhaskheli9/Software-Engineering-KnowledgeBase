@@ -84,5 +84,13 @@
  {"q": "calculate lead time and change failure rate", "expect": ["dora-metrics-and-delivery-performance"]},
  {"q": "how to split teams as engineering grows so features do not need four teams", "expect": ["team-topologies-and-conways-law"]},
  {"q": "can we use an AGPL library in a commercial product", "expect": ["open-source-licensing"]},
- {"q": "CI rebuilds everything for a one line change, remote build cache", "expect": ["build-systems-and-caching"]}
+ {"q": "CI rebuilds everything for a one line change, remote build cache", "expect": ["build-systems-and-caching"]},
+ {"q": "build a matching engine with an order book and price-time priority", "expect": ["design-stock-exchange"]},
+ {"q": "compute driving routes on a continental road network quickly", "expect": ["design-maps-navigation"]},
+ {"q": "our password reset emails land in spam", "expect": ["design-email-service"]},
+ {"q": "the hot key overloads one cache node in the cluster", "expect": ["design-distributed-cache"]},
+ {"q": "erasure coding or three replicas for a storage cluster", "expect": ["design-object-storage"]},
+ {"q": "run code submitted by users safely in a sandbox", "expect": ["design-online-judge"]},
+ {"q": "players complain about lag and shots that do not register", "expect": ["design-multiplayer-game-backend"]},
+ {"q": "we sold more items than we had in stock", "expect": ["design-ecommerce-checkout-inventory"]}
 ]

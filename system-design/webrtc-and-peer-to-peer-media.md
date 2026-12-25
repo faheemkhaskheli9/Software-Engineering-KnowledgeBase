@@ -37,7 +37,7 @@ WebRTC lets browsers and apps exchange encrypted audio, video and data with the 
 - **One-to-one calls, telehealth, support:** peer to peer with TURN as a fallback.
 - **Meetings and classes:** an SFU. Forward video only for visible participants and the active speakers.
 - **Old hardware phones, or recording to a single file:** mixing on a server (MCU), at least for that output.
-- **Remote control and fast game state:** data channels configured as unordered and unreliable.
+- **Remote control and fast game state:** data channels configured as unordered and unreliable ([[design-multiplayer-game-backend]]).
 - **When NOT to use it:** for chat or notifications, use WebSockets or SSE. For a broadcast where several seconds of delay are fine, use HLS or DASH through a CDN ([[design-video-streaming]]). If calls are not your product, a hosted service is usually cheaper than running media servers in many regions.
 
 ## How it works / example

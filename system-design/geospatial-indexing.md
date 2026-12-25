@@ -230,6 +230,7 @@ LIMIT 20;
 - [[core-data-structures]] - trees and hash maps underneath quadtrees and cell indexes.
 - [[caching-strategies]] - Redis geo sets as a fast, in-memory location index.
 - [[privacy-and-pii-handling]] - location precision, retention and anonymisation.
+- [[design-maps-navigation]] - tiles, routing and arrival times
 
 ## References
 - Wikipedia, "Geohash" (algorithm, base32 alphabet, cell dimensions per length, worked example): https://en.wikipedia.org/wiki/Geohash

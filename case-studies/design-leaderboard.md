@@ -134,6 +134,7 @@ print("rank of player 7:", board.rank(7))
 - [[partitioning-and-sharding]] - hot keys and shard choice.
 - [[core-data-structures]] - trees and skip lists behind the ranking.
 - [[system-design-interview-framework]] - the method used here.
+- [[design-multiplayer-game-backend]] - the matches that produce the scores
 
 ## References
 - Redis documentation: "Sorted sets", `ZREVRANK`; Valkey documentation, "Sorted Sets".
