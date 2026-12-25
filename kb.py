@@ -24,6 +24,7 @@ import re
 import sys
 from collections import Counter
 from datetime import date, timedelta
+from functools import lru_cache
 
 from build_index import (DEFAULT_STALE_DAYS, GLOSSARY, ROOT, STALE_DAYS, frontmatter, links, parse_date, slugs,
                          topic_files)
@@ -39,20 +40,21 @@ me my need no not of on or our should so some that the their them then there the
 what when where which who why will with without would you your""".split())
 
 
+@lru_cache(maxsize=None)
+def stem(w):
+    """Cached: the topics repeat a few thousand different words many times."""
+    if len(w) > 4:
+        w = re.sub(r"(?:ies)$", "y", w)
+        w = re.sub(r"(?<=[a-z]{3})(?:ing|ed|es|s)$", "", w)
+        w = re.sub(r"([b-df-hj-km-np-rtv-z])\1$", r"\1", w)  # planning -> plan
+        w = re.sub(r"e$", "", w)
+    return w
+
+
 def words(text):
     """Lowercase stemmed-ish tokens: hyphens split, plural 's' and 'ing'/'ed' dropped."""
-    out = []
     text = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text)  # isPaid -> is Paid
-    for w in re.findall(r"[a-z0-9]+(?:\.[0-9]+)*[+#]*", text.lower()):
-        if w in STOP:
-            continue
-        if len(w) > 4:
-            w = re.sub(r"(?:ies)$", "y", w)
-            w = re.sub(r"(?<=[a-z]{3})(?:ing|ed|es|s)$", "", w)
-            w = re.sub(r"([b-df-hj-km-np-rtv-z])\1$", r"\1", w)  # planning -> plan
-            w = re.sub(r"e$", "", w)
-        out.append(w)
-    return out
+    return [stem(w) for w in re.findall(r"[a-z0-9]+(?:\.[0-9]+)*[+#]*", text.lower()) if w not in STOP]
 
 
 def records(today=None):
@@ -110,15 +112,21 @@ def search(query, recs, limit=5):
     """[(score, coverage, record)]: best topics, each with its best section; [] if none covers the query."""
     terms = set(words(query))
     recs = [r for r in recs if r["section"] not in ("Related", "References")]
-    topics, extra = {}, signposts()
+    topics, extra, sections = {}, signposts(), []
     for r in recs:
-        topics.setdefault(r["path"], []).append(r)
+        body = Counter(words(r["text"]))  # tokenised once, used for the section and for its topic
+        sections.append(body + Counter(words(r["section"])))
+        topics.setdefault(r["path"], []).append((r, body))
     docs = []
-    for path, rs in topics.items():
-        head = " ".join([rs[0]["title"], path, *rs[0]["tags"], *rs[0]["use_cases"], extra.get(rs[0]["topic"], "")])
-        docs.append(Counter(words(" ".join(r["text"] for r in rs)) + words(head) * HEAD_WEIGHT))
+    for path, parts in topics.items():
+        r = parts[0][0]
+        head = " ".join([r["title"], path, *r["tags"], *r["use_cases"], extra.get(r["topic"], "")])
+        doc = Counter(words(head) * HEAD_WEIGHT)
+        for _, body in parts:
+            doc.update(body)
+        docs.append(doc)
     best = {}
-    for r, (score, _) in zip(recs, bm25([Counter(words(r["section"] + " " + r["text"])) for r in recs], terms)):
+    for r, (score, _) in zip(recs, bm25(sections, terms)):
         if score > best.get(r["path"], (-1,))[0]:
             best[r["path"]] = (score, r)
     hits = [(topic_score + SECTION_WEIGHT * best[path][0], coverage, best[path][1])

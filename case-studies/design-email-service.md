@@ -80,9 +80,10 @@ Each destination domain needs its own concurrency, rate and back-off, and one sl
 import heapq, itertools, random
 
 class Sender:
-    """transport(message) -> SMTP reply code; time is simulated in seconds."""
+    """transport(message) -> (SMTP reply code, enhanced status code); time is simulated in seconds."""
     MAX_AGE = {"transactional": 3600, "marketing": 3 * 86400}
     PRIORITY = {"transactional": 0, "marketing": 1}
+    BAD_ADDRESS = {"5.1.1", "5.1.2", "5.1.3", "5.1.6", "5.1.10"}   # recipient address is unusable
 
     def __init__(self, transport, per_domain_gap=1.0, seed=1):
         self.transport, self.gap = transport, per_domain_gap
@@ -94,14 +95,20 @@ class Sender:
         if key in self.keys:
             return "duplicate"
         self.keys.add(key)
+        to = to.lower()                                      # one queue and one suppression entry per address
         m = {"key": key, "to": to, "stream": stream, "created": now, "attempt": 0}
         self._push(m, now)
         return "queued"
 
     def _push(self, m, due):
         domain = m["to"].split("@")[1]
-        heapq.heappush(self.queues.setdefault(domain, []),
-                       (self.PRIORITY[m["stream"]], due, next(self.tie), m))
+        waiting, _ = self.queues.setdefault(domain, ([], []))    # (by due time, ready by priority)
+        heapq.heappush(waiting, (due, next(self.tie), m))
+
+    def suppress(self, address, reason):
+        address = address.lower()
+        if reason != "unsubscribed" or address not in self.suppressed:   # never weaken a bounce or complaint
+            self.suppressed[address] = reason
 
     def blocked(self, m):
         reason = self.suppressed.get(m["to"])
@@ -109,25 +116,24 @@ class Sender:
                reason == "unsubscribed" and m["stream"] == "marketing"
 
     def tick(self, now):
-        for domain, queue in self.queues.items():
+        for domain, (waiting, ready) in self.queues.items():
             if now < self.next_slot.get(domain, 0):
                 continue
-            due = sorted(e for e in queue if e[1] <= now)
-            if not due:
+            while waiting and waiting[0][0] <= now:          # each message moves once per attempt
+                due, tie, m = heapq.heappop(waiting)
+                heapq.heappush(ready, (self.PRIORITY[m["stream"]], due, tie, m))
+            while ready and self.blocked(ready[0][-1]):      # checked at send time, not submit
+                self.log.append((now, heapq.heappop(ready)[-1]["key"], "suppressed"))
+            if not ready:
                 continue
-            entry = due[0]
-            queue.remove(entry)
-            heapq.heapify(queue)
-            m = entry[-1]
-            if self.blocked(m):                              # checked at send time, not submit
-                self.log.append((now, m["key"], "suppressed"))
-                continue
+            m = heapq.heappop(ready)[-1]
             self.next_slot[domain] = now + self.gap
-            code = self.transport(m)
+            code, status = self.transport(m)
             if 200 <= code < 300:
                 self.log.append((now, m["key"], "sent"))
             elif code >= 500:
-                self.suppressed[m["to"]] = "hard_bounce"
+                if status in self.BAD_ADDRESS:               # policy or content rejections fail only this message
+                    self.suppress(m["to"], "hard_bounce")
                 self.log.append((now, m["key"], "bounced"))
             else:
                 m["attempt"] += 1
@@ -141,10 +147,12 @@ tries = {}
 def transport(m):
     tries[m["key"]] = tries.get(m["key"], 0) + 1
     if m["to"].startswith("gone@"):
-        return 550
+        return 550, "5.1.1"
+    if m["key"] == "spammy":
+        return 550, "5.7.1"
     if m["to"].endswith("@slow.example"):
-        return 451 if tries[m["key"]] < 3 else 250
-    return 250
+        return (451, "4.7.1") if tries[m["key"]] < 3 else (250, "2.0.0")
+    return 250, "2.0.0"
 
 s = Sender(transport)
 for i in range(50):
@@ -153,13 +161,20 @@ s.submit("reset", "u1@big.example", "transactional", 0)
 s.submit("old", "x@slow.example", "marketing", 0)
 s.submit("gone", "gone@small.example", "marketing", 0)
 assert s.submit("reset", "u1@big.example", "transactional", 0) == "duplicate"
-s.suppressed["u7@big.example"] = "unsubscribed"
+s.submit("spammy", "ann@corp.example", "marketing", 0)
+s.submit("ann-reset", "Ann@Corp.example", "transactional", 5)
+s.suppress("U7@big.example", "unsubscribed")
+s.suppress("u8@big.example", "complaint")
+s.suppress("u8@big.example", "unsubscribed")          # must not lift the complaint
+s.submit("u8-reset", "u8@big.example", "transactional", 0)
 for now in range(0, 2000):
     s.tick(now)
 result = {key: (state, at) for at, key, state in s.log}
 assert result["reset"] == ("sent", 0)                 # overtakes the campaign
 assert result["news-7"][0] == "suppressed" and result["gone"][0] == "bounced"
+assert result["u8-reset"][0] == "suppressed"
 assert result["old"][0] == "sent" and tries["old"] == 3 and tries["gone"] == 1
+assert result["spammy"][0] == "bounced" and result["ann-reset"][0] == "sent"   # content rejection, address still good
 print("states:", sorted({state for state, _ in result.values()}))
 ```
 

@@ -60,50 +60,63 @@ must have no cycles.
 ```python
 import ast
 
-SOURCES = {  # module/file -> source; in CI, walk the package instead
-    "billing/service.py": "from catalog.api import price_of\nfrom billing.repository import save\n",
-    "shipping/service.py": "from billing.models import Invoice\n",  # reaches into internals
-    "catalog/api.py": "from shipping.api import quote\n",
-    "shipping/api.py": "from catalog.api import price_of\n",  # cycle catalog <-> shipping
+SOURCES = {  # path -> source, paths start at the root package; in CI, walk app/ instead
+    "app/billing/service.py": "from app.catalog import api\nfrom .repository import save\n",
+    "app/billing/models.py": "",
+    "app/shipping/service.py": "from app.billing.models import Invoice\n",  # reaches into internals
+    "app/catalog/api.py": "from app.shipping.api import quote\n",
+    "app/shipping/api.py": "from ..catalog.api import price_of\n",  # cycle catalog <-> shipping
 }
 
-def imports(path, code):
-    me = path.split("/")[0]
+def imports(path, code, modules):
+    """Yield (importing module, imported module, submodule) for each import across modules."""
+    package = path.split("/")[:-1]                    # app/billing/service.py -> [app, billing]
     for node in ast.walk(ast.parse(code)):
-        if isinstance(node, ast.ImportFrom) and node.module:
-            names = [node.module]
+        if isinstance(node, ast.ImportFrom):
+            base = package[:len(package) - node.level + 1] if node.level else []   # relative import
+            base = base + (node.module.split(".") if node.module else [])
+            names = [base + [alias.name] for alias in node.names]
         elif isinstance(node, ast.Import):
-            names = [alias.name for alias in node.names]
+            names = [alias.name.split(".") for alias in node.names]
         else:
             continue
-        for name in names:
-            parts = name.split(".")
-            if parts[0] != me and parts[0] in {p.split("/")[0] for p in SOURCES}:
-                yield me, parts[0], parts[1] if len(parts) > 1 else ""
+        me = package[1] if len(package) > 1 else path
+        for parts in names:
+            if parts[0] == package[0] and len(parts) > 1 and parts[1] in modules and parts[1] != me:
+                yield me, parts[1], parts[2] if len(parts) > 2 else None
 
 def check(sources):
     errors, graph = [], {}
+    modules = {p.split("/")[1] for p in sources if p.count("/") > 1}
     for path, code in sources.items():
-        for src, dst, sub in imports(path, code):
+        for src, dst, sub in imports(path, code, modules):
             graph.setdefault(src, set()).add(dst)
             if sub != "api":
-                errors.append(f"{path}: imports {dst}.{sub}; use {dst}.api")
+                errors.append(f"{path}: imports {dst}{'.' + sub if sub else ''}; use {dst}.api")
+    state = {}  # each module is visited once; "open" = on the current path
     def visit(node, stack):
-        for nxt in graph.get(node, ()):
-            if nxt in stack:
+        state[node] = "open"
+        for nxt in sorted(graph.get(node, ())):
+            if state.get(nxt) == "open":
                 errors.append("cycle: " + " -> ".join(stack[stack.index(nxt):] + [nxt]))
-            elif len(stack) < len(graph) + 1:
+            elif nxt not in state:
                 visit(nxt, stack + [nxt])
+        state[node] = "done"
     for start in sorted(graph):
-        visit(start, [start])
+        if start not in state:
+            visit(start, [start])
     return sorted(set(errors))
 
 problems = check(SOURCES)
 for p in problems:
     print(p)
-assert "shipping/service.py: imports billing.models; use billing.api" in problems
-assert any(p.startswith("cycle: catalog -> shipping -> catalog") for p in problems)
+assert "app/shipping/service.py: imports billing.models; use billing.api" in problems
+assert "cycle: catalog -> shipping -> catalog" in problems
+assert not any("catalog.api" in p or "repository" in p for p in problems)   # allowed imports pass
 ```
+
+The search visits each module once, so it stays fast on large graphs. If there are
+cycles it reports at least one, not every one: fix it and run the check again.
 
 With import-linter the same rules are configuration (`independence`,
 `layers`, `protected` and `forbidden` contracts) run as `lint-imports` in CI.

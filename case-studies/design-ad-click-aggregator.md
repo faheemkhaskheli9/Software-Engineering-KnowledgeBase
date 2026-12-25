@@ -59,6 +59,7 @@ browser -> click service --302--> advertiser
 **5. The aggregation**, with duplicates, disorder and lateness:
 
 ```python
+import heapq
 from collections import Counter, defaultdict
 
 class Aggregator:
@@ -67,6 +68,7 @@ class Aggregator:
         self.windows = defaultdict(set)                  # (ad, minute) -> impression ids
         self.counted = {}                                # impression id -> the minute it was counted in
         self.max_seen, self.side_output, self.dirty = 0, [], set()
+        self.to_emit, self.to_close = [], []             # heaps of (minute, ad): earliest window first
 
     def on_click(self, imp, ad, ts):
         minute = ts // 60 * 60
@@ -75,19 +77,25 @@ class Aggregator:
             return
         if self.counted.setdefault(imp, minute) != minute:
             return                                       # second click fell in another minute: already counted
+        if (ad, minute) not in self.windows:
+            heapq.heappush(self.to_close, (minute, ad))
         self.windows[ad, minute].add(imp)                # a set, so duplicates vanish
-        self.dirty.add((ad, minute))
+        if (ad, minute) not in self.dirty:
+            self.dirty.add((ad, minute))
+            heapq.heappush(self.to_emit, (minute, ad))
         self.max_seen = max(self.max_seen, ts)
         self.emit()
 
     def emit(self):
         watermark = self.max_seen - self.disorder
-        for key in [k for k in self.dirty if k[1] + 60 <= watermark]:
-            self.sink[key] = len(self.windows[key])      # overwrite, so a replay is harmless
-            self.dirty.discard(key)
-        for key in [k for k in self.windows if k[1] + 60 + self.lateness <= watermark]:
-            for imp in self.windows.pop(key):            # state stays bounded
-                del self.counted[imp]
+        while self.to_emit and self.to_emit[0][0] + 60 <= watermark:   # looks only at windows that are due
+            minute, ad = heapq.heappop(self.to_emit)
+            self.sink[ad, minute] = len(self.windows[ad, minute])      # overwrite, so a replay is harmless
+            self.dirty.discard((ad, minute))
+        while self.to_close and self.to_close[0][0] + 60 + self.lateness <= watermark:
+            minute, ad = heapq.heappop(self.to_close)
+            for imp in self.windows.pop((ad, minute)):   # state stays bounded
+                self.counted.pop(imp, None)
 
 clicks = [("i1", "ad1", 5), ("i2", "ad1", 50), ("i1", "ad1", 6),   # i1 twice
           ("i2", "ad1", 65),                                       # i2 again, in the next minute

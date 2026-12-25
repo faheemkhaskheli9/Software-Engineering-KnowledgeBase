@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-let TOKEN = "", CFG = {}, files = [], cur = null, dirty = false;
+let TOKEN = "", CFG = {}, files = [], paths = new Set(), wikiIndex = new Map(), cur = null, dirty = false;
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 
@@ -32,21 +32,28 @@ function resolveRel(base, href) {
   for (const p of parts) { if (p === "..") out.pop(); else if (p && p !== ".") out.push(p); }
   return out.join("/");
 }
-function wikiTarget(name) {
-  const n = name.trim().toLowerCase().replace(/\.md$/, "");
-  const f = files.find((f) => f.path.toLowerCase().replace(/\.md$/, "") === n) ||
-            files.find((f) => f.path.toLowerCase().replace(/\.md$/, "").split("/").pop() === n);
-  return f && f.path;
+const wikiKey = (s) => s.toLowerCase().replace(/\.md$/, "");
+// Link name -> path: full path without .md first, then file name alone; the first file wins.
+function buildWikiIndex() {
+  const full = new Map(), base = new Map();
+  for (const { path } of files) {
+    const key = wikiKey(path), name = key.split("/").pop();
+    if (!full.has(key)) full.set(key, path);
+    if (!base.has(name)) base.set(name, path);
+  }
+  wikiIndex = new Map([...base, ...full]);
 }
+const wikiTarget = (name) => wikiIndex.get(wikiKey(name.trim()));
 function inline(src, base) {
   const stash = [];
   const keep = (h) => "\u0000" + (stash.push(h) - 1) + "\u0000";
   let s = src.replace(/(`+)([\s\S]*?[^`])\1(?!`)/g, (_, __, c) => keep("<code>" + esc(c.trim()) + "</code>"));
-  s = esc(s);
+  // Wiki-links before escaping, so names with a quote or & still match a file.
   s = s.replace(/\[\[([^\]|#]+)(?:#([^\]|]*))?(?:\|([^\]]+))?\]\]/g, (m, t, h, label) => {
-    const p = wikiTarget(t.replace(/&amp;/g, "&"));
-    return p ? keep('<a href="' + esc(fileHash(p, 0, h && slug(h))) + '">' + (label || t) + "</a>") : keep('<span class="muted" title="missing">' + (label || t) + "</span>");
+    const p = wikiTarget(t), text = esc(label || t);
+    return p ? keep('<a href="' + esc(fileHash(p, 0, h && slug(h))) + '">' + text + "</a>") : keep('<span class="muted" title="missing">' + text + "</span>");
   });
+  s = esc(s);
   // Images first, so the link rule below does not take "[alt](src)" out of "![alt](src)".
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^)]*&quot;)?\)/g, (m, alt, src) => {
     alt = alt.replace(/\u0000(\d+)\u0000/g, (_, i) => stash[+i].replace(/<[^>]*>/g, ""));  // already escaped
@@ -64,7 +71,7 @@ function inline(src, base) {
     if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return text;
     const [file, h] = href.split("#");
     const p = file ? resolveRel(base, safeDecode(file)) : base;
-    return files.some((f) => f.path === p) ? keep('<a href="' + esc(fileHash(p, 0, h && safeDecode(h))) + '">' + text + "</a>") : text;
+    return paths.has(p) ? keep('<a href="' + esc(fileHash(p, 0, h && safeDecode(h))) + '">' + text + "</a>") : text;
   });
   s = s.replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, (m, u) => keep('<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + "</a>"));
   s = s.replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, (m, a, b) => "<strong>" + (a || b) + "</strong>")
@@ -315,7 +322,12 @@ async function del() {
     dirty = false; cur = null; await reloadTree(); location.hash = "";
   } catch (e) { status(e.message, true); }
 }
-async function reloadTree() { files = await api("/api/tree"); buildTree(); }
+async function reloadTree() {
+  files = await api("/api/tree");
+  paths = new Set(files.map((f) => f.path));
+  buildWikiIndex();
+  buildTree();
+}
 
 /* ---------- pages: start, search, changes, diff ---------- */
 function page(html) {

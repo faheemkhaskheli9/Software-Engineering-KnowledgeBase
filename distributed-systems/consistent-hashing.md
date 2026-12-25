@@ -64,14 +64,15 @@ class Ring:
     def __init__(self, nodes=(), vnodes=100):
         self.vnodes, self.keys, self.map = vnodes, [], {}
         for n in nodes: self.add(n)
+    def points(self, node):
+        return [h(f"{node}#{i}") for i in range(self.vnodes)]
     def add(self, node):
-        for i in range(self.vnodes):
-            p = h(f"{node}#{i}")
-            bisect.insort(self.keys, p); self.map[p] = node
+        new = [p for p in self.points(node) if p not in self.map]
+        self.map.update((p, node) for p in new)
+        self.keys.extend(new); self.keys.sort()    # already sorted but for the tail, so cheap
     def remove(self, node):
-        for i in range(self.vnodes):
-            p = h(f"{node}#{i}")
-            self.keys.remove(p); del self.map[p]
+        for p in self.points(node): del self.map[p]
+        self.keys = [p for p in self.keys if p in self.map]   # one pass, not one list shift per vnode
     def get(self, key):
         i = bisect.bisect(self.keys, h(key)) % len(self.keys)   # wrap around
         return self.map[self.keys[i]]
@@ -82,6 +83,8 @@ before = {k: r.get(k) for k in keys}
 r.add("e")
 moved = sum(before[k] != r.get(k) for k in keys) / len(keys)
 assert all(r.get(k) == "e" for k in keys if before[k] != r.get(k))  # keys only move TO the new node
+r.remove("e")
+assert all(r.get(k) == before[k] for k in keys)                     # removal undoes the move
 print(f"moved fraction: {moved:.2f} (expect roughly 1/5)")
 ```
 
