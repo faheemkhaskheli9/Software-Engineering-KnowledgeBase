@@ -119,20 +119,22 @@ Two-tier design (Mercator-style):
 
 ```python
 import heapq, time
+from collections import deque
 class Frontier:
+    """Politeness only. The delay runs from hand-out; start it when the fetch ends if fetches are slow."""
     def __init__(self):
-        self.ready = []; self.queues = {}      # heap of (time, host); host -> list of urls
+        self.ready = []; self.queues = {}      # heap of (time, host); host -> deque of urls
         self.next_ok = {}                      # host -> earliest next fetch time
     def push(self, host, url):
-        q = self.queues.setdefault(host, []);
-        if not q: heapq.heappush(self.ready, (max(time.time(), self.next_ok.get(host, 0)), host))
+        q = self.queues.setdefault(host, deque())
+        if not q: heapq.heappush(self.ready, (max(time.monotonic(), self.next_ok.get(host, 0)), host))
         q.append(url)
     def pop(self, delay=1.0):
         while self.ready:
             t, host = heapq.heappop(self.ready)
-            if t > time.time(): heapq.heappush(self.ready, (t, host)); return None
-            url = self.queues[host].pop(0)
-            self.next_ok[host] = time.time() + delay     # kept even when the queue is now empty
+            if t > time.monotonic(): heapq.heappush(self.ready, (t, host)); return None
+            url = self.queues[host].popleft()
+            self.next_ok[host] = time.monotonic() + delay     # kept even when the queue is now empty
             if self.queues[host]: heapq.heappush(self.ready, (self.next_ok[host], host))
             return url
         return None

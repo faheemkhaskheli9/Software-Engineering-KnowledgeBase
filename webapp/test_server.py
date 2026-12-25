@@ -16,6 +16,8 @@ import unittest
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from server import wiki_index  # noqa: E402
 
 
 def free_port():
@@ -181,6 +183,17 @@ class ServerLinkAndGitTests(ServerCase):
         self.assertEqual(status, 200)
         self.assertEqual(sorted((h["path"], h["line"]) for h in hits), [("concepts/b.md", 1), ("docs/c.md", 1)])
         self.assertEqual(self.request("GET", "/api/backlinks?path=../a.md")[0], 404)
+
+    def test_backlinks_wiki_name_rules(self):
+        """Full path beats file name; for equal file names the first path wins; case and .md do not matter."""
+        for rel, text in (("same/a1/dup.md", "x\n"), ("same/a2/dup.md", "x\n"), ("dup2.md", "x\n"), ("same/dup2.md", "x\n"),
+                          ("same/links.md", "[[dup]]\n[[same/a2/DUP.md]]\n[[ Dup2 ]]\n[[same/dup2#part|label]]\n")):
+            self.request("POST", "/api/new", {"path": rel, "content": text}, {"X-KB-Token": self.token})
+        for rel, lines in (("same/a1/dup.md", [1]), ("same/a2/dup.md", [2]), ("dup2.md", [3]), ("same/dup2.md", [4])):
+            hits = self.request("GET", "/api/backlinks?path=" + rel)[1]
+            self.assertEqual([h["line"] for h in hits], lines, rel)
+        self.assertEqual(wiki_index(["s/a.md", "a.md"])["a"], "a.md")
+        self.assertEqual(wiki_index(["A.md", "a.md"])["a"], "A.md")
 
     def test_changes_and_diff(self):
         git = shutil.which("git")

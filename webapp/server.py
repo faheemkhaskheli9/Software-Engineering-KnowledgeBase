@@ -125,18 +125,18 @@ WIKI = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 MDLINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)\s]*)?(?:\s+\"[^)]*\")?\)")
 
 
-def wiki_target(name, paths):
-    """Same rule as the browser: full path without .md first, then file name alone."""
-    n = name.strip().lower()
-    n = n[:-3] if n.endswith(".md") else n
-    key = lambda p: p.lower()[:-3] if p.lower().endswith(".md") else p.lower()
+def wiki_key(name):
+    return name.lower().removesuffix(".md")
+
+
+def wiki_index(paths):
+    """{link name: path}. Same rule as the browser: full path without .md first, then file name alone."""
+    full, base = {}, {}
     for p in paths:
-        if key(p) == n:
-            return p
-    for p in paths:
-        if key(p).rsplit("/", 1)[-1] == n:
-            return p
-    return None
+        key = wiki_key(p)
+        full.setdefault(key, p)
+        base.setdefault(key.rsplit("/", 1)[-1], p)
+    return {**base, **full}
 
 
 def link_target(base, href):
@@ -159,6 +159,7 @@ def backlinks(rel, limit=200):
     """Markdown files that link to `rel` by [[wiki-link]] or relative link, one hit per line."""
     from urllib.parse import unquote
     paths = [f["path"] for f in walk()]
+    index = wiki_index(paths)  # built once: a scan of all paths per link is slow
     hits = []
     for p in paths:
         if p == rel or not p.lower().endswith(".md"):
@@ -168,7 +169,7 @@ def backlinks(rel, limit=200):
         except (ValueError, UnicodeDecodeError, OSError):
             continue
         for n, line in enumerate(text.splitlines(), 1):
-            if any(wiki_target(m, paths) == rel for m in WIKI.findall(line)) or \
+            if any(index.get(wiki_key(m.strip())) == rel for m in WIKI.findall(line)) or \
                any(link_target(p, unquote(h)) == rel for h in MDLINK.findall(line)):
                 hits.append({"path": p, "line": n, "text": line.strip()[:200]})
                 if len(hits) >= limit:
