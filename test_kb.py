@@ -8,6 +8,7 @@ not as a claim about quality. To measure quality, have someone who has not seen
 this file write new questions.
 """
 import json
+import subprocess
 import sys
 from datetime import date, timedelta
 
@@ -42,4 +43,10 @@ if __name__ == "__main__":
     assert all(r["text"] and r["sources"] for r in recs)
     future = records(date.today() + timedelta(days=3650))
     assert all(r["stale"] for r in future), "old records must be reported stale"
+    # A reader that stops early (`kb.py export | head`) must not cause a traceback.
+    with subprocess.Popen([sys.executable, str(ROOT / "kb.py"), "export"], stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE) as p:
+        p.stdout.readline()
+        p.stdout.close()
+        assert p.stderr.read() == b"", "kb.py export printed an error when its reader stopped"
     print(f"kb self-test: {len(recs)} records, unique ids, stale records flagged")
