@@ -120,6 +120,7 @@ CREATE POLICY tenant_isolation ON invoices
 - [[data-warehousing-and-olap]] - star schemas are a different modelling approach for analytics
 - [[strings-and-text-encoding]] - column charsets, collations and Unicode normalization of keys
 - [[audit-logs-and-temporal-data]] - history tables, as-of queries, soft deletes and tamper-evident audit trails.
+- [[dates-times-and-time-zones]] - instant, local date or local time plus zone
 
 ## References
 - Kleppmann, Designing Data-Intensive Applications, chapter 2.

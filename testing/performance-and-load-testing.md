@@ -158,6 +158,7 @@ Keep every run's config, commit hash and results so comparisons are valid.
 - [[rate-limiting]] - verify limits protect the system under overload.
 - [[back-of-envelope-estimation]] - sanity-check expected load before testing.
 - [[browser-rendering-and-core-web-vitals]] - user-side page metrics (LCP, INP, CLS) at p75, field vs lab.
+- [[profiling-and-benchmarking]] - finding the hot code once a load test shows a limit
 
 ## References
 - Locust and Grafana k6 documentation.

@@ -53,6 +53,10 @@ Read the tables by category. Each row: situation, then topics to read.
 | Swap algorithms, wrap a third-party SDK, add retries or caching around calls | [[design-patterns-gof]], [[dependency-injection]] |
 | Shared internal package: change signatures without breaking callers | [[library-api-design]], [[api-versioning-and-evolution]] |
 | Where to run it: VMs, containers, Kubernetes, functions or PaaS | [[choosing-a-compute-platform]], [[serverless-architecture]], [[kubernetes-basics]] |
+| Phone app that works offline and ships through app stores | [[mobile-app-architecture]], [[offline-first-and-service-workers]] |
+| Users write their own formulas or rules | [[compilers-and-interpreters]] |
+| Reuse native code in the browser, or run untrusted plug-ins | [[webassembly]] |
+| Every team builds its own buttons; dark mode or a second brand | [[design-systems-and-component-libraries]] |
 
 ### Data
 | Situation | Read |
@@ -75,6 +79,7 @@ Read the tables by category. Each row: situation, then topics to read.
 | User uploads: validate, process, serve public or private files | [[choosing-file-and-media-storage]], [[blob-object-storage]], [[cdn-and-edge]] |
 | The database ignores an index, or a query suddenly got slow; read an EXPLAIN plan | [[query-optimization-and-explain]], [[database-indexing]] |
 | Analytics tables as Parquet files on object storage, shared by several query engines, with updates and deletes | [[lakehouse-and-table-formats]], [[data-warehousing-and-olap]] |
+| Appointments, recurring events, local days and clock changes | [[dates-times-and-time-zones]] |
 
 ### APIs
 | Situation | Read |
@@ -113,6 +118,8 @@ Read the tables by category. Each row: situation, then topics to read.
 | Server falls over with many idle connections; threads vs event loop | [[processes-threads-and-io-models]], [[concurrency-and-parallelism]] |
 | Several teams block each other releasing one web app; split a frontend | [[micro-frontends]], [[monorepo-vs-polyrepo]] |
 | Change DNS or move a domain without downtime; some users still reach the old server | [[dns]], [[cdn-and-edge]] |
+| Process killed or swapping, memory numbers do not add up | [[virtual-memory-and-paging]], [[memory-and-performance]] |
+| CPU is high and nobody knows which code causes it | [[profiling-and-benchmarking]] |
 
 ### Distributed systems and reliability
 | Situation | Read |
@@ -156,6 +163,7 @@ Read the tables by category. Each row: situation, then topics to read.
 | User can open another customer's record by changing an id; review an API before launch | [[api-security]], [[authorization-models]], [[owasp-top-10]] |
 | Passwordless login with fingerprint, face or security key | [[passkeys-and-webauthn]], [[authentication-and-sessions]] |
 | Replace the VPN; internal services trust anything on the network | [[zero-trust-architecture]], [[authorization-models]], [[api-gateway-and-service-mesh]] |
+| Patterns or long strings from users hang a regex | [[regular-expressions]] |
 
 ### Testing and practices
 | Situation | Read |

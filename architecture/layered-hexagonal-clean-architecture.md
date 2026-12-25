@@ -146,6 +146,7 @@ src/shop/
 - [[coupling-cohesion-and-design-principles]] - the underlying forces this structure manages.
 - [[cqrs-and-event-sourcing]] - often layered on top of a hexagonal core.
 - [[monolith-vs-microservices]] - a modular monolith applies these rules per module.
+- [[mobile-app-architecture]] - layers applied to phone apps
 
 ## References
 - Alistair Cockburn, "Hexagonal architecture".

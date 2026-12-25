@@ -161,6 +161,7 @@ enumerate all?         -> backtracking + pruning
 - [[property-based-and-fuzz-testing]] - checking an optimized algorithm against a brute-force oracle
 - [[consistent-hashing]] - a pattern combining hashing and binary search on a ring
 - [[graph-algorithms]] - the full graph toolkit: topological sort, union-find, Bellman-Ford, MST, SCC
+- [[compilers-and-interpreters]] - recursion and stacks applied to parsing
 
 ## References
 - CLRS, "Introduction to Algorithms", 4th ed.

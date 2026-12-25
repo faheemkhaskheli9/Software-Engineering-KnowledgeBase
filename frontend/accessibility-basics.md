@@ -148,6 +148,7 @@ A practical testing loop:
 - [[authentication-and-sessions]] - WCAG 2.2 SC 3.3.8 on cognitive-function tests in login flows.
 - [[snapshot-and-golden-testing]] - accessibility-tree snapshots as a regression check.
 - [[end-to-end-and-ui-testing]] - browser tests for critical journeys.
+- [[design-systems-and-component-libraries]] - fix accessible behaviour once, in shared components
 
 ## References
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2, including the glossary definitions of relative luminance and contrast ratio: https://www.w3.org/TR/WCAG22/

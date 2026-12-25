@@ -65,8 +65,15 @@
  {"q": "best way to negotiate rent with my landlord", "expect": []},
  {"q": "my bike's rear derailleur skips when shifting to the smallest cog", "expect": []},
  {"q": "what's a good beginner strength workout, three days a week", "expect": []},
- {"q": "compile our C++ image filter to webassembly and call it from a browser page", "expect": []},
+ {"q": "compile our C++ image filter to webassembly and call it from a browser page", "expect": ["webassembly"]},
  {"q": "ldap bind against active directory fails with invalid credentials 52e", "expect": []},
  {"q": "react native build fails in xcode with pod install error", "expect": []},
- {"q": "how to cut gas usage in a solidity contract that loops over an array", "expect": []}
+ {"q": "how to cut gas usage in a solidity contract that loops over an array", "expect": []},
+ {"q": "kernel oom killer ends our process though the host still has free memory", "expect": ["virtual-memory-and-paging", "containers-and-docker", "memory-and-performance"]},
+ {"q": "let users type a pricing formula and evaluate it safely without eval", "expect": ["compilers-and-interpreters"]},
+ {"q": "a regex on user input hangs the server at 100% cpu", "expect": ["regular-expressions"]},
+ {"q": "weekly meeting shifted by one hour after daylight saving time started", "expect": ["dates-times-and-time-zones"]},
+ {"q": "how do I read a flame graph", "expect": ["profiling-and-benchmarking"]},
+ {"q": "add dark mode with design tokens to a shared component library", "expect": ["design-systems-and-component-libraries"]},
+ {"q": "android app must work offline and sync notes later", "expect": ["mobile-app-architecture", "offline-first-and-service-workers"]}
 ]

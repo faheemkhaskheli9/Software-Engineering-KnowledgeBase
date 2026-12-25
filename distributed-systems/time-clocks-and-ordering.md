@@ -112,6 +112,7 @@ Choosing a mechanism:
 - [[observability-logs-metrics-traces]] - trace IDs and span ordering across services
 - [[failure-modes-and-fallacies]] - why you cannot distinguish a slow node from a dead one
 - [[internationalization-and-localization]] - storing UTC plus IANA zones and DST-correct display
+- [[dates-times-and-time-zones]] - calendars, zones and daylight saving, as opposed to clock skew
 
 ## References
 - Lamport, Time, Clocks, and the Ordering of Events (CACM 1978).

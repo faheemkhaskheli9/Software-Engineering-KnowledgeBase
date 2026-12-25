@@ -140,6 +140,7 @@ print("child exit code:", r.returncode, "- parent still running")
 - [[cpu-caches-and-memory-hierarchy]] - why context switches and cross-core sharing are expensive
 - [[memory-and-performance]] - profiling whether time is spent waiting or computing
 - [[realtime-websockets-sse]] - the workload that most needs an event-loop server
+- [[virtual-memory-and-paging]] - what fork shares and when it is copied
 
 ## References
 - Arpaci-Dusseau, "Operating Systems: Three Easy Pieces" (processes, threads, scheduling, concurrency)
