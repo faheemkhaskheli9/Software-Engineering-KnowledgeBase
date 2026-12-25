@@ -10,6 +10,7 @@ use_cases:
   - choose between scaling up and scaling out for a database or API tier
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10", "kubernetes >=1.23"]
 sources:
   - https://sre.google/sre-book/software-engineering-in-sre/
   - https://sre.google/workbook/managing-load/

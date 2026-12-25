@@ -10,6 +10,7 @@ use_cases:
   - "record a correction to past data without losing what we believed at the time"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10"]
 sources:
   - https://martinfowler.com/eaaDev/AuditLog.html
   - https://martinfowler.com/articles/bitemporal-history.html

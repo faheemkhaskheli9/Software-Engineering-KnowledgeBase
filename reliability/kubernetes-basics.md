@@ -10,6 +10,7 @@ use_cases:
   - decide whether a small project really needs Kubernetes
 status: stable
 last_verified: 2026-12-24
+applies_to: ["kubernetes >=1.23"]
 sources:
   - https://kubernetes.io/docs/concepts/overview/
   - https://kubernetes.io/docs/concepts/workloads/

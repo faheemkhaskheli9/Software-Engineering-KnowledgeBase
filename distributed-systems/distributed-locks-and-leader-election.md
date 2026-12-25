@@ -10,6 +10,7 @@ use_cases:
   - "use a Postgres advisory lock instead of adding a coordination service"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10", "redis >=2.6.12"]
 sources:
   - https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
   - http://antirez.com/news/101

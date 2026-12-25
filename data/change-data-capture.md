@@ -10,6 +10,7 @@ use_cases:
   - "replicate a monolith's table into a new service's database during a migration"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10", "postgresql >=13"]
 sources:
   - https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/
   - https://debezium.io/documentation/reference/stable/index.html

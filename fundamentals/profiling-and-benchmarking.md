@@ -10,11 +10,12 @@ use_cases:
   - "choose between a sampling profiler, a tracing profiler and distributed tracing"
 status: draft
 last_verified: 2026-12-25
+applies_to: ["python >=3.10"]
 sources:
   - https://queue.acm.org/detail.cfm?id=2927301
   - https://brendangregg.com/Slides/ACMApplicative2016_SystemMethodology.pdf
   - https://www.brendangregg.com/overview.html
-  - https://docs.python.org/id/3.15/library/profiling.sampling.html
+  - https://docs.python.org/3.15/library/profiling.sampling.html
   - "Systems Performance (Brendan Gregg), 2nd ed., chapters 2, 6 and 12"
 ---
 
@@ -165,5 +166,5 @@ python -m profiling.sampling attach <pid>
 ## References
 - Brendan Gregg, The Flame Graph, ACM Queue: https://queue.acm.org/detail.cfm?id=2927301
 - Brendan Gregg, System Methodology (USE method): https://brendangregg.com/Slides/ACMApplicative2016_SystemMethodology.pdf
-- Python `profiling.sampling`: https://docs.python.org/id/3.15/library/profiling.sampling.html
+- Python `profiling.sampling`: https://docs.python.org/3.15/library/profiling.sampling.html
 - Brendan Gregg, *Systems Performance*, 2nd ed.

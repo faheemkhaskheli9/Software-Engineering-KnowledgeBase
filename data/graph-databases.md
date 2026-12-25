@@ -9,6 +9,7 @@ use_cases:
   - "model an org chart, bill of materials or permission hierarchy of unknown depth"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10"]
 sources:
   - "Ian Robinson, Jim Webber, Emil Eifrem, Graph Databases, 2nd ed. (O'Reilly, 2015), ch. 6 'Graph Database Internals'"
   - https://neo4j.com/docs/getting-started/graph-database/

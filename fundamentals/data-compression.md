@@ -10,6 +10,7 @@ use_cases:
   - "cut storage and egress cost for large text or columnar data"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10"]
 sources:
   - https://www.rfc-editor.org/rfc/rfc1951
   - https://www.rfc-editor.org/rfc/rfc1952

@@ -9,6 +9,7 @@ use_cases:
   - "reduce write overhead caused by too many indexes"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["postgresql >=11"]
 sources:
   - https://use-the-index-luke.com/
   - https://www.postgresql.org/docs/current/indexes.html

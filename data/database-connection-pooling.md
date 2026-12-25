@@ -10,6 +10,7 @@ use_cases:
   - "serverless functions open a new database connection on every invocation"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10", "sqlalchemy >=2.0"]
 sources:
   - https://docs.sqlalchemy.org/en/20/core/pooling.html
   - https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing

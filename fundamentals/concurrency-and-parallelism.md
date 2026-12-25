@@ -10,6 +10,7 @@ use_cases:
   - "avoid deadlocks when two jobs need the same pair of resources"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10"]
 sources:
   - "https://docs.python.org/3/library/concurrent.futures.html"
   - "https://docs.python.org/3/library/asyncio.html"

@@ -126,6 +126,11 @@ def search(query, recs, limit=5):
     return sorted(hits, key=lambda h: (-h[0], h[2]["path"]))[:limit]
 
 
+def versions(r):
+    """', for postgresql >=18' when the topic states which versions it was checked for, else ''."""
+    return f", for {'; '.join(r['applies_to'])}" if r["applies_to"] else ""
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -150,7 +155,7 @@ def main(argv=None):
                 print(json.dumps({"match": match, "score": round(score, 2), "coverage": round(coverage, 2), **r}, ensure_ascii=False))
             else:
                 print(f"{'WEAK ' if match == 'weak' else ''}{r['path']}#{r['anchor']}  (line {r['line']})\n  {r['title']} > {r['section']}"
-                      f"  [{r['status']}, verified {r['last_verified']}{', STALE' if r['stale'] else ''}]"
+                      f"  [{r['status']}, verified {r['last_verified']}{', STALE' if r['stale'] else ''}{versions(r)}]"
                       f"\n  Use when: {r['use_cases'][0]}")
         if not hits:
             print("no topic covers this query", file=sys.stderr)
@@ -165,7 +170,7 @@ def main(argv=None):
         if not found:
             print(f"no such topic or section: {args.topic} {args.section or ''}".rstrip(), file=sys.stderr)
             return 1
-        print(f"# {found[0]['title']} ({found[0]['path']}, verified {found[0]['last_verified']})")
+        print(f"# {found[0]['title']} ({found[0]['path']}, verified {found[0]['last_verified']}{versions(found[0])})")
         for r in found:
             print(f"\n## {r['section']}\n{r['text']}")
         return 0

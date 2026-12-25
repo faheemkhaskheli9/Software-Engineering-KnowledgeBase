@@ -9,6 +9,7 @@ use_cases:
   - "handle poison messages, retries and duplicates in consumers"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10"]
 sources:
   - https://kafka.apache.org/documentation/
   - https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/

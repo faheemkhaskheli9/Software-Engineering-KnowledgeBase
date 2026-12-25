@@ -22,6 +22,7 @@ import importlib.util
 import os
 import re
 import signal
+import site
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,9 @@ MEMORY = 4 * 2**30  # address space; generous because threads and numpy reserve 
 FILE_SIZE = 256 * 2**20
 SAFE_ENV = ("PATH", "SYSTEMROOT", "TEMP", "TMP", "LANG", "LC_ALL", "TZ")  # everything else is withheld
 BLOCK = re.compile(r"^```python([^\n]*)\n(.*?)^```", re.S | re.M)
+
+# The child runs with -I, which ignores per-user packages: do not count them as installed here either.
+sys.path[:] = [p for p in sys.path if p != site.getusersitepackages()]
 
 
 def blocks(path):

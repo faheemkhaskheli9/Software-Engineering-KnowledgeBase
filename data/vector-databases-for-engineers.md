@@ -9,6 +9,7 @@ use_cases:
   - "keep a vector index consistent with the source documents through updates and deletes"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10", "pgvector >=0.5.0"]
 sources:
   - https://github.com/pgvector/pgvector
   - https://www.postgresql.org/about/news/pgvector-082-released-3245
