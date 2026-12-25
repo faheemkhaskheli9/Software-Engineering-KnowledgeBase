@@ -12,6 +12,7 @@ can look things up before they build.
 - **Design practice:** [case-studies/](case-studies/) holds worked system designs.
 - **Browse and edit locally:** `python3 webapp/server.py --open` ([guide](webapp/README.md)).
 - **For agents:** [AGENTS.md](AGENTS.md) explains how to consult and extend the base.
+- **Evidence:** the [retrieval pilot](docs/pilot/README.md) compares section search with reading whole files.
 
 ## ChatGPT knowledge-base integration
 

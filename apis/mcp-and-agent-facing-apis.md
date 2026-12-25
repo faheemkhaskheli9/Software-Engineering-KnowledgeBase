@@ -7,9 +7,9 @@ use_cases:
   - "build an MCP server for a product and decide which tools it should have"
   - "an agent keeps calling our API wrongly or gets huge responses"
   - "let AI agents act for a user without giving them too much power"
-applies_to: ["mcp >=2026-07-28"]
 status: stable
 last_verified: 2026-12-24
+applies_to: ["mcp >=2026-07-28", "python >=3.10"]
 sources:
   - https://modelcontextprotocol.io/specification/2026-07-28/changelog
   - https://modelcontextprotocol.io/specification/2026-07-28/server/tools

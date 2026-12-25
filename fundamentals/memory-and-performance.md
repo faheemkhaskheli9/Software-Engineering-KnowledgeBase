@@ -10,6 +10,7 @@ use_cases:
   - "explain p99 latency spikes that averages do not show"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10"]
 sources:
   - "Systems Performance, Brendan Gregg, 2nd ed."
   - "https://docs.python.org/3/library/profile.html"

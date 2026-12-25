@@ -9,6 +9,7 @@ use_cases:
   - "roll out a schema change across several service versions safely"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["postgresql >=12"]
 sources:
   - https://alembic.sqlalchemy.org/en/latest/
   - https://documentation.red-gate.com/flyway

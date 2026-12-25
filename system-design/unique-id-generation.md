@@ -9,6 +9,7 @@ use_cases:
   - "avoid leaking record counts or enabling ID enumeration in public URLs"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10", "postgresql >=10"]
 sources:
   - https://www.rfc-editor.org/rfc/rfc9562
   - https://github.com/twitter-archive/snowflake/tree/snowflake-2010

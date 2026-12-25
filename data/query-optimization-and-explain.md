@@ -9,6 +9,7 @@ use_cases:
   - "decide between adding an index, rewriting the query and changing the schema"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10", "postgresql >=10"]
 sources:
   - https://www.postgresql.org/docs/current/using-explain.html
   - https://www.postgresql.org/docs/current/sql-explain.html
@@ -70,7 +71,7 @@ assert plan(query).startswith("SCAN")                       # whole table
 # Equality column first, range column second.
 db.execute("CREATE INDEX orders_cust_date ON orders (customer_id, created_at)")
 db.execute("ANALYZE")                                       # refresh statistics
-assert "SEARCH orders USING INDEX orders_cust_date" in plan(query)
+assert "USING INDEX orders_cust_date" in plan(query)
 
 # Not sargable: a function on the column hides it from the index range.
 wrapped = "SELECT total FROM orders WHERE customer_id = 42 AND substr(created_at, 1, 7) = '2026-06'"

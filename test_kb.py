@@ -43,6 +43,10 @@ if __name__ == "__main__":
     assert all(r["text"] and r["sources"] for r in recs)
     future = records(date.today() + timedelta(days=3650))
     assert all(r["stale"] for r in future), "old records must be reported stale"
+    limited = next(r for r in recs if r["applies_to"])
+    shown = subprocess.run([sys.executable, str(ROOT / "kb.py"), "read", limited["topic"], limited["anchor"]],
+                           capture_output=True, text=True, encoding="utf-8", check=True).stdout.splitlines()[0]
+    assert all(a in shown for a in limited["applies_to"]), "read must show the versions a topic is for"
     # A reader that stops early (`kb.py export | head`) must not cause a traceback.
     with subprocess.Popen([sys.executable, str(ROOT / "kb.py"), "export"], stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE) as p:

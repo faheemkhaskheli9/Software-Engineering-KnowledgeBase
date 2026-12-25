@@ -45,6 +45,8 @@ To load the base into a retrieval system: `python kb.py export > kb.jsonl`
 (one record per section with id, path, anchor, sources, license, content hash,
 `fresh_until` and `stale`; `--trusted` keeps only reviewed, non-stale topics).
 `applies_to: null` means that compatibility is unknown, not that any version works.
+Versions outside `applies_to` are unchecked: tell the user instead of assuming the advice holds.
+`search` and `read` print it as `for postgresql >=11`.
 
 A person browsing or editing by hand uses the local web app: `python3 webapp/server.py --open`
 (guide: `webapp/README.md`). Its shared files are kept identical across the sibling bases; change them
@@ -125,8 +127,12 @@ Open improvement tasks for this base are GitHub issues labelled `kb-improvement`
 
 9. Renaming a topic: add `id: <old-file-name>` to its frontmatter. Old
    `[[links]]` and `kb.py read` keep working, and exported ids stay the same.
-10. Optional `applies_to: ["postgresql >=18", "python >=3.12,<4"]` when the
-    advice is only right for certain versions, in that ecosystem's own version syntax.
+10. Optional `applies_to: ["postgresql >=18", "python >=3.12,<4"]`: the versions the
+    topic's code and version-specific advice were checked for, in that ecosystem's own
+    version syntax. Take the bound from release notes or a test run, never from memory;
+    leave a technology out when its bound is unknown. A feature that needs a newer
+    version than the bound is labelled in the text. Running the code only proves that it
+    runs: whether the advice is right is what `status: stable` (a second reader) says.
 11. After adding a topic, add a question a user might ask to `search_eval.json`.
 
 Before every commit, run the same offline checks CI runs, then commit any

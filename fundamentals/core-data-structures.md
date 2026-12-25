@@ -10,6 +10,7 @@ use_cases:
   - "model dependencies between build steps and find a valid execution order"
 status: stable
 last_verified: 2026-12-24
+applies_to: ["python >=3.10"]
 sources:
   - "Introduction to Algorithms (CLRS), Cormen et al."
   - "Designing Data-Intensive Applications, Martin Kleppmann, chapter 3 (storage structures; chapter 4 in the 2nd ed.)"

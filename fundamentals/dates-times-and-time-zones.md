@@ -10,6 +10,7 @@ use_cases:
   - "add one month to 31 January and get a predictable billing date"
 status: draft
 last_verified: 2026-12-25
+applies_to: ["python >=3.10"]
 sources:
   - https://www.rfc-editor.org/info/rfc9557
   - https://datatracker.ietf.org/doc/html/rfc9557
