@@ -63,6 +63,7 @@ For cross-domain ChatGPT tasks use the [shared KB router](https://github.com/fah
 | Security reviews, security controls, incidents, secure SDLC, AI/LLM threats | [Cyber Security Knowledge Base](https://github.com/faheemkhaskheli9/Cyber-Security-Knowledge-Base) (start with `README.md` topic index) |
 | Medical and healthcare AI, medication/clinical accuracy and safety | [Medical Knowledge Base](https://github.com/faheemkhaskheli9/Medical-Knowledge-Base) (start with `AGENTS.md` and `KB-INDEX.md`; verify current clinical primary sources) |
 | Game design: core loops, balance, difficulty, progression, economies, game feel, level design, playtesting | [Game Design Knowledge Base](https://github.com/faheemkhaskheli9/Game-Design-KnowledgeBase) (run `python search.py "<problem>"` there, or start at its `INDEX.md`) |
+| Chemical science, molecular identity, scientific units and measurement uncertainty | [Chemistry Knowledge Base](https://github.com/faheemkhaskheli9/Chemistry-Knowledge-Base) (start at its `INDEX.md`) |
 
 An LLM feature usually needs both: the AI KB for the model side, this base
 for the system around it. Topics that border AI work end their `## Related`
@@ -183,3 +184,7 @@ link does not.
 | `practices/` | Requirements and design docs, debugging, git workflows, code review, ADRs, tech debt, estimation, docs, AI-assisted development |
 | `case-studies/` | Worked designs: URL shortener, chat, feed, payments, ... |
 | `scenarios/` | Problem -> recommended approach, linking the files above |
+
+## Chemistry and scientific data
+
+For scientific data platforms, keep chemical identity, units, method, conditions, uncertainty, source and retrieval time as explicit fields. Validate conversions dimensionally, preserve raw measurements, distinguish measured from predicted values, and version transformations. The chemistry KB informs semantics; this KB owns architecture and test design.
