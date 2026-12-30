@@ -1,3 +1,5 @@
+> **Knowledge base consolidation:** The active destination for this domain is [Computer-Science-Knowledge-Base/software-engineering](https://github.com/faheemkhaskheli9/Computer-Science-Knowledge-Base/tree/main/software-engineering). This repository is retained for historical commits, branches, issues and pull requests. Use the destination for new knowledge contributions.
+
 # Software Engineering Knowledge Base
 
 A reference on software engineering and system design, written as plain
