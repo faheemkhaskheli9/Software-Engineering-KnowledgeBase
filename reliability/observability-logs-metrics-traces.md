@@ -8,8 +8,8 @@ use_cases:
   - set up dashboards and alerts that page on user impact instead of CPU noise
   - instrument a Python service with OpenTelemetry and export to a collector
   - stop a metrics bill or Prometheus server from blowing up because of label cardinality
-status: stable
-last_verified: 2026-12-24
+status: draft
+last_verified: 2026-12-31
 sources:
   - https://sre.google/sre-book/monitoring-distributed-systems/
   - https://opentelemetry.io/docs/concepts/signals/
@@ -20,6 +20,8 @@ sources:
   - https://prometheus.io/docs/practices/instrumentation/
   - https://www.w3.org/TR/trace-context/
   - Observability Engineering (Majors, Fong-Jones, Miranda), O'Reilly
+  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/invoke-agent.md
+  - https://github.com/open-telemetry/semantic-conventions-genai/blob/main/model/gen-ai/spans.yaml
 ---
 
 # Observability - logs, metrics, traces
@@ -121,6 +123,57 @@ Prometheus-style alert on a symptom, not a cause:
     runbook: "https://wiki.example.com/runbooks/high-error-ratio"
 ```
 
+### Agent workflow observability
+
+Instrument a logical workflow separately from its attempts: planner/model
+call, validated tool invocation, waiting for approval, effect dispatch and
+reconciliation. Add span links or propagate context across queues and
+resumption boundaries; for fan-in, a span link can represent each causal
+input without inventing a single parent. Record a durable operation ID for
+authorized incident investigation, not as a metric dimension. Trace sampling
+must not be the only audit trail for sensitive effects.
+
+OpenTelemetry's GenAI semantic conventions describe agent invocation spans
+and inference/tool-call counts. These conventions are under development;
+pin the convention/schema version used by instrumentation and dashboards.
+Do not assume all SDKs emit these fields or that experimental names are stable.
+Keep prompt and tool payload capture disabled by default; allowlisted metadata
+and secure, separately governed evidence storage are safer than raw logging.
+
+Use bounded labels such as operation class, outcome and deployment version
+(with a bounded active set). Count logical completion and retry attempts
+separately. Measure end-to-end time including waits, queue age, tool failure
+ratio, budget exhaustion, approval latency and unresolved external outcomes.
+A model returning HTTP 200 is not proof of task success: evaluate the confirmed
+business outcome independently.
+
+This small standalone test demonstrates an allowlist boundary. Production
+implementations also need schema validation, retention, access controls and
+exporter-side filtering.
+
+```python
+def safe_agent_metric_labels(event):
+    allowed = {"plan", "tool", "approval", "effect", "reconcile"}
+    outcomes = {"ok", "error", "timeout", "denied", "unknown"}
+    return {
+        "operation": event.get("operation") if event.get("operation") in allowed else "other",
+        "outcome": event.get("outcome") if event.get("outcome") in outcomes else "unknown",
+    }
+
+labels = safe_agent_metric_labels({
+    "operation": "tool", "outcome": "timeout",
+    "tenant_id": "customer-42", "prompt": "private input", "trace_id": "unique",
+})
+assert labels == {"operation": "tool", "outcome": "timeout"}
+assert safe_agent_metric_labels({"operation": "custom-tool-219", "outcome": "arbitrary"}) == {
+    "operation": "other", "outcome": "unknown"}
+```
+
+Release gate: simulate a lost acknowledgement and verify that two attempts
+correlate to one logical operation, the confirmed outcome is counted once,
+the unknown-outcome alert is actionable, and no sensitive text or unbounded
+identifier appears in metrics. Verify trace links on asynchronous handoffs.
+
 ## Trade-offs
 - **Logs vs metrics for the same fact**: logs are rich but costly to store and query at volume; metrics are cheap but lose detail. Count with metrics, explain with logs.
 - **Trace sampling**: head sampling (decide at the start) is cheap but may drop the interesting slow/error traces; tail sampling (decide after the trace completes, in the Collector) keeps errors and outliers but needs memory and sticky routing.
@@ -153,6 +206,8 @@ Prometheus-style alert on a symptom, not a cause:
 - See also (AI KB): [LLM observability](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/llm-observability.md) - tracing prompts, tokens, cost and quality of LLM calls.
 
 ## References
+- OpenTelemetry GenAI agent conventions (development status): https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/invoke-agent.md
+- OpenTelemetry GenAI span schema: https://github.com/open-telemetry/semantic-conventions-genai/blob/main/model/gen-ai/spans.yaml
 - Google SRE Book, ch. 6 "Monitoring Distributed Systems": https://sre.google/sre-book/monitoring-distributed-systems/
 - OpenTelemetry signals and concepts: https://opentelemetry.io/docs/concepts/signals/
 - OpenTelemetry profiles public alpha: https://opentelemetry.io/blog/2026/profiles-alpha

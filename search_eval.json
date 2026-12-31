@@ -92,5 +92,8 @@
  {"q": "erasure coding or three replicas for a storage cluster", "expect": ["design-object-storage"]},
  {"q": "run code submitted by users safely in a sandbox", "expect": ["design-online-judge"]},
  {"q": "players complain about lag and shots that do not register", "expect": ["design-multiplayer-game-backend"]},
- {"q": "we sold more items than we had in stock", "expect": ["design-ecommerce-checkout-inventory"]}
+ {"q": "we sold more items than we had in stock", "expect": ["design-ecommerce-checkout-inventory"]},
+ {"q": "durable execution agent replay recorded decision lost acknowledgement", "expect": ["durable-execution-and-workflow-engines"]},
+ {"q": "transactional outbox consumer crash duplicate delivery CDC", "expect": ["event-driven-architecture"]},
+ {"q": "agent workflow observability trace links bounded metric labels", "expect": ["observability-logs-metrics-traces"]}
 ]

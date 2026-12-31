@@ -8,8 +8,8 @@ use_cases:
   - "replace a tangle of queues, status columns and retry cron jobs with one readable workflow"
   - "choose between a hand-written job table, a saga orchestrator and a workflow engine such as Temporal or Step Functions"
   - "deploy a new version of workflow code while old runs are still in flight"
-status: stable
-last_verified: 2026-12-24
+status: draft
+last_verified: 2026-12-31
 sources:
   - https://docs.temporal.io/workflows
   - https://docs.temporal.io/activities
@@ -19,6 +19,9 @@ sources:
   - https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html
   - https://learn.microsoft.com/en-us/azure/azure-functions/durable/durable-functions-code-constraints
   - "Hector Garcia-Molina and Kenneth Salem, Sagas, SIGMOD 1987"
+  - https://docs.temporal.io/ai
+  - https://temporal.io/blog/durable-execution-means-deciding-what-survives-failure
+  - https://temporal.io/blog/the-durable-execution-behind-always-on-agents
 ---
 
 # Durable execution and workflow engines
@@ -267,6 +270,85 @@ class Fulfil:
         return await workflow.execute_activity("ship", order, **opts)
 ```
 
+### AI-native durable execution
+
+Treat a model call as an activity, never as deterministic orchestration code.
+Persist its selected action, tool arguments (or encrypted reference), model
+and policy versions, and validation outcome before executing that action.
+Replay consumes the recorded decision; it must not sample a fresh one. A
+failed call with no recorded result may still be billed or resampled, so
+durable execution alone does not guarantee deterministic model output.
+
+Separate a **planning/control plane** from an **effect plane**. The planner
+proposes; deterministic code checks the schema, tenant authorization, budget,
+deadline and policy. High-impact effects require approval of the exact
+immutable intent, not approval of a vague plan. Scope operation keys to tenant
+and logical action; a retry must not silently change the payload. Recheck
+authorization and approval expiry immediately before execution. Atomically
+reserve budget before admitting parallel calls, reconcile actual charges and
+stop or escalate on unknown outcomes. Do not blindly retry an ambiguous
+external write that lacks an idempotency key or status lookup.
+
+The following independent sketch models an approved immutable intent, a
+provider-side idempotency contract and a lost acknowledgement. Both stores
+are in memory for teaching; they represent separate durable stores in
+production, not a production workflow engine.
+
+```python
+import hashlib
+import json
+
+def intent_digest(tenant, action, arguments):
+    body = json.dumps([tenant, action, arguments], sort_keys=True,
+                      separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(body.encode()).hexdigest()
+
+class MockEffectProvider:
+    def __init__(self):
+        self.effects = {}
+
+    def execute(self, key, digest):
+        if key in self.effects and self.effects[key] != digest:
+            raise ValueError("idempotency key reused for a different intent")
+        self.effects[key] = digest
+        return "accepted"
+
+def publish_intent(provider, key, recorded_digest, approved_digest,
+                   proposed_digest, authorized, lose_ack=False):
+    if not authorized or not (recorded_digest == approved_digest == proposed_digest):
+        raise PermissionError("unapproved or modified intent")
+    receipt = provider.execute(key, recorded_digest)
+    if lose_ack:
+        raise TimeoutError("provider may have committed")
+    return receipt
+
+provider = MockEffectProvider()
+key = ("tenant-A", "workflow-42:action-1")
+digest = intent_digest("tenant-A", "send_notice", {"recipient": "customer-A"})
+try:
+    publish_intent(provider, key, digest, digest, digest, True, lose_ack=True)
+except TimeoutError:
+    pass
+assert publish_intent(provider, key, digest, digest, digest, True) == "accepted"
+assert len(provider.effects) == 1
+changed = intent_digest("tenant-A", "send_notice", {"recipient": "customer-B"})
+for proposal, allowed in [(changed, True), (digest, False)]:
+    try:
+        publish_intent(provider, key, digest, digest, proposal, allowed)
+    except PermissionError:
+        pass
+    else:
+        raise AssertionError("unsafe effect admitted")
+assert len(provider.effects) == 1
+```
+
+Release gates: replay saved histories against new orchestration code; inject a
+crash after provider commit and before acknowledgement, a duplicate approval,
+a revoked permission, and a budget race; assert no unapproved effects or
+unbounded retries. Track attempts separately from logical actions. A provider
+that does not honor the assumed idempotency contract needs reconciliation or
+human intervention rather than this retry strategy.
+
 ## Trade-offs
 - **Workflow engine vs hand-rolled state**: a job table plus a status column
   and a sweeper is transparent and transactional with your data, and enough
@@ -325,6 +407,9 @@ class Fulfil:
 - [[resilience-patterns]] - retries with backoff and timeouts, here declared per activity.
 
 ## References
+- Temporal AI documentation: https://docs.temporal.io/ai
+- Temporal engineering notes on replay and failure boundaries: https://temporal.io/blog/durable-execution-means-deciding-what-survives-failure
+- Temporal, durable execution for always-on agents (vendor engineering example): https://temporal.io/blog/the-durable-execution-behind-always-on-agents
 - Temporal documentation, "Workflows" (event history, replay, determinism, Continue-As-New): https://docs.temporal.io/workflows
 - Temporal documentation, "Activities" (retry policies, timeouts, idempotency): https://docs.temporal.io/activities
 - AWS Step Functions Developer Guide, "What is Step Functions?" (Standard vs Express workflows): https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html

@@ -80,7 +80,7 @@ Open improvement tasks for this base are GitHub issues labelled `kb-improvement`
    kebab-case filename.
 2. Fill in every section. Code must be minimal and runnable (Python unless the
    topic is language-specific).
-3. Cite sources (books, papers, official docs). Set `last_verified` to today.
+3. Search the web before every substantive topic update; prefer primary papers, official documentation and standards. Distinguish experimental features from stable contracts and include a minimal standalone simulation when useful. Cite sources (books, papers, official docs). Set `last_verified` to today.
    Do not invent numbers, benchmarks or limits; leave them out instead.
 4. Link a new topic from at least one existing topic's `## Related`, or agents
    following links never reach it.

@@ -7,14 +7,15 @@ use_cases:
   - "react to changes in one service from several others without synchronous calls"
   - "publish database changes reliably to a message broker without losing or duplicating them"
   - "decide between choreography and orchestration for a multi-step workflow"
-status: stable
-last_verified: 2026-12-24
+status: draft
+last_verified: 2026-12-31
 sources:
   - https://martinfowler.com/articles/201701-event-driven.html
   - https://microservices.io/patterns/data/transactional-outbox.html
   - https://www.enterpriseintegrationpatterns.com/
   - https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/
   - https://www.oreilly.com/library/view/building-event-driven-microservices/9781492057888/
+  - https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html
 ---
 
 # Event-driven architecture
@@ -54,43 +55,83 @@ When NOT:
 Transactional outbox with an idempotent consumer (SQLite for a runnable demo):
 
 ```python
-import json, sqlite3, uuid
+import json
+import sqlite3
 
 db = sqlite3.connect(":memory:")
 db.executescript("""
 create table orders(id text primary key, total int);
 create table outbox(id text primary key, topic text, payload text, sent int default 0);
-create table processed(event_id text primary key);   -- consumer dedup
+create table processed(event_id text primary key);
+create table totals(order_id text primary key, amount int);
 """)
 
-def place_order(order_id: str, total: int) -> None:
-    with db:                                           # ONE transaction
+def place_order(order_id, total):
+    with db:
         db.execute("insert into orders values (?,?)", (order_id, total))
         evt = {"type": "OrderPlaced", "order_id": order_id, "total": total}
         db.execute("insert into outbox(id,topic,payload) values (?,?,?)",
-                   (str(uuid.uuid4()), "orders", json.dumps(evt)))
+                   ("OrderPlaced:" + order_id, "orders", json.dumps(evt)))
 
-def relay(publish) -> None:                            # run in a loop / CDC in prod
+def relay(publish, lose_ack=False):
     rows = db.execute("select id, topic, payload from outbox where sent=0 order by rowid").fetchall()
     for event_id, topic, payload in rows:
-        publish(topic, event_id, payload)              # may be retried => duplicates
+        publish(topic, event_id, payload)
+        if lose_ack:
+            raise TimeoutError("published but not marked sent")
         with db:
             db.execute("update outbox set sent=1 where id=?", (event_id,))
 
-def consume(event_id: str, payload: str, handler) -> None:
-    with db:                                           # dedup row + handler's DB writes commit together
+def consume(event_id, payload, fail=False):
+    evt = json.loads(payload)
+    with db:
         cur = db.execute("insert into processed values (?) on conflict do nothing", (event_id,))
-        if cur.rowcount == 1:                          # 0 = already processed
-            handler(json.loads(payload))               # an exception here rolls the dedup row back
+        if cur.rowcount == 1:
+            db.execute("insert into totals values (?,?)", (evt["order_id"], evt["total"]))
+            if fail:
+                raise RuntimeError("crash before consumer transaction commits")
 
-if __name__ == "__main__":
-    seen = []
-    place_order("o1", 500)
-    relay(lambda t, i, p: (consume(i, p, seen.append), consume(i, p, seen.append)))  # duplicate delivery
-    print(seen)    # handled exactly once despite two deliveries
+place_order("o1", 500)
+publish = lambda topic, event_id, payload: consume(event_id, payload)
+try:
+    relay(lambda t, i, p: consume(i, p, fail=True))
+except RuntimeError:
+    pass
+assert db.execute("select count(*) from processed").fetchone()[0] == 0
+assert db.execute("select count(*) from totals").fetchone()[0] == 0
+try:
+    relay(publish, lose_ack=True)
+except TimeoutError:
+    pass
+relay(publish)  # duplicate delivery after lost relay acknowledgement
+assert db.execute("select * from totals").fetchall() == [("o1", 500)]
+assert db.execute("select sent from outbox").fetchone()[0] == 1
 ```
 
 Choreography vs orchestration quick guide: two or three steps with simple compensation, choreography; long workflows with branching, timeouts and visibility needs, orchestration (a state machine or workflow engine).
+
+### Event contracts for agent systems
+
+An agent's proposal is not a business fact. Publish domain events only after
+the authoritative state transition commits (e.g. ActionApproved, ActionApplied).
+Carry a unique event ID, tenant scope, aggregate ID and version, schema version,
+correlation/causation IDs and trace context. Never put raw prompts, credentials
+or sensitive tool outputs in a broadly subscribed event. Use access-controlled
+references if recipients need evidence.
+
+A CDC relay such as Debezium's outbox event router maps committed outbox rows
+into broker records. CDC removes the application-level dual write; it does
+not remove duplicate delivery, ordering constraints, or consumer retries.
+Partition by aggregate when order matters; check aggregate versions, detect
+gaps and reconcile before applying later versions to a projection.
+
+The example above uses one SQLite database to model separate transaction
+boundaries, not a broker or distributed database. Dedup and projection writes
+commit atomically, but external effects (email, payments) need a separate
+idempotency or reconciliation contract. Test crash-before-commit, duplicate
+delivery after commit, reordering, incompatible schemas and stalled consumers.
+Retain dedup keys for the entire possible redelivery/replay interval. Monitor
+oldest unpublished age, consumer lag and dead-letter growth.
 
 ## Trade-offs
 | Choice | Gains | Costs |
@@ -122,8 +163,10 @@ Choreography vs orchestration quick guide: two or three steps with simple compen
 - [[change-data-capture]] - row-level change streams from the database, and when to prefer domain events.
 - [[schema-evolution-and-serialization]] - evolving event schemas without breaking consumers.
 - [[asyncapi-and-event-contracts]] - writing the contract of each event down
+- [[durable-execution-and-workflow-engines]] - coordinating agent actions across failures.
 
 ## References
+- Debezium, Outbox Event Router (CDC configuration): https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html
 - Martin Fowler, "What do you mean by Event-Driven?" (martinfowler.com).
 - Chris Richardson, "Transactional outbox" (microservices.io).
 - Gregor Hohpe and Bobby Woolf, *Enterprise Integration Patterns*.
