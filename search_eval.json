@@ -95,5 +95,8 @@
  {"q": "we sold more items than we had in stock", "expect": ["design-ecommerce-checkout-inventory"]},
  {"q": "durable execution agent replay recorded decision lost acknowledgement", "expect": ["durable-execution-and-workflow-engines"]},
  {"q": "transactional outbox consumer crash duplicate delivery CDC", "expect": ["event-driven-architecture"]},
- {"q": "agent workflow observability trace links bounded metric labels", "expect": ["observability-logs-metrics-traces"]}
+ {"q": "agent workflow observability trace links bounded metric labels", "expect": ["observability-logs-metrics-traces"]},
+ {"q": "scalable AI inference architecture TTFT token capacity GPU continuous batching", "expect": ["scalable-ai-inference-architecture"]},
+ {"q": "GPU cluster scheduling fair admission gang quota MIG time slicing", "expect": ["gpu-cluster-scheduling"]},
+ {"q": "multi tenant AI platform cache isolation token budget authorization", "expect": ["multi-tenant-ai-platforms"]}
 ]

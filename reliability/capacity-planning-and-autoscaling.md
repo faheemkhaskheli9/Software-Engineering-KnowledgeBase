@@ -131,6 +131,8 @@ Planning routine:
 - [[backpressure-and-load-shedding]] - what to do with demand above capacity before new instances arrive.
 - [[cloud-cost-optimization]] - pricing the capacity: commitments, spot, rightsizing and unit cost.
 - See also (AI KB): [Inference servers (vLLM)](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/inference-servers-vllm.md) and [GPU cloud options](https://github.com/faheemkhaskheli9/AI-Knowledge-Base/blob/main/deployment/gpu-cloud-options.md) - sizing and scaling GPU capacity for self-hosted models.
+- [[scalable-ai-inference-architecture]] - token-aware model serving and capacity.
+- [[gpu-cluster-scheduling]] - accelerator allocation and fair admission.
 
 ## References
 - Google SRE Workbook, "Managing Load": https://sre.google/workbook/managing-load/

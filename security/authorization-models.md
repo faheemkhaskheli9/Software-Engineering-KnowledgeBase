@@ -147,6 +147,7 @@ resource, same/other tenant) with expected allow/deny.
 - [[rest-api-design]] - object-level checks on resource routes.
 - [[api-security]] - the API-specific risk list, object-level checks first.
 - [[zero-trust-architecture]] - access by identity and context instead of network location.
+- [[multi-tenant-ai-platforms]] - enforce tenant identity, resource isolation and usage limits.
 
 ## References
 - OWASP Authorization Cheat Sheet.
